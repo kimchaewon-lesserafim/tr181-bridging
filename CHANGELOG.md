@@ -7,3 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Release v1.0.2 - 2021-06-18(13:45:00 +0000)
+
+### Fixes
+
+- Update changelogs
+## Release v1.0.1 - 2021-06-18(11:17:18 +0000)
+
+### Fixes
+
+- Change baf type to plugin
+## Release v1.0.0 - 2021-06-18(09:50:26 +0000)
+
+### New
+
+- Initial release
