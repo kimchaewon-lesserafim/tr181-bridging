@@ -1,0 +1,9 @@
+Source: tr181-bridging
+Section: devel
+Priority: optional
+Maintainer: jonathan.eeckhout@softathome.com
+
+Package: tr181-bridging
+Architecture: amd64
+Depends: ${shlibs:Depends}
+Description: TR-181 compatible bridging plugin

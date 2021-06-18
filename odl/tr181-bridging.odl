@@ -1,0 +1,42 @@
+%config {
+    name = "tr181-bridging";
+    import-dbg = true;
+
+    // main files
+    definition_file = "${name}_definition.odl";
+    defaults_file = "${name}_defaults.odl";
+
+    storage-path = "${rw_data_path}/${name}/";
+    %global odl = {
+        load-dm-events = false,
+        dm-save = true,
+        dm-save-on-changed = true,
+        dm-save-delay = 1000,
+        dm-defaults = "${defaults_file}",
+        directory = "${storage-path}/odl"
+    };
+
+    // Other options
+    // SAHTRACE
+    sahtrace = {
+        type = "syslog",
+        level = 500
+    };
+    trace-zones = ["bridge"];
+
+}
+
+#include "mod_sahtrace.odl";
+
+import "${name}.so" as "${name}";
+
+include "${definition_file}";
+?include "${odl.directory}/${name}.odl":"${odl.dm-defaults}";
+
+%define {
+    entry-point tr181-bridging.bridge_main;
+}
+
+%populate {
+    on event "*" call print_event;
+}
