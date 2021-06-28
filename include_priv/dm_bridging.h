@@ -74,6 +74,21 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
                                               void* priv);
 
 // Event handlers
+void _bridging_bridge_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
+                                       amxd_param_t* param,
+                                       amxd_action_t reason,
+                                       const amxc_var_t* const args,
+                                       amxc_var_t* const retval,
+                                       void* priv);
+void _bridging_bridge_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+void _bridging_port_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+amxd_status_t _bridging_port_removed(amxd_object_t* object,
+                                     amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv);
 
 // Data model methods
 

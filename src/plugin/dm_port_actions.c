@@ -65,8 +65,12 @@
 #include <amxp/amxp.h>
 #include <amxd/amxd_object.h>
 
+#include <debug/sahtrace.h>
+
 #include "bridging.h"
 #include "dm_bridging.h"
+
+#define ME "actions"
 
 amxd_status_t _bridging_check_management_port(amxd_object_t* object,
                                               amxd_param_t* param,
@@ -81,15 +85,13 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
     bool management_port_old;
 
     if(reason != action_param_validate) {
-        status = amxd_status_function_not_implemented;
+        status = amxd_status_invalid_action;
         goto exit;
     }
 
     // checks if value can be converted to parameter type.
     status = amxd_action_param_validate(object, param, reason, args, retval, priv);
-    if(status != amxd_status_ok) {
-        goto exit;
-    }
+    when_failed(status, exit);
 
     management_port_new = amxc_var_dyncast(bool, args);
     management_port_old = amxd_object_get_value(bool, object, "ManagementPort", NULL);
@@ -98,18 +100,20 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
     // and when this port isn't already the management port
     if(management_port_new && !management_port_old) {
         ports = amxd_object_findf(object, "^.");
+        when_null_error(ports, "could not get port template object", exit);
+
         amxd_object_for_each(instance, it, ports) {
             port = amxc_llist_it_get_data(it, amxd_object_t, it);
             if(amxd_object_get_value(bool, port, "ManagementPort", NULL)) {
-                status = amxd_status_unknown_error;
+                SAH_TRACEZ_WARNING(ME, "this bridge already has a management port");
+                status = amxd_status_invalid_value;
                 goto exit;
             }
         }
     }
-
+    SAH_TRACEZ_INFO(ME, "%s is now the management port", object->name);
     status = amxd_status_ok;
 
 exit:
     return status;
 }
-

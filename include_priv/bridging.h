@@ -66,7 +66,12 @@ extern "C"
 {
 #endif
 
+#ifndef _GNU_SOURCE
+#define _GNU_SOURCE
+#endif
+
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
@@ -82,10 +87,7 @@ extern "C"
 #define PRIVATE __attribute__ ((visibility("hidden")))
 #define UNUSED __attribute__((unused))
 
-#define when_null(x, l) if(x == NULL) { goto l; }
-#define when_failed(x, l) if(x != 0) { goto l; }
-
-#define ME "bridge"
+#define when_null_error(x, m, l) if(x == NULL) {SAH_TRACEZ_ERROR(ME, "%s", m); goto l; }
 
 typedef struct _bridge_app {
     amxd_dm_t* dm;
@@ -98,13 +100,11 @@ typedef struct _bridge_info {
 
 typedef struct _port_info {
     amxd_object_t* port_obj;                    // pointer to Bridging.Bridge.{i}.Port.{j}
+    amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
     char* netdev_intf;                          // linux interface name
     amxb_subscription_t* netdev_subscription;   // subscription to be informed of bridge interface updates.
 } port_info_t;
 
-void _print_event(const char* const sig_name,
-                  const amxc_var_t* const data,
-                  void* const priv);
 
 amxd_dm_t* PRIVATE bridge_get_dm(void);
 
@@ -113,6 +113,7 @@ int _bridge_main(int reason,
                  amxo_parser_t* parser);
 
 int main(void);
+
 #ifdef __cplusplus
 }
 #endif
