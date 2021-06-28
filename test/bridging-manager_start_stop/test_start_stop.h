@@ -66,5 +66,6 @@ int test_teardown(void** state);
 
 void test_can_start_plugin(void** state);
 void test_can_stop_plugin(void** state);
+void test_entry_point_succeeds_when_unhandled_reason_is_provided(void** state);
 
 #endif // __TEST_START_STOP_H__

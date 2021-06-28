@@ -52,6 +52,7 @@
         */
         %persistent object Bridge[] {
             on action add-inst call verify_max_instances "Bridging.MaxBridgeEntries";
+            on action destroy call bridging_bridge_removed;
 
             /**
             * The number of entries in the Bridge table.
@@ -104,3 +105,12 @@
 }
 
 include "tr181-bridging_port.odl";
+
+%populate {
+    on event "dm:instance-added" call bridging_bridge_added
+        filter 'path == "Bridging.Bridge."';
+    on event "dm:object-changed" call bridging_bridge_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.$"';
+    on event "dm:instance-added" call bridging_port_added
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
+}

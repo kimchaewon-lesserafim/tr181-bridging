@@ -1,6 +1,7 @@
 %config {
     name = "tr181-bridging";
     import-dbg = true;
+    dm-eventing-enabled = true;
 
     // main files
     definition_file = "${name}_definition.odl";
@@ -20,10 +21,9 @@
     // SAHTRACE
     sahtrace = {
         type = "syslog",
-        level = 500
+        level = 200
     };
-    trace-zones = ["bridge"];
-
+    trace-zones = {bridge = 200, events = 200, actions = 200, uci = 200};
 }
 
 #include "mod_sahtrace.odl";
@@ -35,8 +35,4 @@ include "${definition_file}";
 
 %define {
     entry-point tr181-bridging.bridge_main;
-}
-
-%populate {
-    on event "*" call print_event;
 }

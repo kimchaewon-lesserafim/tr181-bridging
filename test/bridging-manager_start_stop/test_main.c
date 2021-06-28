@@ -69,6 +69,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_start_plugin),
         cmocka_unit_test(test_can_stop_plugin),
+        cmocka_unit_test(test_entry_point_succeeds_when_unhandled_reason_is_provided),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }
