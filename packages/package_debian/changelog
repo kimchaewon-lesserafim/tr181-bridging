@@ -2,13 +2,13 @@ tr181-bridging (1.0.2) unstable; urgency=medium
 
   * Update changelogs
 
-Toon Caeyers <toon.caeyers_ext@softathome.com>  Fri Jun 18 13:45:00 2021 +0000
+-- Toon Caeyers <toon.caeyers_ext@softathome.com>  Fri Jun 18 13:45:00 2021 +0000
 
 tr181-bridging (1.0.1) unstable; urgency=medium
 
   * Change baf type to plugin
 
-Toon Caeyers <toon.caeyers_ext@softathome.com>  Fri Jun 18 11:17:18 2021 +0000
+-- Toon Caeyers <toon.caeyers_ext@softathome.com>  Fri Jun 18 11:17:18 2021 +0000
 
 tr181-bridging (1.0.0) unstable; urgency=medium
 

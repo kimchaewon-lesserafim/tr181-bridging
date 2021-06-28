@@ -111,10 +111,13 @@ int test_teardown(UNUSED void** state) {
 }
 
 void test_can_start_plugin(UNUSED void** state) {
-    assert_int_equal(_bridge_main(0, &dm, &parser), 0);
+    assert_int_equal(_bridge_main(AMXO_START, &dm, &parser), 0);
 }
 
 void test_can_stop_plugin(UNUSED void** state) {
-    assert_int_equal(_bridge_main(1, &dm, &parser), 0);
+    assert_int_equal(_bridge_main(AMXO_STOP, &dm, &parser), 0);
 }
 
+void test_entry_point_succeeds_when_unhandled_reason_is_provided(UNUSED void** state) {
+    assert_int_equal(_bridge_main(99, &dm, &parser), 0);
+}

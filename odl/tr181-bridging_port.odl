@@ -1,31 +1,32 @@
 %define {
+    /**
+    * Bridge Port table
+    *
+    * @version 1.0
+    */
     select Bridging {
         select Bridge {
             /**
-            * Bridge Port table
+            * Bridge Port table, which MUST contain an entry for each bridge port
+            * (a stackable interface object as described in [Section 4.2/TR-181i2]).
+            *
+            * There are two types of bridge ports: management (upward facing) and
+            * non-management (downward facing). This is determined by configuring the Boolean
+            * ManagementPort parameter. The CPE will automatically configure each management
+            * bridge port to appear in the interface stack above all non-management
+            * bridge ports that share the same Bridge instance.
+            *
+            * At most one entry in this table can exist with a given value for Alias, or with a
+            * given value for Name. On creation of a new table entry, the Agent MUST choose
+            * initial values for Alias and Name such that the new entry does not conflict with
+            * any existing entries. The non-functional key parameters Alias and Name are
+            * immutable and therefore MUST NOT change once they've been assigned.
             *
             * @version 1.0
             */
             %persistent object Port[] {
-                /**
-                * Bridge Port table, which MUST contain an entry for each bridge port
-                * (a stackable interface object as described in [Section 4.2/TR-181i2]).
-                *
-                * There are two types of bridge ports: management (upward facing) and
-                * non-management (downward facing). This is determined by configuring the Boolean
-                * ManagementPort parameter. The CPE will automatically configure each management
-                * bridge port to appear in the interface stack above all non-management
-                * bridge ports that share the same Bridge instance.
-                *
-                * At most one entry in this table can exist with a given value for Alias, or with a
-                * given value for Name. On creation of a new table entry, the Agent MUST choose
-                * initial values for Alias and Name such that the new entry does not conflict with
-                * any existing entries. The non-functional key parameters Alias and Name are
-                * immutable and therefore MUST NOT change once they've been assigned.
-                *
-                * @version 1.0
-                */
                 counted with PortNumberOfEntries;
+                on action destroy call bridging_port_removed;
 
                 /**
                 * Enables or disables the bridge port.
