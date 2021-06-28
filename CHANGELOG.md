@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## Release v1.1.0 - 2021-06-28(17:01:23 +0000)
+### New
+-[TR181 Bridging manager] Create Bridging datamodel events
+  -Add functions to initialize/clean up a bridge/port info_t struct
+  -Add events for creation of bridge and port instances
+  -Add event for changing of bridge instances
+  -Add destroy actions for bridge and port instances
+  -Add events/actions to odl so the respective functions are called
+  -Enable eventing during loading of the defaults/saved odl
+  -Add unit tests for added functionality
+  -Add sah tracing
 ## Release v1.0.2 - 2021-06-18(13:45:00 +0000)
 
 ### Fixes

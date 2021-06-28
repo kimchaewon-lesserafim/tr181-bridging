@@ -1,3 +1,17 @@
+tr181-bridging (1.1.0) unstable; urgency=medium
+
+  * [TR181 Bridging manager] Create Bridging datamodel events
+    * Add functions to initialize/clean up a bridge/port info_t struct
+    * Add events for creation of bridge and port instances
+    * Add event for changing of bridge instances
+    * Add destroy actions for bridge and port instances
+    * Add events/actions to odl so the respective functions are called
+    * Enable eventing during loading of the defaults/saved odl
+    * Add unit tests for added functionality
+    * Add sah tracing
+
+-- Toon Caeyers <toon.caeyers_ext@softathome.com>  Mon Jun 28 17:01:23 2021 +0000
+
 tr181-bridging (1.0.2) unstable; urgency=medium
 
   * Update changelogs
