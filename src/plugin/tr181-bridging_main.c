@@ -64,32 +64,48 @@
 #include <debug/sahtrace.h>
 #include "bridging.h"
 
-#define ME "bridge"
-static bridge_app_t app;
+#define ME "bridging"
+static bridge_app_t bridging;
 
 amxd_dm_t* PRIVATE bridge_get_dm(void) {
-    return app.dm;
+    return bridging.dm;
+}
+
+static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    int rv = 1;
+
+    SAH_TRACEZ_INFO(ME, "Bridging manager start");
+    bridging.dm = dm;
+    bridging.parser = parser;
+
+    // Defaults or saved odl will be loaded here instead of in de tr181-bridging odl
+    // This makes sure that the events for the defaults are only called when the plugin is started
+    // and not while it is waiting on a required object from an other plugin (NetDev.)
+    rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
+
+    return rv;
+}
+
+static int bridging_clean(void) {
+    bridging.dm = NULL;
+    bridging.parser = NULL;
+    SAH_TRACEZ_INFO(ME, "Bridging core stop");
+
+    return 0;
 }
 
 int _bridge_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
-
+    int rv = 0;
     SAH_TRACEZ_INFO(ME, "entry point %s, reason: %d", __func__, reason);
+
     switch(reason) {
     case AMXO_START:
-        printf("****************************************\n");
-        printf("*        Bridge manager started        *\n");
-        printf("****************************************\n");
-        app.dm = dm;
-        app.parser = parser;
+        rv = bridging_init(dm, parser);
         break;
     case AMXO_STOP:
-        app.dm = NULL;
-        app.parser = NULL;
-        printf("****************************************\n");
-        printf("*        Bridge manager stopped        *\n");
-        printf("****************************************\n");
+        rv = bridging_clean();
         break;
     }
 
-    return 0;
+    return rv;
 }

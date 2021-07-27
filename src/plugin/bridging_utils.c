@@ -70,26 +70,86 @@
 #include "bridging.h"
 #include "bridging_utils.h"
 
-#define ME "bridge"
+#define ME "bridging"
+
+amxd_status_t bridging_update_status(amxd_object_t* obj, const char* new_status) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_trans_t trans;
+
+    when_null_trace(obj, ERROR, "object should not be NULL, can not change state", exit);
+    when_str_empty(new_status, exit);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(cstring_t, &trans, "Status", new_status);
+    rv = amxd_trans_apply(&trans, dm);
+
+    amxd_trans_clean(&trans);
+
+exit:
+    return rv;
+}
+
+amxd_status_t bridging_update_port_status(port_info_t* port, const char* new_status) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    const char* new_status_clean = NULL;
+
+    when_null_trace(port, ERROR, "port should not be NULL, can not change state", exit);
+    when_null_trace(port->port_obj, ERROR, "port object should not be NULL, can not change state", exit);
+    when_str_empty(new_status, exit);
+
+    if(strcmp(new_status, "notpresent") == 0) {
+        new_status_clean = "NotPresent";
+    } else if(strcmp(new_status, "down") == 0) {
+        new_status_clean = "Down";
+    } else if(strcmp(new_status, "lowerlayerdown") == 0) {
+        new_status_clean = "LowerLayerDown";
+    } else if(strcmp(new_status, "dormant") == 0) {
+        new_status_clean = "Dormant";
+    } else if(strcmp(new_status, "up") == 0) {
+        new_status_clean = "Up";
+    } else if(strcmp(new_status, "Error") == 0) {
+        new_status_clean = "Error";
+    } else {
+        new_status_clean = "Unknown";
+    }
+
+    rv = bridging_update_status(port->port_obj, new_status_clean);
+    when_failed(rv, exit);
+
+    if(amxc_ts_now(&port->last_change)) {
+        SAH_TRACEZ_WARNING(ME, "could not get current time, last change will not be correct");
+    }
+
+exit:
+    if(rv == amxd_status_ok) {
+        SAH_TRACEZ_INFO(ME, "status for %s changed to %s", port->port_obj->name, new_status_clean);
+    } else if(rv == amxd_status_invalid_function_argument) {
+        SAH_TRACEZ_ERROR(ME, "invalid argument in bridging_port_update_status function");
+    } else {
+        SAH_TRACEZ_ERROR(ME, "%s status could not be changed to %s, because error %d",
+                         port->port_obj->name, new_status_clean, rv);
+    }
+    return rv;
+}
 
 amxd_status_t bridge_info_new(bridge_info_t** bridge) {
-    amxd_status_t status = amxd_status_invalid_function_argument;
+    amxd_status_t rv = amxd_status_invalid_function_argument;
 
-    if(bridge == NULL) {
-        SAH_TRACEZ_ERROR(ME, "bridge can not be null, invalid argument");
-        goto exit;
-    }
+    when_null_trace(bridge, ERROR, "bridge can not be null, invalid argument", exit);
 
     *bridge = (bridge_info_t*) calloc(1, sizeof(bridge_info_t));
     if(*bridge == NULL) {
         SAH_TRACEZ_ERROR(ME, "could not create new bridge_info, out of memory");
-        status = amxd_status_out_of_mem;
+        rv = amxd_status_out_of_mem;
         goto exit;
     }
 
-    status = amxd_status_ok;
+    rv = amxd_status_ok;
 exit:
-    return status;
+    return rv;
 }
 
 amxd_status_t bridge_info_clean(bridge_info_t** bridge) {
@@ -106,7 +166,7 @@ exit:
 }
 
 amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const char* netdev_intf) {
-    amxd_status_t status = amxd_status_invalid_function_argument;
+    amxd_status_t rv = amxd_status_invalid_function_argument;
 
     if(!port) {
         SAH_TRACEZ_ERROR(ME, "port can not be null, invalid argument");
@@ -121,15 +181,16 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
     *port = (port_info_t*) calloc(1, sizeof(port_info_t));
     if(*port == NULL) {
         SAH_TRACEZ_ERROR(ME, "could not create new port_info, out of memory");
-        status = amxd_status_out_of_mem;
+        rv = amxd_status_out_of_mem;
         goto exit;
     }
     (*port)->bridge_obj = bridge;
     (*port)->netdev_intf = strdup(netdev_intf);
     (*port)->netdev_subscription = NULL;
-    status = amxd_status_ok;
+    amxc_ts_now(&(*port)->last_change);
+    rv = amxd_status_ok;
 exit:
-    return status;
+    return rv;
 }
 
 amxd_status_t port_info_clean(port_info_t** port) {
@@ -139,6 +200,7 @@ amxd_status_t port_info_clean(port_info_t** port) {
     }
 
     free((*port)->netdev_intf);
+    amxb_subscription_delete(&(*port)->netdev_subscription);
     free(*port);
     *port = NULL;
 

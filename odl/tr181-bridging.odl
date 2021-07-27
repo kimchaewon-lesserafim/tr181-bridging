@@ -5,7 +5,6 @@
 
     // main files
     definition_file = "${name}_definition.odl";
-    defaults_file = "${name}_defaults.odl";
 
     storage-path = "${rw_data_path}/${name}/";
     %global odl = {
@@ -13,7 +12,7 @@
         dm-save = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
-        dm-defaults = "${defaults_file}",
+        dm-defaults = "${name}_defaults.odl",
         directory = "${storage-path}/odl"
     };
 
@@ -23,15 +22,15 @@
         type = "syslog",
         level = 200
     };
-    trace-zones = {bridge = 200, events = 200, actions = 200, uci = 200};
+    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200, uci = 200};
 }
 
-#include "mod_sahtrace.odl";
+requires "NetDev.";
 
 import "${name}.so" as "${name}";
 
+#include "mod_sahtrace.odl";
 include "${definition_file}";
-?include "${odl.directory}/${name}.odl":"${odl.dm-defaults}";
 
 %define {
     entry-point tr181-bridging.bridge_main;

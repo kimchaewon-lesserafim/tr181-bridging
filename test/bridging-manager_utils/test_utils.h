@@ -57,45 +57,16 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#if !defined(__DM_TR181_BRIDGING_H__)
-#define __DM_TR181_BRIDGING_H__
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#ifndef __TEST_START_STOP_H__
+#define __TEST_START_STOP_H__
 
-// Action handlers
-amxd_status_t _bridging_check_management_port(amxd_object_t* object,
-                                              amxd_param_t* param,
-                                              amxd_action_t reason,
-                                              const amxc_var_t* const args,
-                                              amxc_var_t* const retval,
-                                              void* priv);
+int test_dm_setup(void** state);
+int test_dm_teardown(void** state);
 
-// Event handlers
-void _bridging_bridge_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
-amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
-                                       amxd_param_t* param,
-                                       amxd_action_t reason,
-                                       const amxc_var_t* const args,
-                                       amxc_var_t* const retval,
-                                       void* priv);
-void _bridging_bridge_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
-void _bridging_port_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
-amxd_status_t _bridging_port_removed(amxd_object_t* object,
-                                     amxd_param_t* param,
-                                     amxd_action_t reason,
-                                     const amxc_var_t* const args,
-                                     amxc_var_t* const retval,
-                                     void* priv);
+void test_bridge_info_new(void** state);
+void test_port_info_new(void** state);
+void test_bridging_update_port_status_invalid_arg(void** state);
+void test_bridging_update_port_status(void** state);
 
-// Data model methods
-
-// Others
-
-#ifdef __cplusplus
-}
-#endif
-
-#endif // __DM_TR181_BRIDGING_H__
+#endif // __TEST_START_STOP_H__

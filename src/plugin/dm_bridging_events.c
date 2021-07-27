@@ -60,15 +60,16 @@
 
 #include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
 
 #include <debug/sahtrace.h>
 
 #include "bridging.h"
-#include "dm_bridging.h"
+#include "dm_bridging_bridge.h"
 #include "bridging_utils.h"
 #include "bridging_uci.h"
 
-#define ME "events"
+#define ME "br_events"
 
 void _bridging_bridge_added(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
@@ -77,31 +78,31 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     amxd_object_t* bridge_templ_obj = NULL;
     amxd_object_t* bridge_obj = NULL;
     amxd_dm_t* dm = bridge_get_dm();
-    amxd_status_t status = amxd_status_unknown_error;
-
-
+    amxd_status_t rv = amxd_status_unknown_error;
 
     bridge_templ_obj = amxd_dm_signal_get_object(dm, data);
-    when_null_error(bridge_templ_obj, "could not get bridge template object", exit);
+    when_null_trace(bridge_templ_obj, ERROR, "could not get bridge template object", exit);
 
     bridge_obj = amxd_object_get_instance(bridge_templ_obj, NULL, GET_UINT32(data, "index"));
     if(!bridge_obj) {
-        SAH_TRACEZ_ERROR(ME, "could not get bridge object with index %d", GET_UINT32(data, "index"));
+        SAH_TRACEZ_ERROR(ME, "could not get bridge with index %d", GET_UINT32(data, "index"));
         goto exit;
     }
     if(bridge_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "priv already filled for bridge: %s", bridge_obj->name);
+        SAH_TRACEZ_INFO(ME, "private data already filled for bridge: %s", bridge_obj->name);
         goto exit;
     }
 
     SAH_TRACEZ_INFO(ME, "adding a bridge");
-    status = bridge_info_new(&bridge);
-    when_failed(status, exit);
+    rv = bridge_info_new(&bridge);
+    when_failed(rv, exit);
 
     bridge->bridge_obj = bridge_obj;
     // Save bridge in the bridge instance priv so we can use it later
     bridge->bridge_obj->priv = bridge;
 
+    bridging_update_status(bridge->bridge_obj,
+                           (GETP_BOOL(data, "parameters.Enable") ? "Enabled" : "Disabled"));
     bridge_create(bridge, bridge->bridge_obj->name, NULL);
 
 exit:
@@ -115,17 +116,17 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
                                        UNUSED amxc_var_t* const retval,
                                        UNUSED void* priv) {
     bridge_info_t* bridge = NULL;
-    amxd_status_t status = amxd_status_invalid_function_argument;
+    amxd_status_t rv = amxd_status_invalid_function_argument;
 
     SAH_TRACEZ_INFO(ME, "removing a bridge");
 
     if(reason != action_object_destroy) {
-        SAH_TRACEZ_ERROR(ME, "wrong reason, expected action_object_destroy(14) got %d", reason);
-        status = amxd_status_invalid_action;
+        SAH_TRACEZ_NOTICE(ME, "wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
+        rv = amxd_status_invalid_action;
         goto exit;
     }
 
-    when_null_error(object, "object can not be null, invalid argument", exit);
+    when_null_trace(object, ERROR, "object can not be null, invalid argument", exit);
 
     // The remove function is also called for the Bridge template object, we only want to destroy
     // the instances
@@ -134,14 +135,14 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
         return amxd_status_ok;
     }
 
-    when_null_error(object->priv, "object has no priv, can not destroy bridge", exit);
+    when_null_trace(object->priv, WARNING, "object has no private data, can not destroy bridge", exit);
     bridge = (bridge_info_t*) object->priv;
 
     bridge_destroy(bridge);
 
-    status = bridge_info_clean(&bridge);
+    rv = bridge_info_clean(&bridge);
 exit:
-    return status;
+    return rv;
 }
 
 void _bridging_bridge_changed(UNUSED const char* const sig_name,
@@ -154,95 +155,16 @@ void _bridging_bridge_changed(UNUSED const char* const sig_name,
     SAH_TRACEZ_INFO(ME, "changing a bridge");
 
     calling_obj = amxd_dm_signal_get_object(dm, data);
-    when_null_error(calling_obj, "calling object could not be found", exit);
-    when_null_error(calling_obj->priv, "object has no priv data, bridge can not be changed", exit);
+    when_null_trace(calling_obj, ERROR, "calling object could not be found", exit);
+    when_null_trace(calling_obj->priv, ERROR, "object has no private data, bridge can not be changed", exit);
 
     bridge = (bridge_info_t*) calling_obj->priv;
+    when_null_trace(bridge->bridge_obj, ERROR, "bridge object should not be null", exit);
+
+    bridging_update_status(bridge->bridge_obj,
+                           (GETP_BOOL(data, "parameters.Enable.to")) ? "Enabled" : "Disabled");
     bridge_configure(bridge);
 
 exit:
     return;
-}
-
-void _bridging_port_added(UNUSED const char* const sig_name,
-                          const amxc_var_t* const data,
-                          UNUSED void* const priv) {
-    amxd_dm_t* dm = bridge_get_dm();
-    bridge_info_t* bridge = NULL;
-    port_info_t* port = NULL;
-    amxd_object_t* port_templ_obj = NULL;
-    amxd_object_t* bridge_obj = NULL;
-    amxd_object_t* port_obj = NULL;
-    const char* intf_name = NULL;
-
-    port_templ_obj = amxd_dm_signal_get_object(dm, data);
-    when_null_error(port_templ_obj, "could not get port template object", exit);
-
-    bridge_obj = amxd_object_get_parent(port_templ_obj);
-    when_null_error(bridge_obj, "could not get bridge object", exit);
-
-    // When loading defaults the port_added function will be called before the bridge added
-    // After bridge is added this function will be called again
-    when_null(bridge_obj->priv, exit);
-
-    bridge = (bridge_info_t*) bridge_obj->priv;
-    when_null_error(bridge->bridge_obj, "bridge object should not be null", exit);
-
-    port_obj = amxd_object_get_instance(port_templ_obj, NULL, GET_UINT32(data, "index"));
-    if(!port_obj) {
-        SAH_TRACEZ_ERROR(ME, "could not get port object with index %d", GET_UINT32(data, "index"));
-        goto exit;
-    }
-    if(port_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "priv already filled for port: %s", port_obj->name);
-        goto exit;
-    }
-    SAH_TRACEZ_INFO(ME, "adding a port");
-    intf_name = GETP_CHAR(data, "parameters.Name");
-    if(!intf_name || !*intf_name) {
-        SAH_TRACEZ_ERROR(ME, "interface name can not be null or empty");
-        goto exit;
-    }
-    port_info_new(&port, bridge->bridge_obj, intf_name);
-    port->port_obj = port_obj;
-
-    // Save port in the port instance priv so we can use it later
-    port->port_obj->priv = port;
-
-exit:
-    return;
-}
-
-amxd_status_t _bridging_port_removed(amxd_object_t* object,
-                                     UNUSED amxd_param_t* param,
-                                     amxd_action_t reason,
-                                     UNUSED const amxc_var_t* const args,
-                                     UNUSED amxc_var_t* const retval,
-                                     UNUSED void* priv) {
-    port_info_t* port = NULL;
-    amxd_status_t status = amxd_status_invalid_function_argument;
-
-    if(reason != action_object_destroy) {
-        SAH_TRACEZ_ERROR(ME, "Wrong reason, expected action_object_destroy(14) got %d", reason);
-        status = amxd_status_invalid_action;
-        goto exit;
-    }
-
-    when_null_error(object, "object can not be null, invalid argument", exit);
-
-    SAH_TRACEZ_INFO(ME, "Removing port: %s", object->name);
-
-    // The remove function is also called for the Port template object, we only want to destroy
-    // the instances
-    if(object->type != amxd_object_instance) {
-        SAH_TRACEZ_INFO(ME, "Skipping port template, only remove instances of port");
-        return amxd_status_ok;
-    }
-
-    when_null_error(object->priv, "Object has no priv, can not destroy port", exit);
-    port = (port_info_t*) object->priv;
-
-    status = port_info_clean(&port);
-exit:
-    return status;
 }
