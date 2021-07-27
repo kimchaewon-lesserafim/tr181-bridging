@@ -3,10 +3,12 @@ MACHINE = $(shell $(CC) -dumpmachine)
 SRCDIR = $(realpath ../../src)
 OBJDIR = $(realpath ../../output/$(MACHINE)/coverage)
 INCDIR = $(realpath ../../include ../../include_priv ../include)
+MOCK_SRCDIR = $(realpath ../common/)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
 SOURCES = $(wildcard $(SRCDIR)/client/UCI/*.c) \
-		  $(wildcard $(SRCDIR)/plugin/*.c)
+		  $(wildcard $(SRCDIR)/plugin/*.c) \
+		  $(wildcard $(MOCK_SRCDIR)/*.c)
 
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
@@ -18,4 +20,5 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 		   -DSAHTRACES_ENABLED -DSAHTRACES_LEVEL=500
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
-		   $(shell pkg-config --libs cmocka) -lamxc -lamxp -lamxd -lamxo -ldl -lsahtrace
+		   $(shell pkg-config --libs cmocka) \
+		   -lamxc -lamxp -lamxd -lamxb -lamxo -ldl -lsahtrace -lpthread

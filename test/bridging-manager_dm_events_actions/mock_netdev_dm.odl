@@ -1,0 +1,18 @@
+object NetDev {
+    object Link[] {
+        string Name;
+        string State="unknown";
+    }
+}
+
+%populate {
+    object NetDev.Link {
+        instance add(1) {
+            parameter Name="eth0";
+            parameter State="down";
+        }
+        instance add(2) {
+            parameter Name="eth1";
+        }
+    }
+}

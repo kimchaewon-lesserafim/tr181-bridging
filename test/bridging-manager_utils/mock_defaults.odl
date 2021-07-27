@@ -1,0 +1,11 @@
+%populate {
+    object Bridging.Bridge {
+        instance add ("lan") {
+            object Port {
+                instance add ("ETH0") {
+                    parameter Name = "eth0";
+                }
+            }
+        }
+    }
+}

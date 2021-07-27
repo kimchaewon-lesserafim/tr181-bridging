@@ -110,7 +110,9 @@ include "tr181-bridging_port.odl";
     on event "dm:instance-added" call bridging_bridge_added
         filter 'path == "Bridging.Bridge."';
     on event "dm:object-changed" call bridging_bridge_changed
-        filter 'path matches "Bridging\.Bridge\.[0-9]+\.$"';
+        filter 'path matches "Bridging\.Bridge\.[0-9]+" && contains("parameters.Enable")';
     on event "dm:instance-added" call bridging_port_added
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
+    on event "dm:object-changed" call bridging_port_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.ManagementPort")';
 }

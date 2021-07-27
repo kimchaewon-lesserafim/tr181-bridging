@@ -70,6 +70,9 @@ extern "C"
 
 #include "bridging.h"
 
+amxd_status_t bridging_update_status(amxd_object_t* obj, const char* new_status);
+amxd_status_t bridging_update_port_status(port_info_t* port, const char* new_status);
+
 amxd_status_t bridge_info_new(bridge_info_t** bridge);
 amxd_status_t bridge_info_clean(bridge_info_t** bridge);
 amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const char* netdev_intf);

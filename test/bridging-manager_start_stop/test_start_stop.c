@@ -82,11 +82,8 @@ static amxd_dm_t dm;
 static amxo_parser_t parser;
 
 static void handle_events(void) {
-    printf("Handling events ");
     while(amxp_signal_read() == 0) {
-        printf(".");
     }
-    printf("\n");
 }
 
 int test_setup(UNUSED void** state) {
@@ -97,6 +94,8 @@ int test_setup(UNUSED void** state) {
 
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
+
+    // mock_test.odl will be included by the amxo_parser_parse_string in tr181-bridging_main.c
 
     handle_events();
 
