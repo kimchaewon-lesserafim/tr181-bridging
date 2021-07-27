@@ -1,3 +1,9 @@
+tr181-bridging (1.2.0) unstable; urgency=medium
+
+  * Add Bridge and Bridge ports updates
+
+ -- SAH bot <support.opensource@softathome.com>  Tue, 27 Jul 2021 13:03:14 +0000
+
 tr181-bridging (1.1.0) unstable; urgency=medium
 
   * [TR181 Bridging manager] Create Bridging datamodel events

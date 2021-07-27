@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+
+## Release v1.2.0 - 2021-07-27(13:03:13 +0000)
+
+### New
+
+- Add Bridge and Bridge ports updates
+
 ## Release v1.1.0 - 2021-06-28(17:01:23 +0000)
 ### New
 -[TR181 Bridging manager] Create Bridging datamodel events
