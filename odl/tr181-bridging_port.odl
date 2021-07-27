@@ -43,8 +43,8 @@
                 *   Up
                 *   Down
                 *   Unknown
-                *   Dormant: Not implemented
-                *   NotPresent: Not implemented
+                *   Dormant
+                *   NotPresent
                 *   LowerLayerDown
                 *   Error
                 *
@@ -52,7 +52,7 @@
                 * (or NotPresent or Error if there is a fault condition on the interface).
                 * When Enable is changed to true then this parameter SHOULD change to Up if and
                 * only if the interface is able to transmit and receive network traffic;
-                * it SHOULD change to Dormant (not implemented) if and only if the interface is
+                * it SHOULD change to Dormant if and only if the interface is
                 * operable but is waiting for external actions before it can transmit and receive
                 * network traffic (and subsequently change to Up if still operable when the
                 * expected actions have completed);
@@ -61,7 +61,7 @@
                 * beneath it is down;
                 * it SHOULD remain in the Error state if there is an error or other fault
                 * condition detected on the interface;
-                * it SHOULD remain in the NotPresent state (not implemented) if the interface has
+                * it SHOULD remain in the NotPresent state if the interface has
                 * missing (typically hardware) components;
                 * it SHOULD change to Unknown if the state of the interface can not be determined
                 * for some reason.
@@ -72,7 +72,7 @@
                 */
                 %read-only string Status = "Down" {
                     on action validate call check_enum
-                        ["Up", "Down", "Unknown", "LowerLayerDown", "Error"];
+                        ["NotPresent", "Down", "LowerLayerDown", "Dormant", "Up", "Error", "Unknown"];
                 }
 
                 /**
@@ -108,7 +108,9 @@
                 *
                 * @version 1.0
                 */
-                uint32 LastChange;
+                %read-only uint32 LastChange {
+                    on action read call lastchange_on_read;
+                }
 
                 /**
                 * Comma-separated list (maximum list length 1024) of strings.
@@ -125,7 +127,7 @@
                 *
                 * @version 1.0
                 */
-                %persistent csv_string LowerLayer {
+                %read-only csv_string LowerLayer {
                     on action validate call check_maximum_length 1024;
                 }
 

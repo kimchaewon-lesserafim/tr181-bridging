@@ -68,7 +68,7 @@
 #include <debug/sahtrace.h>
 
 #include "bridging.h"
-#include "dm_bridging.h"
+#include "dm_bridging_port.h"
 
 #define ME "actions"
 
@@ -78,42 +78,83 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
                                               const amxc_var_t* const args,
                                               amxc_var_t* const retval,
                                               void* priv) {
-    amxd_status_t status = amxd_status_unknown_error;
-    amxd_object_t* ports = NULL;
+    amxd_status_t rv = amxd_status_unknown_error;
     amxd_object_t* port = NULL;
     bool management_port_new;
     bool management_port_old;
 
     if(reason != action_param_validate) {
-        status = amxd_status_invalid_action;
+        rv = amxd_status_invalid_action;
         goto exit;
     }
 
     // checks if value can be converted to parameter type.
-    status = amxd_action_param_validate(object, param, reason, args, retval, priv);
-    when_failed(status, exit);
+    rv = amxd_action_param_validate(object, param, reason, args, retval, priv);
+    when_failed(rv, exit);
 
     management_port_new = amxc_var_dyncast(bool, args);
-    management_port_old = amxd_object_get_value(bool, object, "ManagementPort", NULL);
+    management_port_old = amxc_var_dyncast(bool, &param->value);
 
     // We only want to check if ManagementPort is already set if we try to set it for this port
     // and when this port isn't already the management port
     if(management_port_new && !management_port_old) {
-        ports = amxd_object_findf(object, "^.");
-        when_null_error(ports, "could not get port template object", exit);
-
-        amxd_object_for_each(instance, it, ports) {
-            port = amxc_llist_it_get_data(it, amxd_object_t, it);
-            if(amxd_object_get_value(bool, port, "ManagementPort", NULL)) {
-                SAH_TRACEZ_WARNING(ME, "this bridge already has a management port");
-                status = amxd_status_invalid_value;
-                goto exit;
-            }
+        port = amxd_object_findf(object, "^.[ManagementPort == true]");
+        if(port != NULL) {
+            SAH_TRACEZ_WARNING(ME, "this bridge already has a management port");
+            rv = amxd_status_invalid_value;
+            goto exit;
         }
+        SAH_TRACEZ_INFO(ME, "%s is now the management port", object->name);
+        rv = amxd_status_ok;
     }
-    SAH_TRACEZ_INFO(ME, "%s is now the management port", object->name);
-    status = amxd_status_ok;
 
 exit:
-    return status;
+    return rv;
+}
+
+amxd_status_t _lastchange_on_read(amxd_object_t* const object,
+                                  UNUSED amxd_param_t* const param,
+                                  amxd_action_t reason,
+                                  UNUSED const amxc_var_t* const args,
+                                  amxc_var_t* const retval,
+                                  UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    port_info_t* port = NULL;
+    amxc_ts_t now;
+    uint32_t since_change = 0;
+
+    if(reason != action_param_read) {
+        SAH_TRACEZ_NOTICE(ME, "wrong reason, expected action_param_read(%d) got %d", action_param_read, reason);
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    // retval needs to be set, in case of error lastchange will be 0
+    amxc_var_set_uint32_t(retval, 0);
+    when_null_trace(object, ERROR, "object can not be NULL", exit);
+    // when a parent object of port gets read,
+    // this function will also be called for the template object
+    when_null(object->priv, exit);
+    port = (port_info_t*) object->priv;
+
+    if(amxc_ts_now(&now) != 0) {
+        SAH_TRACEZ_ERROR(ME, "could not get current time");
+        goto exit;
+    }
+
+    if(amxc_ts_compare(&now, &(port->last_change)) != 1) {
+        SAH_TRACEZ_ERROR(ME, "invalid time difference, last change in the future");
+        rv = amxd_status_invalid_value;
+        goto exit;
+    }
+    since_change = now.sec - port->last_change.sec;
+    if(amxc_var_set_uint32_t(retval, since_change) != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "failed to set parameter lastchange");
+        goto exit;
+    }
+    return amxd_status_ok;
+
+
+exit:
+    return rv;
 }

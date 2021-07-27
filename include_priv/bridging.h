@@ -84,10 +84,7 @@ extern "C"
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-#define PRIVATE __attribute__ ((visibility("hidden")))
-#define UNUSED __attribute__((unused))
-
-#define when_null_error(x, m, l) if(x == NULL) {SAH_TRACEZ_ERROR(ME, "%s", m); goto l; }
+#define when_null_trace(x, level, m, r) if(x == NULL) {SAH_TRACEZ_ ## level(ME, "%s", m); goto r; }
 
 typedef struct _bridge_app {
     amxd_dm_t* dm;
@@ -102,7 +99,8 @@ typedef struct _port_info {
     amxd_object_t* port_obj;                    // pointer to Bridging.Bridge.{i}.Port.{j}
     amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
     char* netdev_intf;                          // linux interface name
-    amxb_subscription_t* netdev_subscription;   // subscription to be informed of bridge interface updates.
+    amxb_subscription_t* netdev_subscription;   // subscription to be informed of bridge interface updates
+    amxc_ts_t last_change;                      // timestamp structure for time of last status change
 } port_info_t;
 
 

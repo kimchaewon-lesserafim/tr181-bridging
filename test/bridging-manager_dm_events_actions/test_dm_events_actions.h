@@ -64,12 +64,12 @@
 int test_dm_setup(void** state);
 int test_dm_teardown(void** state);
 
-void test_bridge_info_new(void** state);
-void test_port_info_new(void** state);
 void test_bridge_create(void** state);
 void test_port_create(void** state);
-void test_only_one_managementport_true(void** state);
+void test_managementport(void** state);
 void test_bridge_change(void** state);
+void test_bridge_status(void** state);
+void test_port_status(void** state);
 void test_bridge_remove(void** state);
 
 void test_wrong_reasons(void** state);

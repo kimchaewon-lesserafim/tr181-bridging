@@ -61,6 +61,7 @@
 #include <stdio.h>
 #include <setjmp.h>
 #include <stdarg.h>
+#include <string.h>
 #include <cmocka.h>
 
 #include <amxc/amxc.h>
@@ -70,23 +71,25 @@
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxd/amxd_object_event.h>
+#include <amxb/amxb_register.h>
 
 #include "bridging.h"
 #include "bridging_utils.h"
-#include "dm_bridging.h"
+#include "dm_bridging_bridge.h"
+#include "dm_bridging_port.h"
 
+#include "../common/mock.h"
 #include "test_dm_events_actions.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
+static amxb_bus_ctx_t* bus_ctx = NULL;
+
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
 
 static void handle_events(void) {
-    printf("Handling events ");
     while(amxp_signal_read() == 0) {
-        printf(".");
     }
-    printf("\n");
 }
 
 int test_dm_setup(UNUSED void** state) {
@@ -95,23 +98,37 @@ int test_dm_setup(UNUSED void** state) {
     assert_int_equal(amxd_dm_init(&dm), amxd_status_ok);
     assert_int_equal(amxo_parser_init(&parser), 0);
 
+    test_register_dummy_be();
+
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_check_management_port",
                                             AMXO_FUNC(_bridging_check_management_port)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_removed",
-                                            AMXO_FUNC(_bridging_bridge_removed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_removed",
-                                            AMXO_FUNC(_bridging_port_removed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_added",
                                             AMXO_FUNC(_bridging_bridge_added)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_changed",
                                             AMXO_FUNC(_bridging_bridge_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_removed",
+                                            AMXO_FUNC(_bridging_bridge_removed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_added",
                                             AMXO_FUNC(_bridging_port_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_changed",
+                                            AMXO_FUNC(_bridging_port_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_removed",
+                                            AMXO_FUNC(_bridging_port_removed)), 0);
+
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "lastchange_on_read",
+                                            AMXO_FUNC(_lastchange_on_read)), 0);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    // mock_netdev_dm.odl will be included by the amxo_parser_parse_string in tr181-bridging_main.c
+
+    // Create dummy/fake bus connections
+    assert_int_equal(amxb_connect(&bus_ctx, "dummy:/tmp/dummy.sock"), 0);
+    amxo_connection_add(&parser, amxb_get_fd(bus_ctx), connection_read, "dummy:/tmp/dummy.sock", AMXO_BUS, bus_ctx);
+    // Register data model
+    amxb_register(bus_ctx, &dm);
 
     _bridge_main(AMXO_START, &dm, &parser);
 
@@ -129,59 +146,15 @@ int test_dm_teardown(UNUSED void** state) {
     return 0;
 }
 
-void test_bridge_info_new(UNUSED void** state) {
-    int retval = -1;
-    bridge_info_t* bridge = NULL;
-
-    retval = bridge_info_clean(&bridge);
-    assert_int_equal(retval, amxd_status_ok);
-
-    retval = bridge_info_new(NULL);
-    assert_int_equal(retval, amxd_status_invalid_function_argument);
-
-    retval = bridge_info_new(&bridge);
-    assert_int_equal(retval, amxd_status_ok);
-    assert_non_null(bridge);
-
-    retval = bridge_info_clean(NULL);
-    assert_int_equal(retval, amxd_status_ok);
-
-    retval = bridge_info_clean(&bridge);
-    assert_int_equal(retval, amxd_status_ok);
-    assert_null(bridge);
-}
-
-void test_port_info_new(UNUSED void** state) {
-    int retval = -1;
-    port_info_t* port = NULL;
-
-    retval = port_info_clean(&port);
-    assert_int_equal(retval, amxd_status_ok);
-
-    retval = port_info_new(NULL, NULL, "test");
-    assert_int_equal(retval, amxd_status_invalid_function_argument);
-
-    retval = port_info_new(&port, NULL, NULL);
-    assert_int_equal(retval, amxd_status_invalid_function_argument);
-
-    retval = port_info_new(&port, NULL, "test");
-    assert_int_equal(retval, amxd_status_ok);
-    assert_non_null(port);
-
-    retval = port_info_clean(NULL);
-    assert_int_equal(retval, amxd_status_ok);
-
-    retval = port_info_clean(&port);
-    assert_int_equal(retval, amxd_status_ok);
-    assert_null(port);
-}
-
 void test_bridge_create(UNUSED void** state) {
     amxd_trans_t trans;
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge");
     amxd_trans_add_inst(&trans, 0, "test_bridge");
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "test_bridge_enabled");
+    amxd_trans_set_bool(&trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -192,28 +165,58 @@ void test_port_create(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port");
-    amxd_trans_add_inst(&trans, 0, "test_port");
+    amxd_trans_add_inst(&trans, 0, "ETH0");
+    amxd_trans_set_cstring_t(&trans, "Name", "eth0");
     amxd_trans_set_bool(&trans, "ManagementPort", true);
     amxd_trans_select_pathf(&trans, ".^");
-    amxd_trans_add_inst(&trans, 0, "test_port2");
+    amxd_trans_add_inst(&trans, 0, "ETH1");
+    amxd_trans_set_cstring_t(&trans, "Name", "eth1");
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "no_netdev_link");
+    amxd_trans_set_cstring_t(&trans, "Name", "fake");
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "test_no_name");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 }
 
-void test_only_one_managementport_true(UNUSED void** state) {
+void test_managementport(UNUSED void** state) {
     amxd_trans_t trans;
 
+    // should not be allowed since ETH0 is the management port
     amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.test_port2");
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH1");
     amxd_trans_set_bool(&trans, "ManagementPort", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // Remove management port attribute for ETH0
+    // should also cover the port change case for Management port to false
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH0");
+    amxd_trans_set_bool(&trans, "ManagementPort", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // ETH1 can now become the management port
+    // should also cover the port change case for Management port to true
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH1");
+    amxd_trans_set_bool(&trans, "ManagementPort", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 }
 
 void test_bridge_change(UNUSED void** state) {
     amxd_trans_t trans;
+    amxd_object_t* obj = NULL;
+
+    obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge");
+    assert_int_equal(amxd_object_get_value(bool, obj, "Enable", NULL), 0);
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge");
@@ -221,6 +224,50 @@ void test_bridge_change(UNUSED void** state) {
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
+}
+
+void test_bridge_status(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* obj = NULL;
+
+    obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge");
+    char* intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_int_equal(amxd_object_get_value(bool, obj, "Enable", NULL), 1);
+    assert_int_equal(strcmp("Enabled", intf_status), 0);
+    free(intf_status);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge");
+    amxd_trans_set_bool(&trans, "Enable", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_int_equal(strcmp("Disabled", intf_status), 0);
+    free(intf_status);
+}
+
+void test_port_status(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* obj = NULL;
+
+    obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge.Port.ETH0.");
+
+    char* intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_int_equal(strcmp("Down", intf_status), 0);
+    free(intf_status);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
+    amxd_trans_set_cstring_t(&trans, "State", "up");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
+    assert_int_equal(strcmp("Up", intf_status), 0);
+    free(intf_status);
 }
 
 void test_bridge_remove(UNUSED void** state) {
@@ -238,5 +285,5 @@ void test_wrong_reasons(UNUSED void** state) {
     assert_int_equal(_bridging_bridge_removed(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
     assert_int_equal(_bridging_port_removed(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
     assert_int_equal(_bridging_check_management_port(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
-
+    assert_int_equal(_lastchange_on_read(NULL, NULL, 99, NULL, NULL, NULL), amxd_status_invalid_action);
 }
