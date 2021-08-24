@@ -1,3 +1,9 @@
+tr181-bridging (1.3.0) unstable; urgency=medium
+
+  * Issue: PCF-134 Configure bridges using UCI and netifd
+
+ -- SAH bot <support.opensource@softathome.com>  Tue, 24 Aug 2021 12:16:31 +0000
+
 tr181-bridging (1.2.0) unstable; urgency=medium
 
   * Issue: PCF-142 Add Bridge and Bridge ports updates

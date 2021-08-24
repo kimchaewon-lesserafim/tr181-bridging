@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.0 - 2021-08-24(12:16:31 +0000)
+
+### New
+
+- Issue: PCF-134 Configure bridges using UCI and netifd
+
 ## Release v1.2.0 - 2021-07-27(13:03:13 +0000)
 
 ### New
