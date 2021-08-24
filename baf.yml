@@ -22,17 +22,27 @@ configs:
 makefiles:
   compile:
     - directory: "src"
+    - directory: "mod-bridging-uci/src"
   clean:
     - directory: "src"
+    - directory: "mod-bridging-uci/src"
   test:
     - directory: "test"
       target: "run"
     - directory: "test"
       target: "coverage"
+    - directory: "mod-bridging-uci/test"
+      target: "run"
+    - directory: "mod-bridging-uci/test"
+      target: "coverage"
 
 artifacts:
   - source: "output/$(MACHINE)/$(COMPONENT).so"
     destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-bridging-uci.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-bridging-uci.so"
     permissions: "0644"
     version: False
 
@@ -42,8 +52,8 @@ artifacts:
   - source: "odl/$(COMPONENT)_definition.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
     permissions: "0644"
-  - source: "odl/$(COMPONENT)_defaults.odl"
-    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl"
+  - source: "odl/$(COMPONENT)_defaults/*"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
     permissions: "0644"
   - source: "odl/$(COMPONENT)_port.odl"
     destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl"
@@ -58,10 +68,10 @@ artifacts:
     permissions: "0755"
     procmon: True
     debug:
-      order: 10
+      order: 24
     init:
-      start: 80
-      stop: 10
+      start: 24
+      stop: 76
 
 dependencies:
   compile:
@@ -75,6 +85,8 @@ dependencies:
       min: "*"
     - name: "libamxo"
       min: "*"
+    - name: "libamxm"
+      min: "*"
     - name: "libsahtrace"
       min: "*"
   runtime:
@@ -83,4 +95,5 @@ dependencies:
     - name: "libamxp"
     - name: "libamxb"
     - name: "libamxo"
+    - name: "libamxm"
     - name: "libsahtrace"

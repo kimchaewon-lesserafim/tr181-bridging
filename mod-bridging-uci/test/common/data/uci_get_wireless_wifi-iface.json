@@ -1,0 +1,26 @@
+{
+    "values" : {
+        "default_wl0" : {
+            ".anonymous" : 0,
+            ".index" : 1,
+            ".name" : "default_wl0",
+            ".type" : "wifi-iface",
+            "device" : "wl0",
+            "encryption" : "none",
+            "mode" : "ap",
+            "network" : "lan",
+            "ssid" : "OpenWrt"
+        },
+        "default_wl1" : {
+            ".anonymous" : 0,
+            ".index" : 3,
+            ".name" : "default_wl1",
+            "'.type" : "wifi-iface",
+            "device" : "wl1",
+            "encryption" : "none",
+            "mode" : "ap",
+            "network" : "lan",
+            "ssid" : "OpenWrt"
+        }
+    }
+}

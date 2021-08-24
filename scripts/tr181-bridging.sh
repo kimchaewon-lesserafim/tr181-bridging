@@ -4,7 +4,6 @@ name="tr181-bridging"
 
 case $1 in
     start|boot)
-        mkdir -p /etc/config/${name}/odl
         ${name} &
         ;;
     stop|shutdown)
@@ -16,6 +15,7 @@ case $1 in
         ;;
     restart)
         $0 stop
+        sleep 1
         $0 start
         ;;
     *)

@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -66,6 +68,13 @@ extern "C"
 #endif
 
 // Action handlers
+amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
+                                    amxd_param_t* param,
+                                    amxd_action_t reason,
+                                    const amxc_var_t* const args,
+                                    amxc_var_t* const retval,
+                                    void* priv);
+
 amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
                                        amxd_param_t* param,
                                        amxd_action_t reason,

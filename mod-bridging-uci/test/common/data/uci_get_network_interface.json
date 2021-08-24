@@ -1,0 +1,20 @@
+{
+    "values" : {
+        "guest" : {
+            ".anonymous" : 0,
+            ".index" : 8,
+            ".name" : "guest",
+            ".type" : "interface",
+            "type" : "bridge"
+        },
+        "lan" : {
+            ".anonymous" : 0,
+            ".index" : 7,
+            ".name" : "lan",
+            ".type" : "interface",
+            "ifname" : "eth1 eth2 eth3",
+            "type" : "bridge"
+        }
+    }
+}
+

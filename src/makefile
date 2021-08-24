@@ -9,13 +9,12 @@ TARGET_SO = $(OBJDIR)/$(COMPONENT).so
 # source directories
 SRCDIR = ./
 INCDIR_PRIV = ../include_priv
-INCDIRS = $(INCDIR_PRIV) $(INCDIR_PRIV)/client $(if $(STAGINGDIR), $(STAGINGDIR)/include) \
+INCDIRS = $(INCDIR_PRIV) $(if $(STAGINGDIR), $(STAGINGDIR)/include) \
 		  $(if $(STAGINGDIR), $(STAGINGDIR)/usr/include)
 STAGING_LIBDIR = $(if $(STAGINGDIR), -L$(STAGINGDIR)/lib) $(if $(STAGINGDIR), -L$(STAGINGDIR)/usr/lib)
 
 # files
-SOURCES = $(wildcard $(SRCDIR)/client/UCI/*.c) \
-		  $(wildcard $(SRCDIR)/plugin/*.c)
+SOURCES = $(wildcard $(SRCDIR)/*.c)
 OBJECTS = $(addprefix $(OBJDIR)/,$(notdir $(SOURCES:.c=.o)))
 
 # compilation and linking flags
@@ -28,12 +27,12 @@ CFLAGS += -Werror -Wall -Wextra \
 		  -fPIC -g3 $(addprefix -I ,$(INCDIRS))
 
 ifeq ($(CC_NAME),g++)
-    CFLAGS += -std=c++2a
+	CFLAGS += -std=c++2a
 else
-	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=c11
+	CFLAGS += -Wstrict-prototypes -Wold-style-definition -Wnested-externs -std=gnu11
 endif
 
-LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) -lamxc -lamxd -lamxp -lamxb -lamxo -lsahtrace
+LDFLAGS += -shared -fPIC $(STAGING_LIBDIR) -lamxc -lamxd -lamxp -lamxm -lamxb -lamxo -lsahtrace
 
 
 # targets
@@ -44,11 +43,7 @@ $(TARGET_SO): $(OBJECTS)
 
 -include $(OBJECTS:.o=.d)
 
-$(OBJDIR)/%.o: $(SRCDIR)/client/UCI/%.c | $(OBJDIR)/
-	$(CC) $(CFLAGS) -c -o $@ $<
-	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
-
-$(OBJDIR)/%.o: $(SRCDIR)/plugin/%.c | $(OBJDIR)/
+$(OBJDIR)/%.o: $(SRCDIR)/%.c | $(OBJDIR)/
 	$(CC) $(CFLAGS) -c -o $@ $<
 	@$(CC) $(CFLAGS) -MM -MP -MT '$(@) $(@:.o=.d)' -MF $(@:.o=.d) $(<)
 

@@ -1,0 +1,22 @@
+%config {
+    func-return = {
+        uci_add_network_interface_lan = "",
+        uci_commit = "",
+        uci_delete_network_lan = "",
+        uci_get_network_interface = "",
+        uci_get_network_lan = "",
+        uci_get_wireless_wifi-iface = "",
+        uci_set_network_lan = "",
+        uci_set_wireless_wifi-iface_wl0 = ""
+    };
+}
+
+%define {
+    object uci {
+        list "delete"();
+        list get();
+        list set();
+        list "add"();
+        list commit();
+    }
+}

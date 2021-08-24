@@ -1,0 +1,14 @@
+%populate {
+    object Bridging.Bridge {
+        instance add ("guest") {
+            parameter Enable = false;
+            object Port {
+                instance add("GUEST") {
+                    parameter ManagementPort = true;
+                    parameter Enable = true;
+                    parameter Name = "br-guest";
+                }
+            }
+        }
+    }
+}

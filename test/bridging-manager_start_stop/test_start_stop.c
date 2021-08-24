@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -65,6 +67,7 @@
 #include <cmocka.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 
 #include <amxd/amxd_dm.h>
@@ -75,8 +78,6 @@
 
 #include "bridging.h"
 #include "test_start_stop.h"
-
-#define UNUSED __attribute__((unused))
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;

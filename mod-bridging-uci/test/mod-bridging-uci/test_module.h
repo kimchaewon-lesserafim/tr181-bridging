@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,53 +60,18 @@
 **
 ****************************************************************************/
 
-#include <stdlib.h>
-#include <stdio.h>
+#ifndef __TEST_MODULE_H__
+#define __TEST_MODULE_H__
 
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_object.h>
+int test_setup(void** state);
+int test_teardown(void** state);
 
-#include <debug/sahtrace.h>
+void test_can_load_module(void** state);
+void test_get_config(void** state);
+void test_add_bridge(void** state);
+void test_add_port(void** state);
+void test_remove_port(void** state);
+void test_remove_bridge(void** state);
+void test_can_start_plugin(void** state);
 
-#include "bridging.h"
-#include "bridging_uci.h"
-
-#define ME "uci"
-
-
-// When Successfully executed a bridge_info_t object will be created/filled in including some private data
-// BridgePorts can be optionally added, to include downstream ports to the bridge after creation
-// BridgeOptions can be optionally added to include bridge specific information (STP info)
-amxd_status_t bridge_create(bridge_info_t* bridge, const char* bridge_name, UNUSED amxc_llist_t* ports) {
-    bool enabled = false;
-    enabled = amxd_object_get_value(bool, bridge->bridge_obj, "Enable", NULL);
-
-    SAH_TRACEZ_INFO(ME, "bridge %s created and enabled=%s", bridge_name, enabled ? "true" : "false");
-    return amxd_status_ok;
-
-}
-
-// Delete the bridge (based on the given bridge_into_t object)
-amxd_status_t bridge_destroy(bridge_info_t* bridge) {
-    SAH_TRACEZ_INFO(ME, "bridge %s destroyed", bridge->bridge_obj->name);
-    return amxd_status_ok;
-}
-
-// Add the bridge ports defined in BridgePorts to the bridge, referred by bridge_info_t
-amxd_status_t bridge_addPorts(UNUSED bridge_info_t* bridge, UNUSED amxc_llist_t* ports) {
-    SAH_TRACEZ_INFO(ME, "bridge addPorts called");
-    return amxd_status_ok;
-}
-
-// Remove the bridge_ports defined by ports from the bridge, referred by bridge_info_t
-amxd_status_t bridge_removePorts(UNUSED bridge_info_t* bridge, UNUSED amxc_llist_t* ports) {
-    SAH_TRACEZ_INFO(ME, "bridge removePorts called");
-    return amxd_status_ok;
-}
-
-// Reconfigure options of the bridge
-amxd_status_t bridge_configure(bridge_info_t* bridge) {
-    SAH_TRACEZ_INFO(ME, "bridge %s reconfigured", bridge->bridge_obj->name);
-    return amxd_status_ok;
-}
+#endif // __TEST_MODULE_H__
