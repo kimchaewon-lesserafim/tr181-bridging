@@ -1,0 +1,9 @@
+{
+    "values": {
+        "type": "bridge",
+        ".index": 7,
+        "ifname": "eth1 eth2 eth3",
+        ".name": "lan",
+        ".anonymous": 0
+    }
+}

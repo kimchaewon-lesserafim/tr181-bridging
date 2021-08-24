@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,13 +59,6 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-
-#include <stdlib.h>
-#include <stdio.h>
-
-#include <amxc/amxc.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_object.h>
 
 #include <debug/sahtrace.h>
 
@@ -131,7 +126,7 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
 
     // retval needs to be set, in case of error lastchange will be 0
     amxc_var_set_uint32_t(retval, 0);
-    when_null_trace(object, ERROR, "object can not be NULL", exit);
+    when_null_trace(object, exit, ERROR, "object can not be NULL");
     // when a parent object of port gets read,
     // this function will also be called for the template object
     when_null(object->priv, exit);
@@ -153,7 +148,6 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
         goto exit;
     }
     return amxd_status_ok;
-
 
 exit:
     return rv;

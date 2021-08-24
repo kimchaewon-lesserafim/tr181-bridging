@@ -143,6 +143,15 @@
                 %persistent bool ManagementPort = false {
                     on action validate call bridging_check_management_port;
                 }
+
+                /**
+                * Indicates that a port is a wireless interface
+                * Needed for uci implementation since it makes a difference
+                * in the config file that should be used.
+                *
+                * @version 1.0
+                */
+                %protected %persistent bool IsWireless = false;
             }
         }
     }

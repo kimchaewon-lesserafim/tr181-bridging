@@ -1,0 +1,10 @@
+{
+    "bridge_id" : 1,
+    "parameters" : {
+        "Alias" : "lan",
+        "Controller" : "target_module",
+        "Enable" : true,
+        "PortNumberOfEntries" : 6,
+        "Status" : "Disabled"
+    }
+}

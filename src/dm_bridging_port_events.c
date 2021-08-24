@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,8 +60,8 @@
 **
 ****************************************************************************/
 
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <debug/sahtrace.h>
@@ -67,130 +69,59 @@
 #include "bridging.h"
 #include "dm_bridging_port.h"
 #include "bridging_utils.h"
-#include "bridging_uci.h"
+#include "bridging_soc_utils.h"
 
 #define ME "port_events"
 
-void set_lower_layer(amxd_object_t* bridge_obj) {
+static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* lower_layer) {
     amxd_status_t rv = amxd_status_invalid_arg;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
+
+    when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayer not set");
+    SAH_TRACEZ_INFO(ME, "setting LowerLayer to '%s'", lower_layer);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, management_port_obj);
+    amxd_trans_set_value(csv_string_t, &trans, "LowerLayer", lower_layer);
+    rv = amxd_trans_apply(&trans, dm);
+
+    if(rv != amxd_status_ok) {
+        SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayer, returned %d", rv);
+    }
+    amxd_trans_clean(&trans);
+
+exit:
+    return;
+}
+
+static void set_lower_layer(amxd_object_t* bridge_obj) {
     amxd_object_t* management_port = NULL;
     amxc_llist_t paths;
-    amxc_string_t lower_layer;
+    amxc_string_t lower_layer_string;
+    const char* lower_layer = "";
 
     SAH_TRACEZ_INFO(ME, "setting LowerLayer");
-    when_null_trace(bridge_obj, WARNING, "bridge object can not be NULL, LowerLayer not set", exit);
+    when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayer not set");
     management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
-    when_null_trace(management_port, WARNING, "no management port could be found", exit);
+    when_null_trace(management_port, exit, WARNING, "no management port could be found");
 
-    amxc_string_init(&lower_layer, 0);
+    amxc_string_init(&lower_layer_string, 0);
     amxc_llist_init(&paths);
+
     amxd_object_resolve_pathf(bridge_obj, &paths, ".Port.[ManagementPort == false]");
-    amxc_string_join_llist(&lower_layer, &paths, ',');
 
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, management_port);
-    amxd_trans_set_value(csv_string_t, &trans, "LowerLayer", amxc_string_get(&lower_layer, 0));
-    rv = amxd_trans_apply(&trans, dm);
-    amxd_trans_clean(&trans);
-
-    if(rv != amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "Failed to set LowerLayer, rv returned %d", rv);
+    if(!amxc_llist_is_empty(&paths)) {
+        amxc_string_join_llist(&lower_layer_string, &paths, ',');
+        lower_layer = amxc_string_get(&lower_layer_string, 0);
     }
+
+    set_lower_layer_to(management_port, lower_layer);
+
     amxc_llist_clean(&paths, amxc_string_list_it_free);
-    amxc_string_clean(&lower_layer);
+    amxc_string_clean(&lower_layer_string);
 
-exit:
-    return;
-}
-void reset_lower_layer(amxd_object_t* port_obj) {
-    amxd_status_t rv = amxd_status_invalid_arg;
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_trans_t trans;
-
-    when_null_trace(port_obj, WARNING, "port object can not be NULL, LowerLayer not reset", exit);
-    SAH_TRACEZ_INFO(ME, "resetting LowerLayer");
-
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, port_obj);
-    amxd_trans_set_value(csv_string_t, &trans, "LowerLayer", "");
-    rv = amxd_trans_apply(&trans, dm);
-
-    if(rv != amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "Failed to reset LowerLayer, rv returned %d", rv);
-    }
-    amxd_trans_clean(&trans);
-
-exit:
-    return;
-}
-
-static void _netdev_link_state_cb(UNUSED const char* const sig_name,
-                                  const amxc_var_t* const data,
-                                  void* const priv) {
-    port_info_t* port = NULL;
-    const char* new_state = NULL;
-    const char* old_state = NULL;
-
-    when_null_trace(priv, ERROR, "no private data, should contain port", exit);
-    port = (port_info_t*) priv;
-
-    old_state = GETP_CHAR(data, "parameters.State.from");
-    new_state = GETP_CHAR(data, "parameters.State.to");
-
-    SAH_TRACEZ_INFO(ME, "trying to change %s status from %s to %s", port->port_obj->name, old_state, new_state);
-    bridging_update_port_status(port, new_state);
-
-exit:
-    return;
-}
-
-void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx) {
-    int rv = AMXB_ERROR_UNKNOWN;
-    amxc_var_t data;
-    const char* new_state = NULL;
-    char rel_path[100];
-
-    memset(rel_path, 0, 100);
-    amxc_var_init(&data);
-
-    if(ctx) {
-        snprintf(rel_path, sizeof(rel_path), "NetDev.Link.[Name==\"%s\"].State", port->netdev_intf);
-        rv = amxb_get(ctx, rel_path, 0, &data, 1);
-        new_state = GETP_CHAR(GETI_ARG(GETI_ARG(&data, 0), 0), "State");
-
-        if(!new_state || (rv != AMXB_STATUS_OK)) {
-            new_state = "Error";
-        }
-
-    } else {
-        new_state = "Error";
-    }
-
-    bridging_update_port_status(port, new_state);
-    amxc_var_clean(&data);
-}
-
-void netdev_link_state_subscription_new(port_info_t* port) {
-    amxb_bus_ctx_t* ctx = NULL;
-    char expr[200];
-    memset(expr, 0, 200);
-
-    when_null_trace(port, ERROR, "not a valid port", exit);
-    when_null_trace(port->netdev_intf, ERROR, "not a valid netdev interface", exit);
-
-    ctx = amxb_be_who_has("NetDev.Link.");
-    when_null_trace(ctx, WARNING, "ctx not known, no subscription created", exit);
-
-    snprintf(expr, sizeof(expr), "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
-             "contains('parameters.State')", port->netdev_intf);
-    amxb_subscription_new(&(port->netdev_subscription), ctx, "NetDev.Link.",
-                          expr, _netdev_link_state_cb, port);
-    when_null_trace(port->netdev_subscription, WARNING, "failed to create subscription", exit)
-    netdev_link_get_initial_state(port, ctx);
 exit:
     return;
 }
@@ -207,15 +138,13 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     const char* intf_name = NULL;
 
     port_templ_obj = amxd_dm_signal_get_object(dm, data);
-    when_null_trace(port_templ_obj, ERROR, "could not get port template object", exit);
+    when_null_trace(port_templ_obj, exit, ERROR, "could not get port template object");
     bridge_obj = amxd_object_get_parent(port_templ_obj);
-    when_null_trace(bridge_obj, ERROR, "could not get bridge object", exit);
+    when_null_trace(bridge_obj, exit, ERROR, "could not get bridge object");
 
     port_obj = amxd_object_get_instance(port_templ_obj, NULL, GET_UINT32(data, "index"));
-    if(!port_obj) {
-        SAH_TRACEZ_ERROR(ME, "could not get port with index %d", GET_UINT32(data, "index"));
-        goto exit;
-    }
+    when_null_trace(port_obj, exit, ERROR, "could not get port with index %d", GET_UINT32(data, "index"));
+
     if(port_obj->priv) {
         SAH_TRACEZ_INFO(ME, "private data already filled for port: %s", port_obj->name);
         goto exit;
@@ -236,8 +165,10 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     port->port_obj = port_obj;
     port->port_obj->priv = port;
 
-    netdev_link_state_subscription_new(port);
     set_lower_layer(bridge_obj);
+
+    bridge_check_and_apply_config(bridge_obj, add_port,
+                                  GETP_BOOL(data, "parameters.Enable") ? port : NULL);
 
 exit:
     return;
@@ -251,6 +182,9 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
                                      UNUSED void* priv) {
     port_info_t* port = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
+    bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
+    bool bridge_enabled;
+    char* current_status = NULL;
 
     if(reason != action_object_destroy) {
         SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
@@ -258,9 +192,9 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
         goto exit;
     }
 
-    when_null_trace(object, ERROR, "object can not be null, invalid argument", exit);
+    when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
 
-    SAH_TRACEZ_INFO(ME, "Removing port: %s", object->name);
+    SAH_TRACEZ_INFO(ME, "Removing port: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
     // The remove function is also called for the Port template object, we only want to destroy
     // the instances
@@ -269,21 +203,27 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
         return amxd_status_ok;
     }
 
-    when_null_trace(object->priv, WARNING, "Object has no private data, can not destroy port", exit);
+    when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
-    set_lower_layer(port->bridge_obj);
+    current_status = amxd_object_get_value(cstring_t, port->bridge_obj, "Status", NULL);
+    when_str_empty(current_status, exit);
+    bridge_enabled = (strcmp(current_status, "Enabled") == 0);
 
-    bridge_removePorts(NULL, NULL);
+    if(enabled && bridge_enabled) {
+        SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+        port_execute_function("remove-port", object);
+    }
 
     rv = port_info_clean(&port);
 exit:
+    free(current_status);
     return rv;
 }
 
-void _bridging_port_changed(UNUSED const char* const sig_name,
-                            const amxc_var_t* const data,
-                            UNUSED void* const priv) {
+void _bridging_managementport_changed(UNUSED const char* const sig_name,
+                                      const amxc_var_t* const data,
+                                      UNUSED void* const priv) {
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
@@ -292,17 +232,60 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     management_port = GETP_BOOL(data, "parameters.ManagementPort.to");
 
     port_obj = amxd_dm_signal_get_object(dm, data);
-    when_null_trace(port_obj, ERROR, "could not get port object", exit);
-    when_null_trace(port_obj->priv, ERROR, "object has no private data", exit);
+    when_null_trace(port_obj, exit, ERROR, "could not get port object");
+    when_null_trace(port_obj->priv, exit, ERROR, "object has no private data");
 
     port = (port_info_t*) port_obj->priv;
-    when_null_trace(port->bridge_obj, ERROR, "bridge object is NULL", exit);
+    when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
 
     if(management_port) {
         set_lower_layer(port->bridge_obj);
     } else {
-        reset_lower_layer(port_obj);
+        set_lower_layer_to(port_obj, "");
     }
+
+    bridge_check_and_apply_config(port->bridge_obj, NULL, NULL);
+
+exit:
+    return;
+}
+
+void _bridging_port_changed(UNUSED const char* const sig_name,
+                            const amxc_var_t* const data,
+                            UNUSED void* const priv) {
+    amxd_dm_t* dm = bridge_get_dm();
+    port_info_t* port = NULL;
+    amxd_object_t* port_obj = NULL;
+
+    port_obj = amxd_dm_signal_get_object(dm, data);
+    when_null_trace(port_obj, exit, ERROR, "could not get port object");
+    when_null_trace(port_obj->priv, exit, ERROR, "object has no private data");
+
+    port = (port_info_t*) port_obj->priv;
+    when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
+
+    bridge_check_and_apply_config(port->bridge_obj,
+                                  GETP_BOOL(data, "parameters.Enable.to") ? add_port : remove_port,
+                                  port);
+
+exit:
+    return;
+}
+
+void _bridging_port_deleted(UNUSED const char* const sig_name,
+                            const amxc_var_t* const data,
+                            UNUSED void* const priv) {
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_object_t* bridge_obj = NULL;
+
+    SAH_TRACEZ_INFO(ME, "Port deleted");
+
+    bridge_obj = amxd_object_get_parent(amxd_dm_signal_get_object(dm, data));
+    when_null_trace(bridge_obj, exit, ERROR, "could not get bridge object");
+
+    set_lower_layer(bridge_obj);
+
+    bridge_check_and_apply_config(bridge_obj, NULL, NULL);
 
 exit:
     return;

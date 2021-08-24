@@ -3,26 +3,22 @@
     import-dbg = true;
     dm-eventing-enabled = true;
 
-    // main files
     definition_file = "${name}_definition.odl";
 
     storage-path = "${rw_data_path}/${name}/";
     %global odl = {
-        load-dm-events = false,
         dm-save = true,
         dm-save-on-changed = true,
         dm-save-delay = 1000,
-        dm-defaults = "${name}_defaults.odl",
+        dm-defaults = "${name}_defaults/",
         directory = "${storage-path}/odl"
     };
 
-    // Other options
-    // SAHTRACE
     sahtrace = {
         type = "syslog",
         level = 200
     };
-    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200, uci = 200};
+    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200, uci-bridging = 200};
 }
 
 requires "NetDev.";

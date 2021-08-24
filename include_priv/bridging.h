@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -66,10 +68,6 @@ extern "C"
 {
 #endif
 
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
-
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
@@ -84,7 +82,15 @@ extern "C"
 #include <amxo/amxo.h>
 #include <amxo/amxo_save.h>
 
-#define when_null_trace(x, level, m, r) if(x == NULL) {SAH_TRACEZ_ ## level(ME, "%s", m); goto r; }
+#include <amxm/amxm.h>
+
+// Name of Bridge Control Parameter in the datamodel
+#define BRIDGE_CTRL   "Controller"
+
+// Name of the module namespace that you want to use to execute the functions
+#define MOD_BRIDGE_CTRL "bridge-ctrl"
+
+#define when_null_trace(cond, label, level, ...) if((cond) == NULL) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
 
 typedef struct _bridge_app {
     amxd_dm_t* dm;
@@ -103,14 +109,17 @@ typedef struct _port_info {
     amxc_ts_t last_change;                      // timestamp structure for time of last status change
 } port_info_t;
 
+typedef enum _bridge_status {
+    BRIDGE_DISABLED,
+    BRIDGE_ENABLED,
+    BRIDGE_ERROR,
+} bridge_status_t;
 
 amxd_dm_t* PRIVATE bridge_get_dm(void);
 
 int _bridge_main(int reason,
                  amxd_dm_t* dm,
                  amxo_parser_t* parser);
-
-int main(void);
 
 #ifdef __cplusplus
 }

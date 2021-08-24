@@ -1,5 +1,5 @@
 variables:
-  BUILD_DEPS: libamxc libamxd libamxp libamxb libamxo sah-lib-sahtrace-dev
+  BUILD_DEPS: libamxb libamxc libamxd libamxj libamxm libamxo libamxp sah-lib-sahtrace-dev
   BUILD_TARGET: tr181-bridging
   PC_DOC_GEN: "off"
 
