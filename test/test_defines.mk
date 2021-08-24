@@ -6,13 +6,12 @@ INCDIR = $(realpath ../../include ../../include_priv ../include)
 MOCK_SRCDIR = $(realpath ../common/)
 
 HEADERS = $(wildcard $(INCDIR)/*.h)
-SOURCES = $(wildcard $(SRCDIR)/client/UCI/*.c) \
-		  $(wildcard $(SRCDIR)/plugin/*.c) \
+SOURCES = $(wildcard $(SRCDIR)/*.c) \
 		  $(wildcard $(MOCK_SRCDIR)/*.c)
 
 
 CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
-          --std=gnu99 -g3 -Wmissing-declarations \
+		  --std=gnu99 -g3 -Wmissing-declarations \
 		  $(addprefix -I ,$(INCDIR)) -I$(OBJDIR)/.. \
 		  -fkeep-inline-functions -fkeep-static-functions \
 		   -Wno-format-nonliteral \
@@ -21,4 +20,4 @@ CFLAGS += -Werror -Wall -Wextra -Wno-attributes\
 
 LDFLAGS += -fkeep-inline-functions -fkeep-static-functions \
 		   $(shell pkg-config --libs cmocka) \
-		   -lamxc -lamxp -lamxd -lamxb -lamxo -ldl -lsahtrace -lpthread
+		   -lamxc -lamxp -lamxd -lamxm -lamxb -lamxo -ldl -lsahtrace -lpthread

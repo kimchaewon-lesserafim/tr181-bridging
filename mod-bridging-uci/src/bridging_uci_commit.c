@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,55 +59,61 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
 
 #include <debug/sahtrace.h>
-#include "bridging.h"
 
-#define ME "bridging"
-static bridge_app_t bridging;
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
 
-amxd_dm_t* PRIVATE bridge_get_dm(void) {
-    return bridging.dm;
-}
+#include <amxb/amxb.h>
 
-static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
-    int rv = 1;
+#include "bridging_uci.h"
+#include "bridging_uci_commit.h"
 
-    SAH_TRACEZ_INFO(ME, "Bridging manager start");
-    bridging.dm = dm;
-    bridging.parser = parser;
+#define UCI_COMMIT_DELAY 2000
 
-    // Defaults or saved odl will be loaded here instead of in de tr181-bridging odl
-    // This makes sure that the events for the defaults are only called when the plugin is started
-    // and not while it is waiting on a required object from an other plugin (NetDev.)
-    rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
+amxp_timer_t* commit_timer = NULL;
 
-    return rv;
-}
-
-static int bridging_clean(void) {
-    bridging.dm = NULL;
-    bridging.parser = NULL;
-    SAH_TRACEZ_INFO(ME, "Bridging core stop");
-
-    return 0;
-}
-
-int _bridge_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
+static int uci_commit(amxb_bus_ctx_t* ctx, const char* config) {
     int rv = 0;
-    SAH_TRACEZ_INFO(ME, "entry point %s, reason: %d", __func__, reason);
+    amxc_var_t args;
+    amxc_var_t ret;
 
-    switch(reason) {
-    case AMXO_START:
-        rv = bridging_init(dm, parser);
-        break;
-    case AMXO_STOP:
-        rv = bridging_clean();
-        break;
-    }
+    SAH_TRACEZ_INFO(ME, "uci commit config %s", config);
 
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+
+    when_str_empty(config, exit);
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &args, "config", config);
+    rv = amxb_call(ctx, "uci.", "commit", &args, &ret, 3);
+
+exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
     return rv;
 }
+
+static void commit_timer_cb(UNUSED amxp_timer_t* const timer, UNUSED void* data) {
+    amxb_bus_ctx_t* ctx = amxb_be_who_has("uci.");
+
+    uci_commit(ctx, "network");
+    uci_commit(ctx, "wireless");
+}
+
+void uci_commit_delayed(void) {
+    amxp_timer_start(commit_timer, UCI_COMMIT_DELAY);
+}
+
+int uci_commit_init(void) {
+    return amxp_timer_new(&commit_timer, commit_timer_cb, NULL);
+}
+
+void uci_commit_clean(void) {
+    amxp_timer_delete(&commit_timer);
+}
+

@@ -1,0 +1,15 @@
+{
+    "bridge_id" : 1,
+    "bridge_name" : "lan",
+    "port_id" : 1,
+    "parameters" : {
+        "Alias" : "bridge",
+        "Enable" : true,
+        "IsWireless" : false,
+        "LastChange" : 0,
+        "LowerLayer" : "Bridging.Bridge.1.Port.2.,Bridging.Bridge.1.Port.3.",
+        "ManagementPort" : true,
+        "Name" : "br-lan", 
+        "Status" : "Down"
+    }
+}

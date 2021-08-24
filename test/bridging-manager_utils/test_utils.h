@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -66,6 +68,7 @@ int test_dm_teardown(void** state);
 
 void test_bridge_info_new(void** state);
 void test_port_info_new(void** state);
+void test_dm_add_config(void** state);
 void test_bridging_update_port_status_invalid_arg(void** state);
 void test_bridging_update_port_status(void** state);
 

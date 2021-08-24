@@ -19,6 +19,15 @@
     */
     %persistent object Bridging {
         /**
+        * Only modules that are added to this comma seperated list can be configured
+        * in the Controller parameter under the bridge.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %protected %read-only csv_string SupportedControllers = "mod-bridging-uci";
+
+        /**
         * The maximum number of entries available in the Bridging.Bridge table.
         *
         * @version 1.0
@@ -51,6 +60,15 @@
         * @version 1.0
         */
         %persistent object Bridge[] {
+            /**
+            * Configures the module that should be used to apply this bridges configuration 
+            * can only be one of the supported controllers configured in Bridging.SupportedControllers
+            *
+            * @version 1.0
+            */
+            %protected string Controller = "mod-bridging-uci" {
+                on action validate call check_is_empty_or_in "Bridging.SupportedControllers";
+            }
             on action add-inst call verify_max_instances "Bridging.MaxBridgeEntries";
             on action destroy call bridging_bridge_removed;
 
@@ -109,10 +127,14 @@ include "tr181-bridging_port.odl";
 %populate {
     on event "dm:instance-added" call bridging_bridge_added
         filter 'path == "Bridging.Bridge."';
-    on event "dm:object-changed" call bridging_bridge_changed
-        filter 'path matches "Bridging\.Bridge\.[0-9]+" && contains("parameters.Enable")';
     on event "dm:instance-added" call bridging_port_added
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
-    on event "dm:object-changed" call bridging_port_changed
+    on event "dm:object-changed" call bridging_managementport_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.ManagementPort")';
+    on event "dm:object-changed" call bridging_port_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Enable")';
+    on event "dm:object-changed" call bridging_bridge_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+.$" && contains("parameters.Enable")';
+    on event "dm:instance-removed" call bridging_port_deleted
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
 }

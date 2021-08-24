@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -66,6 +68,7 @@
 #include <cmocka.h>
 
 #include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
 
 #include <amxd/amxd_dm.h>
@@ -80,12 +83,11 @@
 #include "dm_bridging_port.h"
 #include "test_utils.h"
 
-#define UNUSED __attribute__((unused))
-
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
+static const char* odl_defaults = "mock_defaults.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -109,17 +111,23 @@ int test_dm_setup(UNUSED void** state) {
                                             AMXO_FUNC(_bridging_bridge_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_removed",
                                             AMXO_FUNC(_bridging_bridge_removed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_managementport_changed",
+                                            AMXO_FUNC(_bridging_managementport_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_added",
                                             AMXO_FUNC(_bridging_port_added)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_changed",
                                             AMXO_FUNC(_bridging_port_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_removed",
                                             AMXO_FUNC(_bridging_port_removed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_deleted",
+                                            AMXO_FUNC(_bridging_port_deleted)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "lastchange_on_read",
                                             AMXO_FUNC(_lastchange_on_read)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_is_empty_or_in",
+                                            AMXO_FUNC(_check_is_empty_or_in)), 0);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
-    // mock_defaults.odl will be included by the amxo_parser_parse_string in tr181-bridging_main.c
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
 
     _bridge_main(AMXO_START, &dm, &parser);
 
@@ -184,8 +192,77 @@ void test_port_info_new(UNUSED void** state) {
     assert_null(port);
 }
 
+void test_dm_add_config(UNUSED void** state) {
+    int number_of_bridges = 0;
+    int number_of_ports = 0;
+    int wireless_ports = 0;
+    amxd_object_t* bridge_templ_obj = NULL;
+    amxd_object_t* port_templ_obj = NULL;
+    amxc_var_t config;
+    amxc_var_t* bridge = NULL;
+    amxc_var_t* ports = NULL;
+    amxc_var_t* port = NULL;
+    amxc_llist_t paths;
+    amxc_llist_init(&paths);
+
+    amxc_var_init(&config);
+    amxc_var_set_type(&config, AMXC_VAR_ID_HTABLE);
+
+    bridge_templ_obj = amxd_dm_findf(&dm, "Bridging.Bridge.");
+    assert_non_null(bridge_templ_obj);
+
+    number_of_bridges = amxd_object_get_instance_count(bridge_templ_obj);
+
+    dm_add_config(NULL);
+    handle_events();
+    assert_int_equal(amxd_object_get_instance_count(bridge_templ_obj), number_of_bridges);
+
+    bridge = amxc_var_add_key(amxc_htable_t, &config, "test-br", NULL);
+    amxc_var_add_key(cstring_t, bridge, "Alias", "test-br");
+    amxc_var_add_key(bool, bridge, "Enable", true);
+    number_of_bridges++;
+
+    ports = amxc_var_add_key(amxc_htable_t, bridge, "Port", NULL);
+    port = amxc_var_add_key(amxc_htable_t, ports, "eth1", NULL);
+    amxc_var_add_key(cstring_t, port, "Alias", "ETH1");
+    amxc_var_add_key(cstring_t, port, "Name", "eth1");
+    number_of_ports++;
+
+    port = amxc_var_add_key(amxc_htable_t, ports, "eth2", NULL);
+    amxc_var_add_key(cstring_t, port, "Alias", "ETH2");
+    amxc_var_add_key(cstring_t, port, "Name", "eth2");
+    number_of_ports++;
+
+    dm_add_config(&config);
+    assert_int_equal(amxd_object_get_instance_count(bridge_templ_obj), number_of_bridges);
+    port_templ_obj = amxd_dm_findf(&dm, "Bridging.Bridge.test-br.Port.");
+    assert_non_null(port_templ_obj);
+    assert_int_equal(amxd_object_get_instance_count(port_templ_obj), number_of_ports);
+
+    port = amxc_var_add_key(amxc_htable_t, ports, "default_wl1", NULL);
+    amxc_var_add_key(cstring_t, port, "Alias", "default_wl1");
+    amxc_var_add_key(cstring_t, port, "Name", "wl1");
+    amxc_var_add_key(bool, port, "IsWireless", true);
+    number_of_ports++;
+
+    // adding the same bridge should not change the number of bridges
+    dm_add_config(&config);
+    assert_int_equal(amxd_object_get_instance_count(bridge_templ_obj), number_of_bridges);
+    // only one port should be added, the rest was already added
+    assert_int_equal(amxd_object_get_instance_count(port_templ_obj), number_of_ports);
+
+    amxd_object_resolve_pathf(port_templ_obj, &paths, ".[IsWireless == true]");
+    amxc_llist_for_each(it, &paths) {
+        wireless_ports++;
+    }
+    assert_int_equal(wireless_ports, 1);
+
+    amxc_llist_clean(&paths, amxc_string_list_it_free);
+    amxc_var_clean(&config);
+}
+
 void test_bridging_update_port_status_invalid_arg(UNUSED void** state) {
-    amxd_status_t rv = -1;
+    amxd_status_t rv = amxd_status_unknown_error;
     port_info_t* port = NULL;
 
     // port can not be NULL

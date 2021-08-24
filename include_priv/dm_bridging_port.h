@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -89,17 +91,13 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
 
 // Event handlers
 void _bridging_port_added(const char* const sig_name, const amxc_var_t* const data, void* const priv);
-void _bridging_port_changed(const char* const sig_name,
-                            const amxc_var_t* const data,
-                            void* const priv);
+void _bridging_managementport_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+void _bridging_port_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+void _bridging_port_deleted(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 
 // Data model methods
 
 // Others
-void set_lower_layer(amxd_object_t* bridge_obj);
-void reset_lower_layer(amxd_object_t* port_obj);
-void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx);
-void netdev_link_state_subscription_new(port_info_t* port);
 
 #ifdef __cplusplus
 }

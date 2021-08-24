@@ -1,0 +1,36 @@
+%populate {
+    object Bridging.Bridge {
+        instance add ("lan") {
+            parameter Enable = true;
+            object Port {
+                instance add("bridge") {
+                    parameter ManagementPort = true;
+                    parameter Enable = true;
+                    parameter Name = "br-lan";
+                }
+                instance add("ETH1") {
+                    parameter Enable = true;
+                    parameter Name = "eth1";
+                }
+                instance add("ETH2") {
+                    parameter Enable = true;
+                    parameter Name = "eth2";
+                }
+                instance add("ETH3") {
+                    parameter Enable = true;
+                    parameter Name = "eth3";
+                }
+                instance add("default_wl0") {
+                    parameter Enable = true;
+                    parameter Name = "wl0";
+                    parameter IsWireless = true;
+                }
+                instance add("default_wl1") {
+                    parameter Enable = true;
+                    parameter Name = "wl1";
+                    parameter IsWireless = true;
+                }
+            }
+        }
+    }
+}

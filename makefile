@@ -8,9 +8,11 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 # helper functions - used in multiple targets
 define install_to
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults.odl
+	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
@@ -32,9 +34,11 @@ endef
 # targets
 all:
 	$(MAKE) -C src all
+	$(MAKE) -C mod-bridging-uci/src all
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C mod-bridging-uci/src clean
 
 install: all
 	$(call install_to,$(DEST))
@@ -52,5 +56,7 @@ changelog:
 test:
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
+	$(MAKE) -C mod-bridging-uci/test run
+	$(MAKE) -C mod-bridging-uci/test coverage
 
 .PHONY: all clean changelog install package test

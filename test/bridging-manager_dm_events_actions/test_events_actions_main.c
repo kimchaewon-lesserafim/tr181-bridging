@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2021 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2021 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -83,6 +85,7 @@ int main(void) {
         cmocka_unit_test(test_bridge_change),
         cmocka_unit_test(test_bridge_status),
         cmocka_unit_test(test_port_status),
+        cmocka_unit_test(test_port_remove),
         cmocka_unit_test(test_bridge_remove),
         cmocka_unit_test(test_wrong_reasons),
 
