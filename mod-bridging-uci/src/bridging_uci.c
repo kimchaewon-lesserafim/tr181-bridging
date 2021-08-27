@@ -104,6 +104,8 @@ static int add_bridge(UNUSED const char* function_name,
     amxc_var_add_key(cstring_t, &uci_args, "name", GETP_CHAR(args, "parameters.Alias"));
     values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
     amxc_var_add_key(cstring_t, values, "type", "bridge");
+    // Needed so the empty bridge shows up in NetDev and the bridging manager can subscribe to it
+    amxc_var_add_key(bool, values, "bridge_empty", true);
     amxc_var_add_key(cstring_t, &uci_args, "ifname", "");
 
     rv = uci_call("add", &uci_args, ret);
@@ -133,15 +135,15 @@ static int remove_bridge(UNUSED const char* function_name,
 static int add_port(UNUSED const char* function_name,
                     amxc_var_t* args,
                     amxc_var_t* ret) {
-    int rv = 0;
+    int rv = -1;
     const char* bridge_name = GETP_CHAR(args, "bridge_name");
     const char* port_name = GETP_CHAR(args, "parameters.Name");
     when_str_empty(bridge_name, exit);
     when_str_empty(port_name, exit);
 
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
-        SAH_TRACEZ_WARNING(ME, "%s is the management port for %s and should not be added to ifname",
-                           port_name, bridge_name);
+        SAH_TRACEZ_INFO(ME, "not adding management port interface in UCI config");
+        rv = 0;
         goto exit;
     }
 

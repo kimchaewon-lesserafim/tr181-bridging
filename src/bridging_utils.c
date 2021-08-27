@@ -112,7 +112,8 @@ static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx
         }
     }
     if(new_state == NULL) {
-        new_state = "Error";
+        SAH_TRACEZ_ERROR(ME, "netdev status for %s could not be found", port->netdev_intf);
+        new_state = PORT_STATUS_ERROR;
     }
 
     bridging_update_port_status(port, new_state);
@@ -134,13 +135,38 @@ static void netdev_link_state_subscription_new(port_info_t* port) {
 
     amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
                      "contains('parameters.State')", port->netdev_intf);
-    amxb_subscription_new(&(port->netdev_subscription), ctx, "NetDev.Link.",
+    amxb_subscription_new(&(port->netdev_status_subscription), ctx, "NetDev.Link.",
                           amxc_string_get(&expr, 0), _netdev_link_state_cb, port);
-    when_null_trace(port->netdev_subscription, exit, WARNING, "failed to create subscription");
+    when_null_trace(port->netdev_status_subscription, exit, WARNING, "failed to create subscription");
     netdev_link_get_initial_state(port, ctx);
 
 exit:
     amxc_string_clean(&expr);
+    return;
+}
+
+static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
+                                      UNUSED const amxc_var_t* const data,
+                                      void* const priv) {
+    port_info_t* port = NULL;
+
+    when_null_trace(priv, exit, ERROR, "private data should contain port");
+    port = (port_info_t*) priv;
+
+    SAH_TRACEZ_INFO(ME, "%s interface was added to NetDev", port->netdev_intf);
+
+    if(bridge_is_enabled(port->bridge_obj)) {
+        if(port->netdev_status_subscription == NULL) {
+            SAH_TRACEZ_INFO(ME, "creating a new subscription on the NetDev status");
+            netdev_link_state_subscription_new(port);
+        } else {
+            amxb_bus_ctx_t* ctx = amxb_be_who_has("NetDev.Link.");
+            when_null_trace(ctx, exit, WARNING, "ctx not known, can not get initial state");
+            netdev_link_get_initial_state(port, ctx);
+        }
+    }
+
+exit:
     return;
 }
 
@@ -166,7 +192,7 @@ static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
     when_null_trace(instance->priv, exit, ERROR, "object has no private data");
 
     port = (port_info_t*) instance->priv;
-    amxb_subscription_delete(&(port->netdev_subscription));
+    amxb_subscription_delete(&(port->netdev_status_subscription));
 
     bridging_update_port_status(port, PORT_STATUS_DOWN);
 
@@ -224,30 +250,44 @@ exit:
     return rv;
 }
 
+bool bridge_is_enabled(amxd_object_t* bridge_obj) {
+    bool bridge_enabled = false;
+    cstring_t current_status = NULL;
+
+    when_null_trace(bridge_obj, exit, ERROR, "no port object given");
+    current_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    when_str_empty(current_status, exit);
+    bridge_enabled = (strcmp(current_status, BRIDGE_STATUS_ENABLED) == 0);
+
+exit:
+    free(current_status);
+    return bridge_enabled;
+}
+
 amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_status_t bridge_status) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
-    const char* new_status = "Error";
+    const char* new_status = BRIDGE_STATUS_ERROR;
 
     switch(bridge_status) {
     case BRIDGE_DISABLED:
-        new_status = "Disabled";
+        new_status = BRIDGE_STATUS_DISABLED;
         break;
     case BRIDGE_ENABLED:
-        new_status = "Enabled";
+        new_status = BRIDGE_STATUS_ENABLED;
         break;
     case BRIDGE_ERROR:
-        new_status = "Error";
+        new_status = BRIDGE_STATUS_ERROR;
         break;
     default:
-        new_status = "Disabled";
+        new_status = BRIDGE_STATUS_DISABLED;
         break;
     }
 
     rv = dm_bridging_update_status(bridge_obj, new_status);
     if(rv == amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "status for bridge: %s changed to %s", bridge_obj->name, new_status);
+        SAH_TRACEZ_INFO(ME, "status for bridge: %s set to %s", bridge_obj->name, new_status);
     } else {
-        SAH_TRACEZ_ERROR(ME, "%s status could not be changed to %s, because error %d",
+        SAH_TRACEZ_ERROR(ME, "%s status could not be set to %s, because error %d",
                          bridge_obj->name, new_status, rv);
     }
     return rv;
@@ -285,9 +325,9 @@ amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_st
     }
 
     if(rv == amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "status for port: %s changed to %s", port->port_obj->name, new_status);
+        SAH_TRACEZ_INFO(ME, "status for port: %s set to %s", port->port_obj->name, new_status);
     } else {
-        SAH_TRACEZ_ERROR(ME, "%s status could not be changed to %s, because error %d",
+        SAH_TRACEZ_ERROR(ME, "%s status could not be set to %s, because error %d",
                          port->port_obj->name, new_status, rv);
     }
 exit:
@@ -311,7 +351,7 @@ void remove_port(port_info_t* port) {
     SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->netdev_intf);
 
     port_execute_function("remove-port", port->port_obj);
-    amxb_subscription_delete(&(port->netdev_subscription));
+    amxb_subscription_delete(&(port->netdev_status_subscription));
     bridging_update_port_status(port, PORT_STATUS_DOWN);
 
 exit:
@@ -320,7 +360,6 @@ exit:
 
 bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (* port_handler)(port_info_t*), port_info_t* port) {
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
-    cstring_t previous_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
     bool was_enabled;
     bridge_status_t bridge_status = BRIDGE_ERROR;
 
@@ -334,9 +373,7 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (*
         bridge_status = BRIDGE_DISABLED;
     }
 
-    when_str_empty(previous_status, exit);
-    was_enabled = (strcmp(previous_status, "Enabled") == 0);
-    SAH_TRACEZ_INFO(ME, "Previous status %s, Next status %d", previous_status, bridge_status);
+    was_enabled = bridge_is_enabled(bridge_obj);
 
     switch(bridge_status) {
     case BRIDGE_ENABLED:
@@ -344,9 +381,9 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (*
             bridge_add_full(bridge_obj);
         } else {
             if((port_handler == NULL) || (port == NULL)) {
-                SAH_TRACEZ_ERROR(ME, "No port or function to handle it");
                 goto exit;
             }
+            SAH_TRACEZ_INFO(ME, "calling port handler");
             port_handler(port);
         }
         break;
@@ -363,7 +400,6 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (*
     }
 
 exit:
-    free(previous_status);
     bridging_update_bridge_status(bridge_obj, bridge_status);
     return bridge_status;
 }
@@ -417,7 +453,8 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
         SAH_TRACEZ_ERROR(ME, "failed to set %s as the netdev name", netdev_intf);
         goto exit;
     }
-    (*port)->netdev_subscription = NULL;
+    (*port)->netdev_status_subscription = NULL;
+    (*port)->netdev_new_link_subscription = NULL;
     amxc_ts_now(&(*port)->last_change);
 
     rv = amxd_status_ok;
@@ -432,7 +469,8 @@ amxd_status_t port_info_clean(port_info_t** port) {
     }
 
     free((*port)->netdev_intf);
-    amxb_subscription_delete(&(*port)->netdev_subscription);
+    amxb_subscription_delete(&(*port)->netdev_status_subscription);
+    amxb_subscription_delete(&(*port)->netdev_new_link_subscription);
     free(*port);
     *port = NULL;
 
@@ -496,4 +534,27 @@ void dm_add_config(amxc_var_t* config) {
 
         amxd_trans_clean(&trans);
     }
+}
+
+void netdev_new_link_added_subscription(port_info_t* port) {
+    amxb_bus_ctx_t* ctx = NULL;
+    amxc_string_t expr;
+
+    amxc_string_init(&expr, 0);
+
+    when_null_trace(port, exit, ERROR, "not a valid port");
+    when_null_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
+
+    ctx = amxb_be_who_has("NetDev.Link.");
+    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
+
+    amxc_string_setf(&expr, "notification in ['dm:instance-added'] && parameters.Name == '%s'",
+                     port->netdev_intf);
+    amxb_subscription_new(&(port->netdev_status_subscription), ctx, "NetDev.Link.",
+                          amxc_string_get(&expr, 0), _netdev_new_link_added_cb, port);
+    when_null_trace(port->netdev_status_subscription, exit, WARNING, "failed to create subscription");
+
+exit:
+    amxc_string_clean(&expr);
+    return;
 }
