@@ -85,7 +85,7 @@ extern "C"
 #include <amxm/amxm.h>
 
 // Name of Bridge Control Parameter in the datamodel
-#define BRIDGE_CTRL   "Controller"
+#define BRIDGE_CTRL "Controller"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
@@ -102,11 +102,12 @@ typedef struct _bridge_info {
 } bridge_info_t;
 
 typedef struct _port_info {
-    amxd_object_t* port_obj;                    // pointer to Bridging.Bridge.{i}.Port.{j}
-    amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
-    char* netdev_intf;                          // linux interface name
-    amxb_subscription_t* netdev_subscription;   // subscription to be informed of bridge interface updates
-    amxc_ts_t last_change;                      // timestamp structure for time of last status change
+    amxd_object_t* port_obj;                            // pointer to Bridging.Bridge.{i}.Port.{j}
+    amxd_object_t* bridge_obj;                          // pointer to Bridging.Bridge.{i}
+    char* netdev_intf;                                  // linux interface name
+    amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of port status updates
+    amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of port new port added
+    amxc_ts_t last_change;                              // timestamp structure for time of last status change
 } port_info_t;
 
 typedef enum _bridge_status {
@@ -115,7 +116,11 @@ typedef enum _bridge_status {
     BRIDGE_ERROR,
 } bridge_status_t;
 
-amxd_dm_t* PRIVATE bridge_get_dm(void);
+#define BRIDGE_STATUS_DISABLED "Disabled"
+#define BRIDGE_STATUS_ENABLED "Enabled"
+#define BRIDGE_STATUS_ERROR "Error"
+
+amxd_dm_t * PRIVATE bridge_get_dm(void);
 
 int _bridge_main(int reason,
                  amxd_dm_t* dm,
