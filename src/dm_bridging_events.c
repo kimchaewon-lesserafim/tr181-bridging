@@ -137,8 +137,7 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
                                        UNUSED void* priv) {
     bridge_info_t* bridge = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
-    char* current_status = NULL;
-    bool bridge_enabled;
+
     SAH_TRACEZ_WARNING(ME, "removing bridge %s",
                        amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
@@ -157,21 +156,16 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
         return amxd_status_ok;
     }
 
-    current_status = amxd_object_get_value(cstring_t, object, "Status", NULL);
-    when_str_empty(current_status, clean);
-    bridge_enabled = (strcmp(current_status, "Enabled") == 0);
-    if(bridge_enabled) {
+    if(bridge_is_enabled(object)) {
         SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
         bridge_remove(object);
     }
 
-clean:
     when_null_trace(object->priv, exit, WARNING, "object has no private data, can't destroy bridge");
 
     bridge = (bridge_info_t*) object->priv;
     rv = bridge_info_clean(&bridge);
 exit:
-    free(current_status);
     return rv;
 }
 

@@ -164,6 +164,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     port->port_obj = port_obj;
     port->port_obj->priv = port;
+    netdev_new_link_added_subscription(port);
 
     set_lower_layer(bridge_obj);
 
@@ -183,8 +184,6 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     port_info_t* port = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
-    bool bridge_enabled;
-    char* current_status = NULL;
 
     if(reason != action_object_destroy) {
         SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
@@ -206,18 +205,13 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
-    current_status = amxd_object_get_value(cstring_t, port->bridge_obj, "Status", NULL);
-    when_str_empty(current_status, exit);
-    bridge_enabled = (strcmp(current_status, "Enabled") == 0);
-
-    if(enabled && bridge_enabled) {
+    if(enabled && bridge_is_enabled(port->bridge_obj)) {
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
         port_execute_function("remove-port", object);
     }
 
     rv = port_info_clean(&port);
 exit:
-    free(current_status);
     return rv;
 }
 
