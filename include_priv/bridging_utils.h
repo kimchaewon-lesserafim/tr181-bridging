@@ -71,7 +71,7 @@ extern "C"
 bool bridge_is_enabled(amxd_object_t* bridge_obj);
 void add_port(port_info_t* port);
 void remove_port(port_info_t* port);
-bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (* port_handler)(port_info_t*), port_info_t* port);
+bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj);
 amxd_status_t bridging_update_bridge_status(amxd_object_t* obj, bridge_status_t bridge_status);
 amxd_status_t bridging_update_port_status(port_info_t* port, const char* new_status);
 
@@ -81,6 +81,7 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
 amxd_status_t port_info_clean(port_info_t** port);
 
 void bridge_add_full(amxd_object_t* bridge_obj);
+void bridge_disable(amxd_object_t* bridge_obj);
 void bridge_remove(amxd_object_t* bridge_obj);
 void dm_add_config(amxc_var_t* config);
 void netdev_new_link_added_subscription(port_info_t* port);

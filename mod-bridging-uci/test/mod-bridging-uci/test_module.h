@@ -71,6 +71,7 @@ void test_get_config(void** state);
 void test_add_bridge(void** state);
 void test_add_port(void** state);
 void test_remove_port(void** state);
+void test_disable_bridge(void** state);
 void test_remove_bridge(void** state);
 void test_can_start_plugin(void** state);
 

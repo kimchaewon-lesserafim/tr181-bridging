@@ -158,6 +158,7 @@ int test_setup(UNUSED void** state) {
     dummy_set_file(UCI_GET, "../common/data/uci_get_wireless_wifi-iface.json", "wireless_wifi-iface");
     dummy_set_file(UCI_SET, "../common/data/uci_set_network_lan.json", "network_lan");
     dummy_set_file(UCI_SET, "../common/data/uci_set_wireless_wifi-iface_wl0.json", "wireless_wifi-iface_wl0");
+    dummy_set_file(UCI_SET, "../common/data/uci_set_network_guest.json", "network_guest");
 
     return 0;
 }
@@ -333,6 +334,21 @@ void test_remove_port(UNUSED void** state) {
     amxc_var_clean(&ret);
     amxc_var_clean(&get_netw);
     amxc_var_clean(&check);
+}
+
+void test_disable_bridge(UNUSED void** state) {
+    amxc_var_t ret;
+    amxc_var_t* data;
+
+    amxc_var_init(&ret);
+    data = dummy_read_json_from_file("test_data/test_guest_bridge.json");
+    assert_non_null(data);
+
+    assert_int_equal(amxm_execute_function("target_module", "bridge-ctrl", "disable-bridge", data, &ret), 0);
+
+    read_sig_alarm();
+    amxc_var_delete(&data);
+    amxc_var_clean(&ret);
 }
 
 void test_remove_bridge(UNUSED void** state) {

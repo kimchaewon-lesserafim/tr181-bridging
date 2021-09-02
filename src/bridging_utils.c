@@ -358,7 +358,7 @@ exit:
     return;
 }
 
-bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (* port_handler)(port_info_t*), port_info_t* port) {
+bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
     bridge_status_t bridge_status = BRIDGE_ERROR;
@@ -379,27 +379,20 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj, void (*
     case BRIDGE_ENABLED:
         if(!was_enabled) {
             bridge_add_full(bridge_obj);
-        } else {
-            if((port_handler == NULL) || (port == NULL)) {
-                goto exit;
-            }
-            SAH_TRACEZ_INFO(ME, "calling port handler");
-            port_handler(port);
         }
         break;
     case BRIDGE_DISABLED:
         if(was_enabled) {
-            bridge_remove(bridge_obj);
+            bridge_disable(bridge_obj);
         }
         break;
     case BRIDGE_ERROR:
         if(was_enabled) {
-            bridge_remove(bridge_obj);
+            bridge_disable(bridge_obj);
         }
         break;
     }
 
-exit:
     bridging_update_bridge_status(bridge_obj, bridge_status);
     return bridge_status;
 }
@@ -488,10 +481,14 @@ void bridge_add_full(amxd_object_t* bridge_obj) {
     amxd_object_for_all(port_templ_obj, "[Enable == true]", _port_add_cb, NULL);
 }
 
-void bridge_remove(amxd_object_t* bridge_obj) {
+void bridge_disable(amxd_object_t* bridge_obj) {
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
 
+    bridge_execute_function("disable-bridge", bridge_obj);
+}
+
+void bridge_remove(amxd_object_t* bridge_obj) {
     bridge_execute_function("remove-bridge", bridge_obj);
 }
 

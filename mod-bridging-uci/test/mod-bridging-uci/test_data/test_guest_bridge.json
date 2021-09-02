@@ -1,0 +1,10 @@
+{
+    "bridge_id" : 2,
+    "parameters" : {
+        "Alias" : "guest",
+        "Controller" : "target_module",
+        "Enable" : false,
+        "PortNumberOfEntries" : 1,
+        "Status" : "Enabled"
+    }
+}
