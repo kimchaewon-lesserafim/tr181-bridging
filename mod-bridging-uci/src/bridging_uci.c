@@ -106,9 +106,31 @@ static int add_bridge(UNUSED const char* function_name,
     amxc_var_add_key(cstring_t, values, "type", "bridge");
     // Needed so the empty bridge shows up in NetDev and the bridging manager can subscribe to it
     amxc_var_add_key(bool, values, "bridge_empty", true);
+    amxc_var_add_key(bool, values, "disabled", !GETP_BOOL(args, "parameters.Enable"));
     amxc_var_add_key(cstring_t, &uci_args, "ifname", "");
 
     rv = uci_call("add", &uci_args, ret);
+
+    amxc_var_clean(&uci_args);
+    return rv;
+}
+
+static int disable_bridge(UNUSED const char* function_name,
+                          amxc_var_t* args,
+                          amxc_var_t* ret) {
+    int rv = 0;
+    amxc_var_t uci_args;
+    amxc_var_t* values = NULL;
+
+    amxc_var_init(&uci_args);
+    amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+
+    amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
+    amxc_var_add_key(cstring_t, &uci_args, "section", GETP_CHAR(args, "parameters.Alias"));
+    values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
+    amxc_var_add_key(bool, values, "disabled", true);
+
+    rv = uci_call("set", &uci_args, ret);
 
     amxc_var_clean(&uci_args);
     return rv;
@@ -186,6 +208,7 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
     amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
+    amxm_module_add_function(mod, "disable-bridge", disable_bridge);
     amxm_module_add_function(mod, "remove-bridge", remove_bridge);
     amxm_module_add_function(mod, "add-port", add_port);
     amxm_module_add_function(mod, "remove-port", remove_port);

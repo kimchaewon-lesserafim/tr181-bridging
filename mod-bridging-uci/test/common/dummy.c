@@ -230,11 +230,13 @@ amxd_status_t dummy_function_set(UNUSED amxd_object_t* object,
             amxc_var_t* a = amxc_var_from_htable_it(it);
             amxc_var_t* b = GET_ARG(valuesargs, amxc_htable_it_get_key(it));
             if((amxc_var_compare(a, b, &result) != 0) || (result != 0)) {
+                status = amxd_status_invalid_value;
                 goto cleanup;
             }
         }
         status = amxd_status_ok;
     } else {
+        status = amxd_status_file_not_found;
         amxc_var_dump(GET_ARG(args, "values"), STDOUT_FILENO);
     }
 cleanup:
@@ -282,11 +284,13 @@ amxd_status_t dummy_function_add(UNUSED amxd_object_t* object,
             amxc_var_t* a = amxc_var_from_htable_it(it);
             amxc_var_t* b = GET_ARG(valuesargs, amxc_htable_it_get_key(it));
             if((amxc_var_compare(a, b, &result) != 0) || (result != 0)) {
+                status = amxd_status_invalid_value;
                 goto cleanup;
             }
         }
         status = amxd_status_ok;
     } else {
+        status = amxd_status_file_not_found;
         amxc_var_dump(GET_ARG(args, "values"), STDOUT_FILENO);
     }
 cleanup:

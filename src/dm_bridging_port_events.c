@@ -168,8 +168,10 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     set_lower_layer(bridge_obj);
 
-    bridge_check_and_apply_config(bridge_obj, add_port,
-                                  GETP_BOOL(data, "parameters.Enable") ? port : NULL);
+    if(GETP_BOOL(data, "parameters.Enable") &&
+       (bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED)) {
+        add_port(port);
+    }
 
 exit:
     return;
@@ -205,7 +207,8 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
-    if(enabled && bridge_is_enabled(port->bridge_obj)) {
+    if(enabled) {
+        // no need to use remove_port, the whole port will be cleaned up
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
         port_execute_function("remove-port", object);
     }
@@ -238,7 +241,7 @@ void _bridging_managementport_changed(UNUSED const char* const sig_name,
         set_lower_layer_to(port_obj, "");
     }
 
-    bridge_check_and_apply_config(port->bridge_obj, NULL, NULL);
+    bridge_check_and_apply_config(port->bridge_obj);
 
 exit:
     return;
@@ -250,6 +253,7 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
+    bridge_status_t bridge_status = BRIDGE_ERROR;
 
     port_obj = amxd_dm_signal_get_object(dm, data);
     when_null_trace(port_obj, exit, ERROR, "could not get port object");
@@ -258,9 +262,12 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     port = (port_info_t*) port_obj->priv;
     when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
 
-    bridge_check_and_apply_config(port->bridge_obj,
-                                  GETP_BOOL(data, "parameters.Enable.to") ? add_port : remove_port,
-                                  port);
+    bridge_status = bridge_check_and_apply_config(port->bridge_obj);
+    if(GETP_BOOL(data, "parameters.Enable.to") && (bridge_status == BRIDGE_ENABLED)) {
+        add_port(port);
+    } else if(!GETP_BOOL(data, "parameters.Enable.to")) {
+        remove_port(port);
+    }
 
 exit:
     return;
@@ -279,7 +286,7 @@ void _bridging_port_deleted(UNUSED const char* const sig_name,
 
     set_lower_layer(bridge_obj);
 
-    bridge_check_and_apply_config(bridge_obj, NULL, NULL);
+    bridge_check_and_apply_config(bridge_obj);
 
 exit:
     return;
