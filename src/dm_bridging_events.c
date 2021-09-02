@@ -156,10 +156,9 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
         return amxd_status_ok;
     }
 
-    if(bridge_is_enabled(object)) {
-        SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        bridge_remove(object);
-    }
+
+    SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+    bridge_remove(object);
 
     when_null_trace(object->priv, exit, WARNING, "object has no private data, can't destroy bridge");
 
@@ -179,7 +178,7 @@ void _bridging_bridge_changed(UNUSED const char* const sig_name,
     bridge_obj = amxd_dm_signal_get_object(dm, data);
     when_null_trace(bridge_obj, exit, ERROR, "calling object could not be found");
 
-    bridge_check_and_apply_config(bridge_obj, NULL, NULL);
+    bridge_check_and_apply_config(bridge_obj);
 
 exit:
     return;
