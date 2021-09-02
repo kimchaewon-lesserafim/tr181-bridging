@@ -1,3 +1,9 @@
+tr181-bridging (1.3.2) unstable; urgency=medium
+
+  * Disable bridges instead of removing them from the uci config
+
+ -- SAH bot <support.opensource@softathome.com>  Thu, 02 Sep 2021 08:11:05 +0000
+
 tr181-bridging (1.3.1) unstable; urgency=medium
 
   * port status will be Error is the NetDev interface does not yet exist
