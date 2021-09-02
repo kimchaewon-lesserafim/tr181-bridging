@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.2 - 2021-09-02(08:11:05 +0000)
+
+### Fixes
+
+- Issue: PCF-269 Disable bridges instead of removing them from the uci config
+
 ## Release v1.3.1 - 2021-08-27(09:33:38 +0000)
 
 ### Fixes
