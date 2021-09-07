@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.3.3 - 2021-09-07(11:05:45 +0000)
+
+### Fixes
+
+- Issue: PCF-254 UCI doesn't accept dashes in the names
+
 ## Release v1.3.2 - 2021-09-02(08:11:05 +0000)
 
 ### Fixes
