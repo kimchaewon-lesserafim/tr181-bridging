@@ -1,7 +1,6 @@
 {
-    "bridge_id" : 1,
-    "bridge_name" : "lan",
-    "port_id" : 3,
+    "bridge_name" : "br-lan",
+    "netdev_index" : 1,
     "parameters" : {
         "Alias" : "default_wl0",
         "Enable" : true,

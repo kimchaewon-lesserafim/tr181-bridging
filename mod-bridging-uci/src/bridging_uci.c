@@ -60,6 +60,7 @@
 **
 ****************************************************************************/
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <debug/sahtrace.h>
@@ -92,16 +93,18 @@ exit:
 static int add_bridge(UNUSED const char* function_name,
                       amxc_var_t* args,
                       amxc_var_t* ret) {
-    int rv = 0;
+    int rv = -1;
     amxc_var_t uci_args;
     amxc_var_t* values = NULL;
+    char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
 
     amxc_var_init(&uci_args);
     amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+    when_str_empty(bridge_name, exit);
 
     amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &uci_args, "type", "interface");
-    amxc_var_add_key(cstring_t, &uci_args, "name", GETP_CHAR(args, "parameters.Alias"));
+    amxc_var_add_key(cstring_t, &uci_args, "name", bridge_name);
     values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
     amxc_var_add_key(cstring_t, values, "type", "bridge");
     // Needed so the empty bridge shows up in NetDev and the bridging manager can subscribe to it
@@ -111,46 +114,56 @@ static int add_bridge(UNUSED const char* function_name,
 
     rv = uci_call("add", &uci_args, ret);
 
+exit:
     amxc_var_clean(&uci_args);
+    free(bridge_name);
     return rv;
 }
 
 static int disable_bridge(UNUSED const char* function_name,
                           amxc_var_t* args,
                           amxc_var_t* ret) {
-    int rv = 0;
+    int rv = -1;
     amxc_var_t uci_args;
     amxc_var_t* values = NULL;
+    char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
 
     amxc_var_init(&uci_args);
     amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+    when_str_empty(bridge_name, exit);
 
     amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
-    amxc_var_add_key(cstring_t, &uci_args, "section", GETP_CHAR(args, "parameters.Alias"));
+    amxc_var_add_key(cstring_t, &uci_args, "section", bridge_name);
     values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
     amxc_var_add_key(bool, values, "disabled", true);
 
     rv = uci_call("set", &uci_args, ret);
 
+exit:
     amxc_var_clean(&uci_args);
+    free(bridge_name);
     return rv;
 }
 
 static int remove_bridge(UNUSED const char* function_name,
                          amxc_var_t* args,
                          amxc_var_t* ret) {
-    int rv = 0;
+    int rv = -1;
     amxc_var_t uci_args;
+    char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
 
     amxc_var_init(&uci_args);
     amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+    when_str_empty(bridge_name, exit);
 
     amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
-    amxc_var_add_key(cstring_t, &uci_args, "section", GETP_CHAR(args, "parameters.Alias"));
+    amxc_var_add_key(cstring_t, &uci_args, "section", bridge_name);
 
     rv = uci_call("delete", &uci_args, ret);
 
+exit:
     amxc_var_clean(&uci_args);
+    free(bridge_name);
     return rv;
 }
 
@@ -158,16 +171,17 @@ static int add_port(UNUSED const char* function_name,
                     amxc_var_t* args,
                     amxc_var_t* ret) {
     int rv = -1;
-    const char* bridge_name = GETP_CHAR(args, "bridge_name");
+    char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
     const char* port_name = GETP_CHAR(args, "parameters.Name");
-    when_str_empty(bridge_name, exit);
-    when_str_empty(port_name, exit);
 
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
         SAH_TRACEZ_INFO(ME, "not adding management port interface in UCI config");
         rv = 0;
         goto exit;
     }
+
+    when_str_empty(bridge_name, exit);
+    when_str_empty(port_name, exit);
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         rv = add_wireless_port(port_name, bridge_name, ret);
@@ -176,6 +190,7 @@ static int add_port(UNUSED const char* function_name,
     }
 
 exit:
+    free(bridge_name);
     return rv;
 }
 
@@ -183,8 +198,11 @@ static int remove_port(UNUSED const char* function_name,
                        amxc_var_t* args,
                        amxc_var_t* ret) {
     int rv = 1;
-    const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
+    char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
     const cstring_t port_name = GETP_CHAR(args, "parameters.Name");
+
+    when_str_empty(bridge_name, exit);
+    when_str_empty(port_name, exit);
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         // wireless ports should not be removed, can cause stabillity issues
@@ -196,6 +214,7 @@ static int remove_port(UNUSED const char* function_name,
 
     rv = uci_ifname_set(false, port_name, bridge_name, ret);
 exit:
+    free(bridge_name);
     return rv;
 }
 

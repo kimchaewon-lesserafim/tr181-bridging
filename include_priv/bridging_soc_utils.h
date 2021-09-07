@@ -68,7 +68,7 @@ extern "C"
 {
 #endif
 
-int port_execute_function(const char* function, amxd_object_t* port_obj);
+int port_execute_function(const char* function, port_info_t* port);
 int bridge_execute_function(const char* function, amxd_object_t* bridge_obj);
 
 #ifdef __cplusplus

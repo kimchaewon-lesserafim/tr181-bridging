@@ -319,3 +319,27 @@ int get_wireless_config(amxc_var_t* ret) {
 
     return rv;
 }
+
+char* get_bridge_name(const char* bridge_name) {
+    char* return_name = NULL;
+    const char* bridge_name_cut = NULL;
+    amxc_string_t sbridge_name;
+    amxc_llist_t llbridge_name;
+
+    amxc_string_init(&sbridge_name, 0);
+    amxc_llist_init(&llbridge_name);
+
+    when_str_empty(bridge_name, exit);
+
+    amxc_string_set(&sbridge_name, bridge_name);
+    amxc_string_split_to_llist(&sbridge_name, &llbridge_name, '-');
+    bridge_name_cut = amxc_string_get_text_from_llist(&llbridge_name, 1);
+    if((bridge_name_cut != NULL) && (*bridge_name_cut != 0)) {
+        return_name = strdup(bridge_name_cut);
+    }
+
+exit:
+    amxc_llist_clean(&llbridge_name, amxc_string_list_it_free);
+    amxc_string_clean(&sbridge_name);
+    return return_name;
+}
