@@ -64,6 +64,8 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
+#include "sahtrace_macros.h"
+//#include <debug/sahtrace_macros.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -172,7 +174,10 @@ static int add_port(UNUSED const char* function_name,
                     amxc_var_t* ret) {
     int rv = -1;
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
-    const char* port_name = GETP_CHAR(args, "parameters.Name");
+    const char* port_name = GETP_CHAR(args, "port_name");
+
+    amxc_var_dump(args, STDOUT_FILENO);
+    fflush(stdout);
 
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
         SAH_TRACEZ_INFO(ME, "not adding management port interface in UCI config");
@@ -180,8 +185,8 @@ static int add_port(UNUSED const char* function_name,
         goto exit;
     }
 
-    when_str_empty(bridge_name, exit);
-    when_str_empty(port_name, exit);
+    when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
+    when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         rv = add_wireless_port(port_name, bridge_name, ret);
@@ -199,10 +204,13 @@ static int remove_port(UNUSED const char* function_name,
                        amxc_var_t* ret) {
     int rv = 1;
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
-    const cstring_t port_name = GETP_CHAR(args, "parameters.Name");
+    const char* port_name = GETP_CHAR(args, "port_name");
 
-    when_str_empty(bridge_name, exit);
-    when_str_empty(port_name, exit);
+    amxc_var_dump(args, STDOUT_FILENO);
+    fflush(stdout);
+
+    when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
+    when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         // wireless ports should not be removed, can cause stabillity issues

@@ -6,7 +6,7 @@
         "Enable" : true,
         "IsWireless" : false,
         "LastChange" : 0,
-        "LowerLayer" : "",
+        "LowerLayers" : "",
         "ManagementPort" : false,
         "Name" : "eth3",
         "Status" : "Down"

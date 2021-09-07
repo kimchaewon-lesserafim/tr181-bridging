@@ -70,7 +70,7 @@
 #include <linux/sockios.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"        // Should not be pushed this way
+#include "sahtrace_macros.h"
 //#include <debug/sahtrace_macros.h>
 
 #include "bridging_ioctl.h"
@@ -124,12 +124,12 @@ static int bridge_setDown(const cstring_t bridge_name) {
     ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
     SAH_TRACEZ_INFO(ME, "Set bridge \"%s\" down", bridge_name);
     if(ioctl(bridgefd, SIOCGIFFLAGS, &ifreq) == -1) {
-        SAH_TRACE_ERROR("Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
         goto exit;
     }
     ifreq.ifr_flags &= ~IFF_UP;
     if(ioctl(bridgefd, SIOCSIFFLAGS, &ifreq) == -1) {
-        SAH_TRACE_ERROR("Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
         goto exit;
     }
     rv = 0;

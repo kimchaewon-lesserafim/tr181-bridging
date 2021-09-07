@@ -1,0 +1,97 @@
+%define {
+    /**
+    * Bridge Port table
+    *
+    * @version 1.0
+    */
+    select Bridging {
+        select Bridge {
+            /**
+            * Bridge VLAN egress port and untagged port membership table.
+            *
+            * This table only applies to an 802.1Q [802.1Q-2011] Bridge.
+            *
+            * Note: The VLANPort table includes unique key parameters that are strong references.
+            * If a strongly referenced object is deleted, the CPE will set the referencing
+            * parameter to an empty string. However, doing so under these circumstances might
+            * cause the updated VLANPort row to then violate the table's unique key constraint;
+            * if this occurs, the CPE MUST disable the offending VLANPort row.
+            *
+            * At most one entry in this table can exist with a given value for Alias,
+            * or with the same values for VLAN and Port. On creation of a new table entry,
+            * the Agent MUST choose an initial value for Alias such that the new entry does not
+            * conflict with any existing entries. The non-functional key parameter Alias is
+            * immutable and therefore MUST NOT change once it's been assigned.
+            *
+            * @version 1.0
+            */
+            %persistent object VLANPort[] {
+                /**
+                * The number of entries in the VLANPort table.
+                *
+                * @version 1.0
+                */
+                counted with VLANPortNumberOfEntries;
+
+                /**
+                * Enables or disables the VLANPort entry.
+                *
+                * @version 1.0
+                */
+                %persistent bool Enable = false;
+
+                /**
+                * A non-volatile unique key used to reference this instance. Alias provides a
+                * mechanism for a Controller to label this instance for future reference.
+                *
+                * The following mandatory constraints MUST be enforced:
+                *   The value MUST NOT be empty.
+                *   The value MUST start with a letter.
+                *   If the value is not assigned by the Controller at creation time,
+                *   the Agent MUST assign a value with an "cpe-" prefix.
+                *
+                * The value MUST NOT change once it's been assigned.
+                *
+                * @version 1.0
+                */
+                %persistent %unique %key string Alias {
+                    on action validate call check_maximum_length 64;
+                }
+
+                /**
+                * The value MUST be the Path Name of a row in the VLAN table.
+                * If the referenced object is deleted, the parameter value MUST
+                * be set to an empty string.
+                *
+                * Specifies the VLAN for which port membership is expressed.
+                *
+                * @version 1.0
+                */
+                %persistent string VLAN {
+                    on action validate call check_maximum_length 256;
+                }
+
+                /**
+                * The value MUST be the Path Name of a row in the Port table.
+                * If the referenced object is deleted, the parameter value MUST
+                * be set to an empty string.
+                *
+                * Specifies the bridge port that is member of the VLAN.
+                *
+                * @version 1.0
+                */
+                %persistent string Port {
+                    on action validate call check_maximum_length 256;
+                }
+
+                /**
+                * Enables or disables untagged port membership to the VLAN and determines
+                * whether egress frames for this VLAN are sent untagged or tagged.
+                *
+                * @version 1.0
+                */
+                %persistent bool Untagged = false;
+            }
+        }
+    }
+}

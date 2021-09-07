@@ -69,8 +69,12 @@ extern "C"
 #endif
 
 bool bridge_is_enabled(amxd_object_t* bridge_obj);
-void add_port(port_info_t* port);
-void remove_port(port_info_t* port);
+amxd_object_t* get_object_from_device_path(const char* device_path);
+void mod_bridge_port_add(port_info_t* port);
+void mod_bridge_port_remove(port_info_t* port);
+void mod_bridge_vlanport_add(vlanport_info_t* vlanport);
+void mod_bridge_vlanport_remove(vlanport_info_t* vlanport);
+
 bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj);
 amxd_status_t bridging_update_bridge_status(amxd_object_t* obj, bridge_status_t bridge_status);
 amxd_status_t bridging_update_port_status(port_info_t* port, const char* new_status);
@@ -79,12 +83,15 @@ amxd_status_t bridge_info_new(bridge_info_t** bridge);
 amxd_status_t bridge_info_clean(bridge_info_t** bridge);
 amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const char* netdev_intf);
 amxd_status_t port_info_clean(port_info_t** port);
+amxd_status_t vlanport_info_new(vlanport_info_t** vlanport, amxd_object_t* vlanport_obj);
+amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport);
 
-void bridge_add_full(amxd_object_t* bridge_obj);
-void bridge_disable(amxd_object_t* bridge_obj);
-void bridge_remove(amxd_object_t* bridge_obj);
+void mod_bridge_add_full(amxd_object_t* bridge_obj);
+void mod_bridge_disable(amxd_object_t* bridge_obj);
+void mod_bridge_remove(amxd_object_t* bridge_obj);
 void dm_add_config(amxc_var_t* config);
 void netdev_new_link_added_subscription(port_info_t* port);
+void port_type(port_info_t* port, const char* type_str);
 
 #ifdef __cplusplus
 }

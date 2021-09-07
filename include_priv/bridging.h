@@ -89,6 +89,7 @@ extern "C"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
+#define MOD_VLAN_CTRL "vlan-ctrl"
 
 #define when_null_trace(cond, label, level, ...) if((cond) == NULL) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
 
@@ -102,6 +103,15 @@ typedef struct _bridge_info {
     char* bridge_name;                          // name of the bridge (Management port name)
 } bridge_info_t;
 
+typedef enum _port_type {
+    UNKNOWN_PORT_TYPE,
+    PROVIDER_NETWORK_PORT,
+    CUSTOMER_NETWORK_PORT,
+    CUSTOMER_EDGE_PORT,
+    CUSTOMER_VLAN_PORT,
+    VLAN_UNAWARE_PORT,
+} port_type_t;
+
 typedef struct _port_info {
     amxd_object_t* port_obj;                            // pointer to Bridging.Bridge.{i}.Port.{j}
     amxd_object_t* bridge_obj;                          // pointer to Bridging.Bridge.{i}
@@ -109,7 +119,16 @@ typedef struct _port_info {
     amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of port status updates
     amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of port new port added
     amxc_ts_t last_change;                              // timestamp structure for time of last status change
+    port_type_t port_type;                              // The type of bridge port as defined in 802.1Q
 } port_info_t;
+
+typedef struct _vlanport_info {
+    amxd_object_t* port_obj;                            // pointer to Bridging.Bridge.{i}.Port.{j}
+    amxd_object_t* bridge_obj;                          // pointer to Bridging.Bridge.{i}
+    amxd_object_t* vlan_obj;                            // pointer to Bridging.Bridge.{i}.VLAN.{j}
+    amxd_object_t* vlanport_obj;                        // pointer to Bridging.Bridge.{i}.VLANPort.{j}
+    char* vlan_name;                                    // user friendly name for the vlan
+} vlanport_info_t;
 
 typedef enum _bridge_status {
     BRIDGE_DISABLED,

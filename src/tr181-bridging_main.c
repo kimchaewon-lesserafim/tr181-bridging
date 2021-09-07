@@ -73,7 +73,7 @@ amxd_dm_t* PRIVATE bridge_get_dm(void) {
 }
 
 static int dm_mngr_load_controllers(void) {
-    int retval = 0;
+    int rv = 0;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_object_t* bridging_obj = amxd_dm_findf(dm, "Bridging");
     const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedControllers");
@@ -89,15 +89,19 @@ static int dm_mngr_load_controllers(void) {
         const char* name = GET_CHAR(controller, NULL);
         amxc_string_setf(&mod_path, "/usr/lib/amx/bridging/modules/%s.so", name);
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
-        retval = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
-        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, retval ? "failed" : "successful");
-        when_failed(retval, exit);
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        when_failed(rv, exit);
     }
 
+    // load the vlan module
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", "mod-vlan", amxc_string_get(&mod_path, 0));
+    rv = amxm_so_open(&so, "mod-vlan", "/usr/lib/amx/bridging/modules/mod-vlan.so");
+    SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", "mod-vlan", rv ? "failed" : "successful");
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
-    return retval;
+    return rv;
 }
 
 static void load_config(const char* module_name) {

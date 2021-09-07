@@ -6,7 +6,7 @@
         "Enable" : true,
         "IsWireless" : true,
         "LastChange" : 0,
-        "LowerLayer" : "",
+        "LowerLayers" : "",
         "ManagementPort" : false,
         "Name" : "wl0",
         "Status" : "Down"

@@ -78,17 +78,17 @@ static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* l
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
 
-    when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayer not set");
-    SAH_TRACEZ_INFO(ME, "setting LowerLayer to '%s'", lower_layer);
+    when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayers not set");
+    SAH_TRACEZ_INFO(ME, "setting LowerLayers to '%s'", lower_layer);
 
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, management_port_obj);
-    amxd_trans_set_value(csv_string_t, &trans, "LowerLayer", lower_layer);
+    amxd_trans_set_value(csv_string_t, &trans, "LowerLayers", lower_layer);
     rv = amxd_trans_apply(&trans, dm);
 
     if(rv != amxd_status_ok) {
-        SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayer, returned %d", rv);
+        SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayers, returned %d", rv);
     }
     amxd_trans_clean(&trans);
 
@@ -103,13 +103,13 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     bridge_info_t* bridge = NULL;
     const char* lower_layer = "";
 
-    SAH_TRACEZ_INFO(ME, "setting LowerLayer");
-    when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayer not set");
-    management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
-    when_null_trace(management_port, exit, WARNING, "no management port could be found");
-
     amxc_string_init(&lower_layer_string, 0);
     amxc_llist_init(&paths);
+
+    SAH_TRACEZ_INFO(ME, "setting LowerLayers");
+    when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayers not set");
+    management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
+    when_null_trace(management_port, exit, WARNING, "no management port could be found");
 
     amxd_object_resolve_pathf(bridge_obj, &paths, ".Port.[ManagementPort == false]");
 
@@ -126,10 +126,9 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     free(bridge->bridge_name);
     bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
 
+exit:
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxc_string_clean(&lower_layer_string);
-
-exit:
     return;
 }
 
@@ -171,13 +170,14 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     port->port_obj = port_obj;
     port->port_obj->priv = port;
+    port_type(port, GETP_CHAR(data, "parameters.Type"));
     netdev_new_link_added_subscription(port);
 
     set_lower_layer(bridge_obj);
 
     if(GETP_BOOL(data, "parameters.Enable") &&
        (bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED)) {
-        add_port(port);
+        mod_bridge_port_add(port);
     }
 
 exit:
@@ -217,7 +217,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     if(enabled) {
         // no need to use remove_port, the whole port will be cleaned up
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        port_execute_function("remove-port", port);
+        mod_bridging_execute_port_function("remove-port", port);
     }
 
     rv = port_info_clean(&port);
@@ -271,9 +271,33 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
 
     bridge_status = bridge_check_and_apply_config(port->bridge_obj);
     if(GETP_BOOL(data, "parameters.Enable.to") && (bridge_status == BRIDGE_ENABLED)) {
-        add_port(port);
+        mod_bridge_port_add(port);
     } else if(!GETP_BOOL(data, "parameters.Enable.to")) {
-        remove_port(port);
+        mod_bridge_port_remove(port);
+    }
+
+exit:
+    return;
+}
+
+void _bridging_port_type_changed(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    amxd_object_t* port_obj = NULL;
+    port_info_t* port = NULL;
+
+    port_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+    when_null_trace(port_obj, exit, ERROR, "could not get port object");
+    when_null_trace(port_obj->priv, exit, ERROR, "object has no private data");
+
+    port = (port_info_t*) port_obj->priv;
+    when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
+
+    port_type(port, GETP_CHAR(data, "parameters.Type.to"));
+    if(port->port_type == VLAN_UNAWARE_PORT) {
+        mod_bridge_port_add(port);
+    } else {
+        mod_bridge_port_remove(port);
     }
 
 exit:

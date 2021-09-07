@@ -35,19 +35,11 @@
         %read-only uint32 MaxBridgeEntries = 5;
 
         /**
-        * Selects the standard supported by this Bridge table entry. Enumeration of:
-        *   802.1D-2004 ([802.1D-2004])
-        *   802.1Q-2005 ([802.1Q-2005])
-        *   802.1Q-2011 (The Bridge provides support for at least one feature defined
-        *   in [802.1Q-2011] that was not defined in [802.1Q-2005])
+        * The maximum number of 802.1Q [802.1Q-2011] VLANs supported per Bridging.Bridge table entry.
         *
-        * Only one standard implemented at the moment
         * @version 1.0
         */
-        %read-only string Standard = "802.1D-2004" {
-            on action validate call check_enum
-                ["802.1D-2004"];
-        }
+        %read-only uint32 MaxVLANEntries = 10;
 
         /**
         * Bridge table.
@@ -66,7 +58,7 @@
             *
             * @version 1.0
             */
-            %protected string Controller = "mod-bridging-uci" {
+            %persistent %protected string Controller = "mod-bridging-uci" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedControllers";
             }
             on action add-inst call verify_max_instances "Bridging.MaxBridgeEntries";
@@ -118,23 +110,61 @@
             %persistent %unique %key string Alias {
                 on action validate call check_maximum_length 64;
             }
+
+            /**
+            * Selects the standard supported by this Bridge table entry. Enumeration of:
+            *   802.1D-2004 ([802.1D-2004])
+            *   802.1Q-2005 ([802.1Q-2005])
+            *   802.1Q-2011 (The Bridge provides support for at least one feature defined
+            *   in [802.1Q-2011] that was not defined in [802.1Q-2005])
+            *
+            * Only one standard implemented at the moment
+            * @version 1.0
+            */
+            %persistent string Standard = "802.1D-2004" {
+                on action validate call check_enum
+                    ["802.1D-2004", "802.1Q-2005", "802.1Q-2011"];
+            }
         }
     }
 }
 
 include "tr181-bridging_port.odl";
+include "tr181-bridging_vlan.odl";
+include "tr181-bridging_vlanport.odl";
 
 %populate {
+    // Bridge events
     on event "dm:instance-added" call bridging_bridge_added
         filter 'path == "Bridging.Bridge."';
+    on event "dm:object-changed" call bridging_bridge_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+.$" && contains("parameters.Enable")';
+
+    // port events
     on event "dm:instance-added" call bridging_port_added
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
     on event "dm:object-changed" call bridging_managementport_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.ManagementPort")';
     on event "dm:object-changed" call bridging_port_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Enable")';
-    on event "dm:object-changed" call bridging_bridge_changed
-        filter 'path matches "Bridging\.Bridge\.[0-9]+.$" && contains("parameters.Enable")';
+    on event "dm:object-changed" call bridging_port_type_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Type")';
     on event "dm:instance-removed" call bridging_port_deleted
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
+
+    // vlanport events
+    on event "dm:instance-added" call bridging_vlanport_added
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.$"';
+    on event "dm:object-changed" call bridging_vlanport_enable_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && contains("parameters.Enable")';
+    on event "dm:object-changed" call bridging_vlanport_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && (contains("parameters.Port") || contains("parameters.VLAN"))';
+
+    // vlan events
+    on event "dm:object-changed" call bridging_vlan_renamed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+" && contains("parameters.Name")';
+    on event "dm:instance-removed" call bridging_vlan_deleted
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.$"';
+
+
 }

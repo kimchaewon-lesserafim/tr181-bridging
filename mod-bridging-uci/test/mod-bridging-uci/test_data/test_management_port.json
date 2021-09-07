@@ -6,7 +6,7 @@
         "Enable" : true,
         "IsWireless" : false,
         "LastChange" : 0,
-        "LowerLayer" : "Bridging.Bridge.1.Port.2.,Bridging.Bridge.1.Port.3.",
+        "LowerLayers" : "Bridging.Bridge.1.Port.2.,Bridging.Bridge.1.Port.3.",
         "ManagementPort" : true,
         "Name" : "br-lan", 
         "Status" : "Down"

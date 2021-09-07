@@ -64,6 +64,8 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
+#include "sahtrace_macros.h"
+//#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "bridging_utils.h"
@@ -178,7 +180,7 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
     when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
 
     port = (port_info_t*) instance->priv;
-    add_port(port);
+    mod_bridge_port_add(port);
 
 exit:
     return 0;
@@ -230,6 +232,12 @@ static void trans_add_bridge(amxd_trans_t* trans, amxc_var_t* bridge) {
     }
 }
 
+/**
+ * @brief Changes the bridge/port status in the datamodel
+ * @param obj the object pointer
+ * @param new_status char* value containing the new status
+ * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
+ */
 static amxd_status_t dm_bridging_update_status(amxd_object_t* obj, const char* new_status) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = bridge_get_dm();
@@ -250,6 +258,11 @@ exit:
     return rv;
 }
 
+/**
+ * @brief Checks if the bridge status is enabled
+ * @param bridge_obj the bridge object pointer
+ * @return true if the bridge status is enabled, false otherwise
+ */
 bool bridge_is_enabled(amxd_object_t* bridge_obj) {
     bool bridge_enabled = false;
     cstring_t current_status = NULL;
@@ -264,6 +277,29 @@ exit:
     return bridge_enabled;
 }
 
+amxd_object_t* get_object_from_device_path(const char* device_path) {
+    amxc_string_t path;
+    amxd_object_t* object = NULL;
+    int start_pos = -1;
+
+    amxc_string_init(&path, 0);
+    when_str_empty_trace(device_path, exit, WARNING, "could not get object, no path set");
+
+    amxc_string_set(&path, device_path);
+    start_pos = amxc_string_search(&path, ".", 0);
+
+    when_false_trace(start_pos > 0, exit, ERROR, "failed to trim path, not a valid path");
+    object = amxd_dm_findf(bridge_get_dm(), "%s", amxc_string_get(&path, start_pos + 1));
+exit:
+    amxc_string_clean(&path);
+    return object;
+}
+
+/**
+ * @brief Updates bridge status
+ * @param bridge_obj the bridge object pointer
+ * @param bridge_status the next bridge status enum value
+ */
 amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_status_t bridge_status) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
     const char* new_status = BRIDGE_STATUS_ERROR;
@@ -293,6 +329,11 @@ amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_st
     return rv;
 }
 
+/**
+ * @brief Updates port status
+ * @param port the port info structure that should be added
+ * @param port_status char* value containing the next port status
+ */
 amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_status) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
     const char* new_status = NULL;
@@ -334,10 +375,15 @@ exit:
     return rv;
 }
 
-void add_port(port_info_t* port) {
+/**
+ * @brief Call the bridging implemenation module to add a port to the bridge
+ * @param port the port info structure that should be added
+ */
+void mod_bridge_port_add(port_info_t* port) {
     when_null(port, exit);
+    when_false(port->port_type == VLAN_UNAWARE_PORT, exit);
     SAH_TRACEZ_INFO(ME, "adding port %s to the config", port->netdev_intf);
-    if(port_execute_function("add-port", port) != 0) {
+    if(mod_bridging_execute_port_function("add-port", port) != 0) {
         bridging_update_port_status(port, PORT_STATUS_ERROR);
         goto exit;
     }
@@ -346,11 +392,15 @@ exit:
     return;
 }
 
-void remove_port(port_info_t* port) {
+/**
+ * @brief Call the bridging implemenation module to remove a port from the bridge
+ * @param port the port info structure that should be removed
+ */
+void mod_bridge_port_remove(port_info_t* port) {
     when_null(port, exit);
     SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->netdev_intf);
 
-    port_execute_function("remove-port", port);
+    mod_bridging_execute_port_function("remove-port", port);
     amxb_subscription_delete(&(port->netdev_status_subscription));
     bridging_update_port_status(port, PORT_STATUS_DOWN);
 
@@ -358,6 +408,35 @@ exit:
     return;
 }
 
+/**
+ * @brief Call the bridging implemenation module to add a vlanport to the bridge
+ * @param port The vlanport info structure that should be added
+ */
+void mod_bridge_vlanport_add(vlanport_info_t* vlanport) {
+    when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
+    when_failed(mod_vlan_execute_function("create-vlan", vlanport), exit);
+    mod_bridging_execute_vlanport_function("add-port", vlanport);
+
+exit:
+    return;
+}
+
+/**
+ * @brief Call the bridging implemenation module to remove a vlanport to the bridge
+ * @param port the vlanport info structure that should be removed
+ */
+void mod_bridge_vlanport_remove(vlanport_info_t* vlanport) {
+    when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
+    mod_bridging_execute_vlanport_function("remove-port", vlanport);
+    mod_vlan_execute_function("destroy-vlan", vlanport);
+exit:
+    return;
+}
+
+/**
+ * @brief Check if the bridge is configured validly, applies config accordingly
+ * @param bridge_obj the bridge object pointer
+ */
 bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
@@ -378,17 +457,17 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     switch(bridge_status) {
     case BRIDGE_ENABLED:
         if(!was_enabled) {
-            bridge_add_full(bridge_obj);
+            mod_bridge_add_full(bridge_obj);
         }
         break;
     case BRIDGE_DISABLED:
         if(was_enabled) {
-            bridge_disable(bridge_obj);
+            mod_bridge_disable(bridge_obj);
         }
         break;
     case BRIDGE_ERROR:
         if(was_enabled) {
-            bridge_disable(bridge_obj);
+            mod_bridge_disable(bridge_obj);
         }
         break;
     }
@@ -397,6 +476,10 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     return bridge_status;
 }
 
+/**
+ * @brief Initialize a new bridge info structure
+ * @param bridge pointer to bridge info structure
+ */
 amxd_status_t bridge_info_new(bridge_info_t** bridge) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
@@ -415,6 +498,10 @@ exit:
     return rv;
 }
 
+/**
+ * @brief Cleanup a bridge info structure
+ * @param bridge pointer to the bridge info structure
+ */
 amxd_status_t bridge_info_clean(bridge_info_t** bridge) {
 
     if(!bridge || !(*bridge)) {
@@ -428,6 +515,12 @@ exit:
     return amxd_status_ok;
 }
 
+/**
+ * @brief Initialize a new port info structure
+ * @param port pointer to port info structure
+ * @param bridge the bridge object this port is part of
+ * @param netdev_intf the name of this port as used by NetDev
+ */
 amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const char* netdev_intf) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
@@ -441,7 +534,7 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
         goto exit;
     }
     (*port)->bridge_obj = bridge;
-    (*port)->netdev_intf = strdup(netdev_intf);
+    (*port)->netdev_intf = strndup(netdev_intf, 64);
     if((*port)->netdev_intf == NULL) {
         rv = amxd_status_unknown_error;
         SAH_TRACEZ_ERROR(ME, "failed to set %s as the netdev name", netdev_intf);
@@ -456,6 +549,10 @@ exit:
     return rv;
 }
 
+/**
+ * @brief Cleanup a port info structure
+ * @param port pointer to the port info structure
+ */
 amxd_status_t port_info_clean(port_info_t** port) {
 
     if(!port || !(*port)) {
@@ -472,8 +569,57 @@ exit:
     return amxd_status_ok;
 }
 
-void bridge_add_full(amxd_object_t* bridge_obj) {
-    if(bridge_execute_function("add-bridge", bridge_obj) != 0) {
+/**
+ * @brief Initialize a new port info structure
+ * @param vlanport pointer to port info structure
+ * @param vlanport_obj the vlanport object
+ */
+amxd_status_t vlanport_info_new(vlanport_info_t** vlanport, amxd_object_t* vlanport_obj) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+
+    when_null_trace(vlanport, exit, ERROR, "vlanport can not be null, invalid argument");
+
+    *vlanport = (vlanport_info_t*) calloc(1, sizeof(vlanport_info_t));
+    if(*vlanport == NULL) {
+        SAH_TRACEZ_ERROR(ME, "could not create new vlanport_info, out of memory");
+        rv = amxd_status_out_of_mem;
+        goto exit;
+    }
+    (*vlanport)->port_obj = NULL;
+    (*vlanport)->bridge_obj = NULL;
+    (*vlanport)->vlan_obj = NULL;
+    (*vlanport)->vlanport_obj = vlanport_obj;
+    (*vlanport)->vlan_name = NULL;
+
+    rv = amxd_status_ok;
+exit:
+    return rv;
+}
+
+/**
+ * @brief Cleanup a vlanport info structure
+ * @param vlanport pointer to the vlanport info structure
+ */
+amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
+
+    if(!vlanport || !(*vlanport)) {
+        goto exit;
+    }
+
+    free((*vlanport)->vlan_name);
+    free(*vlanport);
+    *vlanport = NULL;
+
+exit:
+    return amxd_status_ok;
+}
+
+/**
+ * @brief Call the bridging module to add a bridge and all of its the ports
+ * @param bridge_obj the bridge object pointer
+ */
+void mod_bridge_add_full(amxd_object_t* bridge_obj) {
+    if(mod_bridging_execute_bridge_function("add-bridge", bridge_obj) != 0) {
         bridging_update_bridge_status(bridge_obj, BRIDGE_ERROR);
         return;
     }
@@ -482,17 +628,29 @@ void bridge_add_full(amxd_object_t* bridge_obj) {
     amxd_object_for_all(port_templ_obj, "[Enable == true]", _port_add_cb, NULL);
 }
 
-void bridge_disable(amxd_object_t* bridge_obj) {
+/**
+ * @brief Call the bridging module to disable a bridge
+ * @param bridge_obj the bridge object pointer
+ */
+void mod_bridge_disable(amxd_object_t* bridge_obj) {
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
 
-    bridge_execute_function("disable-bridge", bridge_obj);
+    mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
 }
 
-void bridge_remove(amxd_object_t* bridge_obj) {
-    bridge_execute_function("remove-bridge", bridge_obj);
+/**
+ * @brief Call the bridging module to remove a bridge
+ * @param bridge_obj the bridge object pointer
+ */
+void mod_bridge_remove(amxd_object_t* bridge_obj) {
+    mod_bridging_execute_bridge_function("remove-bridge", bridge_obj);
 }
 
+/**
+ * @brief Add the current configuration to the datamodel
+ * @param config pointer to a variant structure containing the config
+ */
 void dm_add_config(amxc_var_t* config) {
     int rv = 0;
     amxd_dm_t* dm = bridge_get_dm();
@@ -503,7 +661,7 @@ void dm_add_config(amxc_var_t* config) {
         amxd_trans_init(&trans);
         amxd_object_t* bridge_obj = amxd_object_findf(amxd_dm_get_root(dm), "Bridging.Bridge.%s", bridge_name);
         if(bridge_obj) {
-            SAH_TRACEZ_INFO(ME, "bridge %s already exists", bridge_name);
+            SAH_TRACEZ_INFO(ME, "bridge data%s already exists", bridge_name);
             amxd_trans_select_object(&trans, bridge_obj);
             amxc_llist_t alias_paths;
             amxc_llist_t name_paths;
@@ -534,6 +692,10 @@ void dm_add_config(amxc_var_t* config) {
     }
 }
 
+/**
+ * @brief Create a new subscription on NetDev to listen to add events for this port
+ * @param port pointer to port info structure
+ */
 void netdev_new_link_added_subscription(port_info_t* port) {
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
@@ -554,5 +716,32 @@ void netdev_new_link_added_subscription(port_info_t* port) {
 
 exit:
     amxc_string_clean(&expr);
+    return;
+}
+
+/**
+ * @brief Translate the port type string to enum
+ * @param port pointer to port info structure
+ * @param type_str char* value containing the port type from the datamodel
+ */
+void port_type(port_info_t* port, const char* type_str) {
+    when_null_trace(port, exit, ERROR, "port can not be NULL");
+    when_str_empty(type_str, exit);
+
+    if(strcmp(type_str, "ProviderNetworkPort") == 0) {
+        port->port_type = PROVIDER_NETWORK_PORT;
+    } else if(strcmp(type_str, "CustomerNetworkPort") == 0) {
+        port->port_type = CUSTOMER_NETWORK_PORT;
+    } else if(strcmp(type_str, "CustomerEdgePort") == 0) {
+        port->port_type = CUSTOMER_EDGE_PORT;
+    } else if(strcmp(type_str, "CustomerVLANPort") == 0) {
+        port->port_type = CUSTOMER_VLAN_PORT;
+    } else if(strcmp(type_str, "VLANUnawarePort") == 0) {
+        port->port_type = VLAN_UNAWARE_PORT;
+    } else {
+        port->port_type = UNKNOWN_PORT_TYPE;
+    }
+
+exit:
     return;
 }

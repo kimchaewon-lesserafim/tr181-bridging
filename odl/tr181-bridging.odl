@@ -15,10 +15,11 @@
     };
 
     sahtrace = {
-        type = "syslog",
-        level = 200
+        type = "stdout",
+        level = 500
     };
-    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200, uci-bridging = 200, soc_utils = 200, ioctl-bridging=200};
+    trace-zones = {bridging = 500, br_events = 500, port_events = 500, actions = 500,
+                   uci-bridging = 500, soc_utils = 500, ioctl-bridging = 500, vlan-mod = 500};
 }
 
 requires "NetDev.";
