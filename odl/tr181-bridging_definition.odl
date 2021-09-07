@@ -25,7 +25,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string SupportedControllers = "mod-bridging-uci";
+        %protected %read-only csv_string SupportedControllers = "mod-bridging-uci,mod-bridging-ioctl";
 
         /**
         * The maximum number of entries available in the Bridging.Bridge table.

@@ -9,6 +9,7 @@ PKGDIR = ./output/$(MACHINE)/pkg/
 define install_to
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-ioctl.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
@@ -35,10 +36,12 @@ endef
 all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-bridging-uci/src all
+	$(MAKE) -C mod-bridging-ioctl/src all
 
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-bridging-uci/src clean
+	$(MAKE) -C mod-bridging-ioctl/src clean
 
 install: all
 	$(call install_to,$(DEST))
