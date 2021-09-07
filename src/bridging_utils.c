@@ -337,7 +337,7 @@ exit:
 void add_port(port_info_t* port) {
     when_null(port, exit);
     SAH_TRACEZ_INFO(ME, "adding port %s to the config", port->netdev_intf);
-    if(port_execute_function("add-port", port->port_obj) != 0) {
+    if(port_execute_function("add-port", port) != 0) {
         bridging_update_port_status(port, PORT_STATUS_ERROR);
         goto exit;
     }
@@ -350,7 +350,7 @@ void remove_port(port_info_t* port) {
     when_null(port, exit);
     SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->netdev_intf);
 
-    port_execute_function("remove-port", port->port_obj);
+    port_execute_function("remove-port", port);
     amxb_subscription_delete(&(port->netdev_status_subscription));
     bridging_update_port_status(port, PORT_STATUS_DOWN);
 
@@ -408,6 +408,7 @@ amxd_status_t bridge_info_new(bridge_info_t** bridge) {
         rv = amxd_status_out_of_mem;
         goto exit;
     }
+    (*bridge)->bridge_name = NULL;
 
     rv = amxd_status_ok;
 exit:
@@ -419,7 +420,7 @@ amxd_status_t bridge_info_clean(bridge_info_t** bridge) {
     if(!bridge || !(*bridge)) {
         goto exit;
     }
-
+    free((*bridge)->bridge_name);
     free(*bridge);
     *bridge = NULL;
 

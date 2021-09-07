@@ -62,6 +62,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <net/if.h>
 
 #include <debug/sahtrace.h>
 
@@ -84,29 +85,41 @@ static const char* bridging_get_bridge_ctrl(amxd_object_t* bridge) {
     return GET_CHAR(bridge_ctrl, NULL);
 }
 
-static void port_build_data_struct(amxd_object_t* port, amxc_var_t* data) {
+static void port_build_data_struct(port_info_t* port, amxc_var_t* data) {
     amxc_var_t* params = NULL;
+    int netdev_index = -1;
+    bridge_info_t* bridge = (bridge_info_t*) port->bridge_obj->priv;
+    when_null_trace(bridge, exit, ERROR, "no bridge found");
+    when_str_empty(bridge->bridge_name, exit);
+    when_str_empty(port->netdev_intf, exit);
+
+    netdev_index = if_nametoindex(port->netdev_intf);
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, data, "bridge_id",
-                     amxd_object_get_index(amxd_object_findf(port, "^.^.")));
-    amxc_var_add_key(cstring_t, data, "bridge_name",
-                     amxd_object_get_name(amxd_object_findf(port, "^.^."), AMXD_OBJECT_NAMED));
-    amxc_var_add_key(uint32_t, data, "port_id", amxd_object_get_index(port));
+    amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
+    amxc_var_add_key(int32_t, data, "netdev_index", netdev_index);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
-    amxd_object_get_params(port, params, amxd_dm_access_protected);
+    amxd_object_get_params(port->port_obj, params, amxd_dm_access_protected);
+
+exit:
+    return;
 }
 
 static void bridge_build_data_struct(amxd_object_t* bridge_obj, amxc_var_t* data) {
     amxc_var_t* params = NULL;
+    bridge_info_t* bridge = (bridge_info_t*) bridge_obj->priv;
+    when_null_trace(bridge, exit, ERROR, "no bridge found");
+    when_str_empty(bridge->bridge_name, exit);
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(uint32_t, data, "bridge_id", amxd_object_get_index(bridge_obj));
+    amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(bridge_obj, params, amxd_dm_access_protected);
+exit:
+    return;
 }
 
-int port_execute_function(const char* function, amxd_object_t* port_obj) {
+int port_execute_function(const char* function, port_info_t* port) {
     amxc_var_t data;
     amxc_var_t ret;
     const char* bridge_ctrl = NULL;
@@ -115,11 +128,11 @@ int port_execute_function(const char* function, amxd_object_t* port_obj) {
     amxc_var_init(&data);
     amxc_var_init(&ret);
     when_str_empty(function, exit);
-    when_null_trace(port_obj, exit, ERROR, "can not execute %s, no object given", function);
+    when_null_trace(port->port_obj, exit, ERROR, "can not execute %s, no object given", function);
 
-    bridge_ctrl = port_get_bridge_ctrl(port_obj);
+    bridge_ctrl = port_get_bridge_ctrl(port->port_obj);
     SAH_TRACEZ_INFO(ME, "%s -> call implementation (controller = '%s')", function, bridge_ctrl);
-    port_build_data_struct(port_obj, &data);
+    port_build_data_struct(port, &data);
     rv = amxm_execute_function(bridge_ctrl, MOD_BRIDGE_CTRL, function, &data, &ret);
     if(rv != 0) {
         SAH_TRACEZ_ERROR(ME, "function %s failed", function);

@@ -100,6 +100,7 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     amxd_object_t* management_port = NULL;
     amxc_llist_t paths;
     amxc_string_t lower_layer_string;
+    bridge_info_t* bridge = NULL;
     const char* lower_layer = "";
 
     SAH_TRACEZ_INFO(ME, "setting LowerLayer");
@@ -118,6 +119,12 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     }
 
     set_lower_layer_to(management_port, lower_layer);
+
+    bridge = (bridge_info_t*) bridge_obj->priv;
+    when_null_trace(bridge, exit, ERROR, "no bridge found");
+    // make sure to clean before re-assigning the name
+    free(bridge->bridge_name);
+    bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
 
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxc_string_clean(&lower_layer_string);
@@ -149,7 +156,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
         SAH_TRACEZ_INFO(ME, "private data already filled for port: %s", port_obj->name);
         goto exit;
     }
-    SAH_TRACEZ_INFO(ME, "adding a port");
+    SAH_TRACEZ_INFO(ME, "a port was added to the datamodel");
     intf_name = GETP_CHAR(data, "parameters.Name");
     if(!intf_name || !*intf_name) {
         SAH_TRACEZ_ERROR(ME, "interface name can not be null or empty");
@@ -210,7 +217,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     if(enabled) {
         // no need to use remove_port, the whole port will be cleaned up
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        port_execute_function("remove-port", object);
+        port_execute_function("remove-port", port);
     }
 
     rv = port_info_clean(&port);
@@ -279,7 +286,7 @@ void _bridging_port_deleted(UNUSED const char* const sig_name,
     amxd_dm_t* dm = bridge_get_dm();
     amxd_object_t* bridge_obj = NULL;
 
-    SAH_TRACEZ_INFO(ME, "Port deleted");
+    SAH_TRACEZ_INFO(ME, "Port deleted from the datamodel");
 
     bridge_obj = amxd_object_get_parent(amxd_dm_signal_get_object(dm, data));
     when_null_trace(bridge_obj, exit, ERROR, "could not get bridge object");

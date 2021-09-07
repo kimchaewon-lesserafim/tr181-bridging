@@ -99,6 +99,7 @@ typedef struct _bridge_app {
 
 typedef struct _bridge_info {
     amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
+    char* bridge_name;                          // name of the bridge (Management port name)
 } bridge_info_t;
 
 typedef struct _port_info {

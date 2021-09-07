@@ -1,5 +1,5 @@
 {
-    "bridge_id" : 1,
+    "bridge_name" : "br-lan",
     "parameters" : {
         "Alias" : "lan",
         "Controller" : "target_module",

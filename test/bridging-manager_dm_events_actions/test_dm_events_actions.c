@@ -178,8 +178,8 @@ void test_port_create(UNUSED void** state) {
     amxd_trans_set_bool(&trans, "Enable", true);
     amxd_trans_set_bool(&trans, "ManagementPort", true);
     amxd_trans_select_pathf(&trans, ".^");
-    amxd_trans_add_inst(&trans, 0, "ETH1");
-    amxd_trans_set_cstring_t(&trans, "Name", "eth1");
+    amxd_trans_add_inst(&trans, 0, "bridge");
+    amxd_trans_set_cstring_t(&trans, "Name", "br-lan");
     amxd_trans_set_bool(&trans, "Enable", true);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "no_netdev_link");
@@ -196,7 +196,7 @@ void test_managementport(UNUSED void** state) {
 
     // should not be allowed since ETH0 is the management port
     amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH1");
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
     amxd_trans_set_bool(&trans, "ManagementPort", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_invalid_value);
     amxd_trans_clean(&trans);
@@ -211,10 +211,10 @@ void test_managementport(UNUSED void** state) {
     amxd_trans_clean(&trans);
     handle_events();
 
-    // ETH1 can now become the management port
+    // BRIDGE can now become the management port
     // should also cover the port change case for Management port to true
     amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH1");
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
     amxd_trans_set_bool(&trans, "ManagementPort", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
@@ -343,7 +343,7 @@ void test_port_remove(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port");
-    amxd_trans_del_inst(&trans, 0, "ETH1");
+    amxd_trans_del_inst(&trans, 0, "bridge");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
