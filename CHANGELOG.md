@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.4.0 - 2021-09-07(13:07:29 +0000)
+
+### New
+
+- Issue: PCF-280 Create initial ioctl implementation
+
 ## Release v1.3.3 - 2021-09-07(11:05:45 +0000)
 
 ### Fixes
