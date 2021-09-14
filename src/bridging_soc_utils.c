@@ -113,19 +113,16 @@ static void mod_bridging_build_vlanport_data_struct(vlanport_info_t* vlanport, a
     bridge_info_t* bridge = (bridge_info_t*) vlanport->bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
     when_str_empty(bridge->bridge_name, exit);
-    when_str_empty(vlanport->vlan_name, exit);
+    when_str_empty(vlanport->vlanport_name, exit);
 
-    netdev_index = if_nametoindex(vlanport->vlan_name);
+    netdev_index = if_nametoindex(vlanport->vlanport_name);
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
     amxc_var_add_key(int32_t, data, "netdev_index", netdev_index);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(vlanport->port_obj, params, amxd_dm_access_protected);
-    amxc_var_add_key(cstring_t, data, "port_name", vlanport->vlan_name);
-
-    amxc_var_dump(data, STDOUT_FILENO);
-    fflush(stdout);
+    amxc_var_add_key(cstring_t, data, "port_name", vlanport->vlanport_name);
 
 exit:
     return;
@@ -166,15 +163,12 @@ static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_v
     vlan_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlan_params", NULL);
     amxd_object_get_params(vlanport->vlan_obj, vlan_params, amxd_dm_access_protected);
 
-    // Add manditory arguments
+    // Add mandatory arguments
     amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(port_params, "Name"));
     amxc_var_add_key(csv_string_t, data, "priority", GETP_CHAR(port_params, "PriorityRegeneration"));
-    amxc_var_add_key(cstring_t, data, "vlan_name", vlanport->vlan_name);
+    amxc_var_add_key(cstring_t, data, "vlanport_name", vlanport->vlanport_name);
     amxc_var_add_key(int32_t, data, "vlanid", GETP_INT32(vlan_params, "VLANID"));
 
-    SAH_TRACE_FATAL("data:");
-    amxc_var_dump(data, STDOUT_FILENO);
-    fflush(stdout);
     rv = 0;
 exit:
     amxc_var_clean(&parameters);
@@ -259,7 +253,7 @@ exit:
 int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport) {
     amxc_var_t data;
     amxc_var_t ret;
-    const char* vlan_name = NULL;
+    const char* vlanport_name = NULL;
     int rv = -1;
 
     amxc_var_init(&data);
@@ -271,9 +265,9 @@ int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport) {
     when_failed_trace(amxm_execute_function("mod-vlan", MOD_VLAN_CTRL, function, &data, &ret),
                       exit, ERROR, "function %s failed", function);
 
-    vlan_name = GETP_CHAR(&ret, "vlan_name");
-    when_str_empty_trace(vlan_name, exit, ERROR, "no vlan name returned by module");
-    vlanport->vlan_name = strndup(vlan_name, 64);
+    vlanport_name = GETP_CHAR(&ret, "vlanport_name");
+    when_str_empty_trace(vlanport_name, exit, ERROR, "no vlan name returned by module");
+    vlanport->vlanport_name = strndup(vlanport_name, 64);
 
     rv = 0;
 exit:

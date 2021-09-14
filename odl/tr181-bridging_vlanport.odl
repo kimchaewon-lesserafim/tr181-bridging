@@ -91,6 +91,15 @@
                 * @version 1.0
                 */
                 %persistent bool Untagged = false;
+
+                /**
+                * the name of the vlanport to be used to create the vlan interface
+                *
+                * @version 1.0
+                */
+                %protected %persistent string Name {
+                    on action validate call check_maximum_length 16;
+                }
             }
         }
     }

@@ -409,20 +409,19 @@ exit:
 }
 
 /**
- * @brief Call the bridging implemenation module to add a vlanport to the bridge
+ * @brief Creates the new vlan and adds it to the bridge
  * @param port The vlanport info structure that should be added
  */
 void mod_bridge_vlanport_add(vlanport_info_t* vlanport) {
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     when_failed(mod_vlan_execute_function("create-vlan", vlanport), exit);
     mod_bridging_execute_vlanport_function("add-port", vlanport);
-
 exit:
     return;
 }
 
 /**
- * @brief Call the bridging implemenation module to remove a vlanport to the bridge
+ * @brief Removes the vlan from the bridge and then destroys it
  * @param port the vlanport info structure that should be removed
  */
 void mod_bridge_vlanport_remove(vlanport_info_t* vlanport) {
@@ -589,7 +588,7 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport, amxd_object_t* vlanp
     (*vlanport)->bridge_obj = NULL;
     (*vlanport)->vlan_obj = NULL;
     (*vlanport)->vlanport_obj = vlanport_obj;
-    (*vlanport)->vlan_name = NULL;
+    (*vlanport)->vlanport_name = NULL;
 
     rv = amxd_status_ok;
 exit:
@@ -606,7 +605,7 @@ amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
         goto exit;
     }
 
-    free((*vlanport)->vlan_name);
+    free((*vlanport)->vlanport_name);
     free(*vlanport);
     *vlanport = NULL;
 
@@ -668,16 +667,28 @@ void dm_add_config(amxc_var_t* config) {
             amxc_var_for_each(port, GETP_ARG(bridge, "Port")) {
                 amxc_llist_init(&alias_paths);
                 amxc_llist_init(&name_paths);
-                amxd_object_resolve_pathf(bridge_obj, &alias_paths, "^.*.Port.%s", GETP_CHAR(port, "Alias"));
-                amxd_object_resolve_pathf(bridge_obj, &name_paths, "^.*.Port.[Name == '%s']", GETP_CHAR(port, "Name"));
+                amxd_object_resolve_pathf(bridge_obj, &alias_paths,
+                                          "^.*.Port.%s", GETP_CHAR(port, "Alias"));
+                amxd_object_resolve_pathf(bridge_obj, &name_paths,
+                                          "^.*.Port.[Name == '%s']", GETP_CHAR(port, "Name"));
                 if(amxc_llist_is_empty(&alias_paths) && amxc_llist_is_empty(&name_paths)) {
-                    SAH_TRACEZ_INFO(ME, "new port %s, %s", GETP_CHAR(port, "Alias"), GETP_CHAR(port, "Name"));
-                    trans_add_new_port(&trans, port);
+                    amxc_llist_t vlanport_paths;
+                    amxc_llist_init(&vlanport_paths);
+                    amxd_object_resolve_pathf(bridge_obj, &vlanport_paths,
+                                              "^.*.VLANPort.[Name == '%s']", GETP_CHAR(port, "Name"));
+                    if(amxc_llist_is_empty(&vlanport_paths)) {
+                        SAH_TRACEZ_INFO(ME, "new port %s, %s", GETP_CHAR(port, "Alias"), GETP_CHAR(port, "Name"));
+                        trans_add_new_port(&trans, port);
+                    } else {
+                        SAH_TRACEZ_INFO(ME, "%s is a vlan port", GETP_CHAR(port, "Name"));
+                    }
+                    amxc_llist_clean(&vlanport_paths, amxc_string_list_it_free);
                 } else {
                     SAH_TRACEZ_INFO(ME, "port %s already exists", GETP_CHAR(port, "Name"));
                 }
                 amxc_llist_clean(&alias_paths, amxc_string_list_it_free);
                 amxc_llist_clean(&name_paths, amxc_string_list_it_free);
+
             }
         } else {
             SAH_TRACEZ_INFO(ME, "new bridge %s", bridge_name);

@@ -91,7 +91,7 @@ static int create_vlan(UNUSED const char* function_name,
                        UNUSED amxc_var_t* ret) {
     int rv = -1;
     const char* llintf = GETP_CHAR(args, "port_name");
-    const char* name = GETP_CHAR(args, "vlan_name");
+    const char* name = GETP_CHAR(args, "vlanport_name");
     int32_t vlanid = GETP_INT32(args, "vlanid");
 
     //name can be empty, a default name will be used
@@ -115,19 +115,16 @@ static int create_vlan(UNUSED const char* function_name,
     snprintf(ifreq.ifr_name, IF_NAMESIZE, "%s.%d", llintf, vlanid);
     if((name != NULL) && (*name != 0)) {
         snprintf(ifreq.ifr_newname, IF_NAMESIZE, "%s", name);
-        amxc_var_add_key(cstring_t, ret, "vlan_name", ifreq.ifr_newname);
+        amxc_var_add_key(cstring_t, ret, "vlanport_name", ifreq.ifr_newname);
         if(ioctl(vlanfd, SIOCSIFNAME, &ifreq) == -1) {
             SAH_TRACEZ_ERROR(ME, "failed to rename vlan (name=%s.%d newname=%s): %d(%s)", llintf, vlanid, name, errno, strerror(errno));
             // should error case goto exit;
         }
     } else {
-        amxc_var_add_key(cstring_t, ret, "vlan_name", ifreq.ifr_name);
+        amxc_var_add_key(cstring_t, ret, "vlanport_name", ifreq.ifr_name);
         SAH_TRACEZ_INFO(ME, "no user friendly name set, using the default name");
         name = ifreq.ifr_name;
     }
-
-    amxc_var_dump(ret, STDOUT_FILENO);
-    fflush(stdout);
 
     ioctl_args.cmd = SET_VLAN_FLAG_CMD;
     snprintf(ioctl_args.device1, sizeof(ioctl_args.device1), "%s", name);
@@ -148,7 +145,7 @@ static int destroy_vlan(UNUSED const char* function_name,
                         amxc_var_t* args,
                         UNUSED amxc_var_t* ret) {
     int rv = -1;
-    const char* name = GETP_CHAR(args, "vlan_name");
+    const char* name = GETP_CHAR(args, "vlanport_name");
 
     when_str_empty_trace(name, exit, ERROR, "can not destroy vlan, no name given");
     SAH_TRACEZ_INFO(ME, "vlan_unregister(name=%s)", name);

@@ -159,10 +159,10 @@ include "tr181-bridging_vlanport.odl";
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && contains("parameters.Enable")';
     on event "dm:object-changed" call bridging_vlanport_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && (contains("parameters.Port") || contains("parameters.VLAN"))';
+    on event "dm:object-changed" call bridging_vlanport_renamed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && contains("parameters.Name")';
 
     // vlan events
-    on event "dm:object-changed" call bridging_vlan_renamed
-        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+" && contains("parameters.Name")';
     on event "dm:instance-removed" call bridging_vlan_deleted
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.$"';
 

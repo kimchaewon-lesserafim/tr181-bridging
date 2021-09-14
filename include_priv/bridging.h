@@ -127,7 +127,7 @@ typedef struct _vlanport_info {
     amxd_object_t* bridge_obj;                          // pointer to Bridging.Bridge.{i}
     amxd_object_t* vlan_obj;                            // pointer to Bridging.Bridge.{i}.VLAN.{j}
     amxd_object_t* vlanport_obj;                        // pointer to Bridging.Bridge.{i}.VLANPort.{j}
-    char* vlan_name;                                    // user friendly name for the vlan
+    char* vlanport_name;                                // user friendly name for the vlan
 } vlanport_info_t;
 
 typedef enum _bridge_status {

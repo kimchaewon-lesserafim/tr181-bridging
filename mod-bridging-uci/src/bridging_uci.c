@@ -176,9 +176,6 @@ static int add_port(UNUSED const char* function_name,
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
     const char* port_name = GETP_CHAR(args, "port_name");
 
-    amxc_var_dump(args, STDOUT_FILENO);
-    fflush(stdout);
-
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
         SAH_TRACEZ_INFO(ME, "not adding management port interface in UCI config");
         rv = 0;
@@ -205,9 +202,6 @@ static int remove_port(UNUSED const char* function_name,
     int rv = 1;
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
     const char* port_name = GETP_CHAR(args, "port_name");
-
-    amxc_var_dump(args, STDOUT_FILENO);
-    fflush(stdout);
 
     when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
     when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
