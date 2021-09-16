@@ -118,7 +118,7 @@ static int create_vlan(UNUSED const char* function_name,
     const char* name = GETP_CHAR(args, "vlanport_name");
     int32_t vlanid = GETP_INT32(args, "vlanid");
 
-    uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
+    //uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
 
     //name can be empty, a default name will be used
     when_str_empty_trace(llintf, exit, ERROR, "no lowerlayer interface, no port configured");

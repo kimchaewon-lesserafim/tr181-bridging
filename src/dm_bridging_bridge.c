@@ -72,6 +72,37 @@
 
 #define ME "br_events"
 
+#define STD_802_1D_2004         "802.1D-2004"
+#define STD_802_1Q_2005         "802.1Q-2005"
+#define STD_802_1Q_2011         "802.1Q-2011"
+
+static amxd_object_t* bridging_get_instance(amxd_object_t* const object,
+                                            amxc_var_t* data) {
+    amxd_object_t* instance = NULL;
+
+    when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
+    when_null(GET_ARG(data, "index"), exit);
+    instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
+
+exit:
+    return instance;
+}
+
+static const amxc_var_t* bridging_get_max(amxd_object_t* object, const char* param) {
+    amxd_object_t* parent = amxd_object_get_parent(object);
+    const amxc_var_t* var = amxd_object_get_param_value(parent, param);
+    return var;
+}
+
+static const char* bridging_get_std(amxd_object_t* instance) {
+    const amxc_var_t* var = amxd_object_get_param_value(instance, "Standard");
+    return GET_CHAR(var, NULL);
+}
+
+static bool bridging_is_std(const char* std, const char* value) {
+    return (strcmp(std, value) == 0);
+}
+
 amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     amxd_param_t* param,
                                     amxd_action_t reason,
@@ -98,14 +129,85 @@ amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
                                         amxd_action_t reason,
                                         const amxc_var_t* const args,
                                         amxc_var_t* const retval,
-                                        void* priv) {
+                                        UNUSED void* priv) {
     amxd_status_t rv = amxd_status_ok;
-    amxc_var_t* data = (amxc_var_t*) priv;
+    const amxc_var_t* max = bridging_get_max(object, "MaxBridgeEntries");
 
-    rv = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, (void*) max);
+
     return rv;
 }
 
+amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
+                                         amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxd_object_t* instance = NULL;
+    const char* std = NULL;
+    amxc_llist_t entries;
+    const amxc_var_t* max = bridging_get_max(object, "MaxQBridgeEntries");
+
+    amxc_llist_init(&entries);
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
+    when_failed(rv, exit);
+
+    instance = bridging_get_instance(object, retval);
+    std = bridging_get_std(instance);
+
+    when_false(bridging_is_std(STD_802_1Q_2005, std) ||
+               bridging_is_std(STD_802_1Q_2011, std), exit);
+
+    amxd_object_resolve_pathf(object, &entries,
+                              ".[Standard == '%s' || Standard == '%s'].",
+                              STD_802_1Q_2005, STD_802_1Q_2011);
+
+    if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
+    return rv;
+}
+
+amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
+                                         amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxd_object_t* instance = NULL;
+    const char* std = NULL;
+    amxc_llist_t entries;
+    const amxc_var_t* max = bridging_get_max(object, "MaxDBridgeEntries");
+
+    amxc_llist_init(&entries);
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
+    when_failed(rv, exit);
+
+    instance = bridging_get_instance(object, retval);
+    std = bridging_get_std(instance);
+
+    when_false(bridging_is_std(STD_802_1D_2004, std), exit);
+
+    amxd_object_resolve_pathf(object, &entries,
+                              ".[Standard == '%s'].",
+                              STD_802_1D_2004);
+
+    if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
+    return rv;
+}
 
 void _bridging_bridge_added(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,

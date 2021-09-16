@@ -76,6 +76,10 @@
         * @version 1.0
         */
         %persistent object Bridge[] {
+            on action add-inst call check_max_bridge_entries;
+            on action add-inst call check_max_qbridge_entries;
+            on action add-inst call check_max_dbridge_entries;
+            on action destroy call bridging_bridge_removed;
             /**
             * Configures the module that should be used to apply this bridges configuration 
             * can only be one of the supported controllers configured in Bridging.SupportedControllers
@@ -85,8 +89,6 @@
             %persistent %protected string Controller = "mod-bridging-uci" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedControllers";
             }
-            on action add-inst call check_max_bridge_entries "Bridging.MaxBridgeEntries";
-            on action destroy call bridging_bridge_removed;
 
             /**
             * The number of entries in the Bridge table.
