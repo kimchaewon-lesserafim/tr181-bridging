@@ -275,7 +275,7 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
 
         port_type = GETP_CHAR(port_params, "Type");
         when_str_empty_trace(port_type, exit, ERROR,
-                             "invalid type for %s, can not be NULL or empty");
+                             "invalid type for %s, can not be NULL or empty", port_name);
         when_false_trace(strcmp(port_type, "CustomerVLANPort") == 0, exit, ERROR,
                          "invalid type for %s, '%s' is not a valid type for an untagged config", port_name, port_type);
 
