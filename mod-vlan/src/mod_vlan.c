@@ -119,10 +119,7 @@ static int create_vlan(UNUSED const char* function_name,
     int32_t vlanid = GETP_INT32(args, "vlanid");
 
     uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
-    SAH_TRACE_FATAL("prio %d", vlanpriority);
 
-    amxc_var_dump(args, STDOUT_FILENO);
-    fflush(stdout);
     //name can be empty, a default name will be used
     when_str_empty_trace(llintf, exit, ERROR, "no lowerlayer interface, no port configured");
     when_false_trace(vlanid > 0, exit, ERROR, "VLANID needs to be greater than 0");

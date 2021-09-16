@@ -176,7 +176,6 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
                         UNUSED void* priv) {
     port_info_t* port = NULL;
-    SAH_TRACE_FATAL("port");
 
     when_null_trace(instance, exit, ERROR, "could not get port object");
     when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
@@ -192,7 +191,7 @@ static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
                             amxd_object_t* instance,
                             UNUSED void* priv) {
     vlanport_info_t* vlanport = NULL;
-    SAH_TRACE_FATAL("vlanport");
+
     when_null_trace(instance, exit, ERROR, "could not get vlanport object");
     when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
 
@@ -253,9 +252,6 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
     amxd_object_get_params(vlanport->vlan_obj, vlan_params, amxd_dm_access_protected);
     amxd_object_get_params(vlanport->vlanport_obj, vlanport_params, amxd_dm_access_protected);
 
-    amxc_var_dump(&bridge_params, STDOUT_FILENO);
-    fflush(stdout);
-
     when_false_trace(GETP_BOOL(&bridge_params, "Enable"), exit, ERROR,
                      "bridge is not enable");
 
@@ -275,7 +271,7 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
 
         port_type = GETP_CHAR(port_params, "Type");
         when_str_empty_trace(port_type, exit, ERROR,
-                             "invalid type for %s, can not be NULL or empty", port_name);
+                             "invalid type for %s, can not be NULL or empty");
         when_false_trace(strcmp(port_type, "CustomerVLANPort") == 0, exit, ERROR,
                          "invalid type for %s, '%s' is not a valid type for an untagged config", port_name, port_type);
 

@@ -80,8 +80,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
 
-    rv = amxd_action_param_check_is_in(object, param, reason,
-                                       args, retval, priv);
+    rv = amxd_action_param_check_is_in(object, param, reason, args, retval, priv);
 
     if(rv != amxd_status_ok) {
         char* input = amxc_var_dyncast(cstring_t, args);
@@ -93,6 +92,20 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
 
     return rv;
 }
+
+amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
+                                        amxd_param_t* param,
+                                        amxd_action_t reason,
+                                        const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxc_var_t* data = (amxc_var_t*) priv;
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, priv);
+    return rv;
+}
+
 
 void _bridging_bridge_added(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,

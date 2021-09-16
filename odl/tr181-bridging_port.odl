@@ -237,6 +237,34 @@
                 }
 
                 /**
+                * Enables or disables Ingress Filtering as defined in 802.1Q [802.1Q-2011].
+                * If enabled (true), causes frames arriving on this port to be discarded if the port
+                * is not in the VLAN ID's member set (which is configured via the VLANPort table).
+                *
+                * For an 802.1D [802.1D-2004] Bridge, the value of this parameter MUST be false.
+                *
+                * @version 1.0
+                */
+                %persistent bool IngressFiltering = false;
+
+                /**
+                * Enables or disables priority tagging on this Bridge Port.
+                * When true, egress frames leaving this interface will be
+                * priority tagged with the frame's associated priority value,
+                * which will either be derived directly from the ingress frame or else
+                * set via QoS.Classification.{i}.EthernetPriorityMark.
+                *
+                * When false, egress frames leaving this interface will be untagged.
+                *
+                * The parameter does not affect reception of ingress frames.
+                *
+                * Only applies on bridge ports that are untagged member of one or more VLAN's.
+                *
+                * @version 1.0
+                */
+                %persistent bool PriorityTagging = false;
+
+                /**
                 * Indicates that a port is a wireless interface
                 * Needed for uci implementation since it makes a difference
                 * in the config file that should be used.

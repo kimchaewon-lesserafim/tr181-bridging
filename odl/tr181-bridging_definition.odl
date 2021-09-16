@@ -85,7 +85,7 @@
             %persistent %protected string Controller = "mod-bridging-uci" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedControllers";
             }
-            on action add-inst call verify_max_instances "Bridging.MaxBridgeEntries";
+            on action add-inst call check_max_bridge_entries "Bridging.MaxBridgeEntries";
             on action destroy call bridging_bridge_removed;
 
             /**
@@ -175,6 +175,9 @@ include "tr181-bridging_vlanport.odl";
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Type")';
     on event "dm:object-changed" call bridging_port_default_priority_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.DefaultUserPriority")';
+    on event "dm:object-changed" call bridging_port_not_implemented
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" &&
+        (contains("parameters.PriorityTagging") || contains("parameters.IngressFiltering") || contains("parameters.PriorityRegeneration"))';
     on event "dm:instance-removed" call bridging_port_deleted
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
 
