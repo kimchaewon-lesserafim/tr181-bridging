@@ -75,6 +75,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     amxc_var_t* const retval,
                                     void* priv);
 
+// Add instance action callbacks
 amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
                                         amxd_param_t* param,
                                         amxd_action_t reason,
@@ -95,6 +96,14 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
                                          const amxc_var_t* const args,
                                          amxc_var_t* const retval,
                                          void* priv);
+
+// Parameter validate action callback
+amxd_status_t _check_max_std_entries(amxd_object_t* object,
+                                     amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv);
 
 amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
                                        amxd_param_t* param,

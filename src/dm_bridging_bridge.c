@@ -88,9 +88,10 @@ exit:
     return instance;
 }
 
-static const amxc_var_t* bridging_get_max(amxd_object_t* object, const char* param) {
-    amxd_object_t* parent = amxd_object_get_parent(object);
-    const amxc_var_t* var = amxd_object_get_param_value(parent, param);
+static const amxc_var_t* bridging_get_max(const char* param) {
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_object_t* bridging = amxd_dm_findf(dm, "Bridging.");
+    const amxc_var_t* var = amxd_object_get_param_value(bridging, param);
     return var;
 }
 
@@ -131,7 +132,7 @@ amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
                                         amxc_var_t* const retval,
                                         UNUSED void* priv) {
     amxd_status_t rv = amxd_status_ok;
-    const amxc_var_t* max = bridging_get_max(object, "MaxBridgeEntries");
+    const amxc_var_t* max = bridging_get_max("MaxBridgeEntries");
 
     rv = amxd_action_object_add_inst(object, param, reason, args, retval, (void*) max);
 
@@ -148,7 +149,7 @@ amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
     amxd_object_t* instance = NULL;
     const char* std = NULL;
     amxc_llist_t entries;
-    const amxc_var_t* max = bridging_get_max(object, "MaxQBridgeEntries");
+    const amxc_var_t* max = bridging_get_max("MaxQBridgeEntries");
 
     amxc_llist_init(&entries);
 
@@ -184,7 +185,7 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
     amxd_object_t* instance = NULL;
     const char* std = NULL;
     amxc_llist_t entries;
-    const amxc_var_t* max = bridging_get_max(object, "MaxDBridgeEntries");
+    const amxc_var_t* max = bridging_get_max("MaxDBridgeEntries");
 
     amxc_llist_init(&entries);
 
@@ -201,6 +202,47 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
                               STD_802_1D_2004);
 
     if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
+    return rv;
+}
+
+amxd_status_t _check_max_std_entries(amxd_object_t* object,
+                                     amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxc_llist_t entries;
+    const amxc_var_t* max = NULL;
+    const char* name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
+
+    amxc_llist_init(&entries);
+
+    when_true(amxd_object_get_type(object) == amxd_object_template, exit);
+
+    rv = amxd_action_param_validate(object, param, reason, args, retval, priv);
+    when_failed(rv, exit);
+
+
+
+    if(bridging_is_std(GET_CHAR(args, NULL), STD_802_1D_2004)) {
+        max = bridging_get_max("MaxDBridgeEntries");
+        amxd_object_resolve_pathf(amxd_object_get_parent(object), &entries,
+                                  ".[Standard == '%s' && Alias != '%s'].",
+                                  STD_802_1D_2004, name);
+    } else {
+        max = bridging_get_max("MaxQBridgeEntries");
+        amxd_object_resolve_pathf(amxd_object_get_parent(object), &entries,
+                                  ".[(Standard == '%s' || Standard == '%s') && Alias != '%s'].",
+                                  STD_802_1Q_2005, STD_802_1Q_2011, name);
+    }
+
+    if(amxc_llist_size(&entries) >= GET_UINT32(max, NULL)) {
         rv = amxd_status_invalid_value;
     }
 

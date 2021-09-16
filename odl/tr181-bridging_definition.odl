@@ -150,6 +150,7 @@
             %persistent string Standard = "802.1D-2004" {
                 on action validate call check_enum
                     ["802.1D-2004", "802.1Q-2005", "802.1Q-2011"];
+                on action validate call check_max_std_entries;
             }
         }
     }
