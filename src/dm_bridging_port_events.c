@@ -132,9 +132,9 @@ exit:
     return;
 }
 
-static int _vlanport_port_disable(UNUSED amxd_object_t* templ,
-                             amxd_object_t* instance,
-                             UNUSED void* priv) {
+static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
+                                  amxd_object_t* instance,
+                                  UNUSED void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
@@ -149,6 +149,29 @@ static int _vlanport_port_disable(UNUSED amxd_object_t* templ,
     rv = amxd_object_set_value(bool, instance, "Enable", false);
     rv |= amxd_object_set_value(cstring_t, instance, "Port", "");
 
+exit:
+    return rv;
+}
+
+static int _port_vlanport_priority_reset(UNUSED amxd_object_t* templ,
+                                         amxd_object_t* instance,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    vlanport_info_t* vlanport = NULL;
+    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+
+    when_null(instance, exit);
+    when_null(instance->priv, exit);
+    vlanport = instance->priv;
+
+    SAH_TRACE_FATAL("path %s", amxd_object_get_path(instance, AMXD_OBJECT_INDEXED));
+
+    // If the vlanport is enabled, the current config should recreated
+    if(enabled) {
+        mod_vlan_execute_function("set-vlan-priority", vlanport);
+    }
+
+    rv = amxd_status_ok;
 exit:
     return rv;
 }
@@ -325,16 +348,31 @@ exit:
     return;
 }
 
+void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
+                                             const amxc_var_t* const data,
+                                             UNUSED void* const priv) {
+    amxc_string_t spath;
+    amxd_object_t* port_templ_obj = amxd_object_get_parent(amxd_dm_signal_get_object(bridge_get_dm(), data));
+    SAH_TRACE_FATAL("prio changed");
+    amxc_string_init(&spath, 0);
+
+    SAH_TRACE_FATAL("path %s", amxd_object_get_path(port_templ_obj, AMXD_OBJECT_INDEXED));
+
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s']", GETP_CHAR(data, "path"));
+    amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
+
+    amxc_string_clean(&spath);
+}
+
+
 void _bridging_port_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
-    amxc_llist_t paths;
     amxc_string_t spath;
     amxd_object_t* port_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     amxd_object_t* bridge_obj = amxd_object_get_parent(port_templ_obj);
 
     amxc_string_init(&spath, 0);
-    amxc_llist_init(&paths);
 
     SAH_TRACEZ_INFO(ME, "Port deleted from the datamodel");
     when_null_trace(port_templ_obj, exit, ERROR, "could not get port template object");
@@ -345,9 +383,8 @@ void _bridging_port_deleted(UNUSED const char* const sig_name,
     bridge_check_and_apply_config(bridge_obj);
 
     amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s%d.']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
-    amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _vlanport_port_disable, NULL);
+    amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_disable, NULL);
 
-    amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxc_string_clean(&spath);
 
 exit:

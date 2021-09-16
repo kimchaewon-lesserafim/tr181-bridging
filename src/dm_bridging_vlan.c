@@ -73,9 +73,9 @@
 
 #define ME "vlan-bridging"
 
-static int _vlanport_vlan_disable(UNUSED amxd_object_t* templ,
-                             amxd_object_t* instance,
-                             UNUSED void* priv) {
+static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
+                                  amxd_object_t* instance,
+                                  UNUSED void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
@@ -94,20 +94,53 @@ exit:
     return rv;
 }
 
+static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
+                                   amxd_object_t* instance,
+                                   UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    vlanport_info_t* vlanport = NULL;
+    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+
+    when_null(instance, exit);
+    when_null(instance->priv, exit);
+    vlanport = instance->priv;
+
+    // If the vlanport is enabled, the current config should recreated
+    if(enabled) {
+        mod_bridge_vlanport_remove(vlanport);
+        mod_bridge_vlanport_add(vlanport);
+    }
+
+    rv = amxd_status_ok;
+exit:
+    return rv;
+}
+
 void _bridging_vlan_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
-    amxc_llist_t paths;
     amxc_string_t spath;
     amxd_object_t* vlan_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
 
     amxc_string_init(&spath, 0);
-    amxc_llist_init(&paths);
 
     amxc_string_setf(&spath, ".^.VLANPort.[VLAN == 'Device.%s%d.']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
-    amxd_object_for_all(vlan_templ_obj, amxc_string_get(&spath, 0), _vlanport_vlan_disable, NULL);
+    amxd_object_for_all(vlan_templ_obj, amxc_string_get(&spath, 0), _vlan_vlanport_disable, NULL);
 
-    amxc_llist_clean(&paths, amxc_string_list_it_free);
+    amxc_string_clean(&spath);
+}
+
+void _bridging_vlan_id_changed(UNUSED const char* const sig_name,
+                               const amxc_var_t* const data,
+                               UNUSED void* const priv) {
+    amxc_string_t spath;
+    amxd_object_t* vlan_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+
+    amxc_string_init(&spath, 0);
+
+    amxc_string_setf(&spath, ".^.VLANPort.[VLAN == 'Device.%s']", GETP_CHAR(data, "path"));
+    amxd_object_for_all(amxd_object_get_parent(vlan_obj), amxc_string_get(&spath, 0), _vlan_vlanport_recreate, NULL);
+
     amxc_string_clean(&spath);
 }
 

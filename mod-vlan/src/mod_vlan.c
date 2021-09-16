@@ -86,6 +86,30 @@
 
 static int vlanfd = -1;
 
+static int vlan_setprio(amxc_var_t* args) {
+
+    const char* name = GETP_CHAR(args, "vlanport_name");
+    uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
+
+    SAH_TRACEZ_INFO(ME, "vlan_setprio(name=%s vlanpriority=%d)", name, vlanpriority);
+
+    struct vlan_ioctl_args ioctl_args;
+    ioctl_args.cmd = SET_VLAN_EGRESS_PRIORITY_CMD;
+    snprintf(ioctl_args.device1, sizeof(ioctl_args.device1), "%s", name);
+    int i;
+    for(i = 0; i < 16; i++) {
+        ioctl_args.u.skb_priority = i;
+        ioctl_args.vlan_qos = vlanpriority;
+        if(ioctl(vlanfd, SIOCSIFVLAN, &ioctl_args) == -1) {
+            SAH_TRACE_ERROR("SIOCSIFVLAN:SET_VLAN_EGRESS_PRIORITY(name=%s skb_priority=%d vlan_priority=%d) failed: %d(%s)",
+                            name, i, ioctl_args.vlan_qos, errno, strerror(errno));
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
 static int create_vlan(UNUSED const char* function_name,
                        amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
@@ -94,6 +118,11 @@ static int create_vlan(UNUSED const char* function_name,
     const char* name = GETP_CHAR(args, "vlanport_name");
     int32_t vlanid = GETP_INT32(args, "vlanid");
 
+    uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
+    SAH_TRACE_FATAL("prio %d", vlanpriority);
+
+    amxc_var_dump(args, STDOUT_FILENO);
+    fflush(stdout);
     //name can be empty, a default name will be used
     when_str_empty_trace(llintf, exit, ERROR, "no lowerlayer interface, no port configured");
     when_false_trace(vlanid > 0, exit, ERROR, "VLANID needs to be greater than 0");
@@ -107,7 +136,7 @@ static int create_vlan(UNUSED const char* function_name,
     ioctl_args.u.VID = vlanid;
     if(ioctl(vlanfd, SIOCSIFVLAN, &ioctl_args) == -1) {
         SAH_TRACEZ_ERROR(ME, "failed to add vlan (name=%s vlanid=%d): %d(%s)", llintf, vlanid, errno, strerror(errno));
-        // should error case goto exit;
+        goto exit;
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
@@ -118,7 +147,7 @@ static int create_vlan(UNUSED const char* function_name,
         amxc_var_add_key(cstring_t, ret, "vlanport_name", ifreq.ifr_newname);
         if(ioctl(vlanfd, SIOCSIFNAME, &ifreq) == -1) {
             SAH_TRACEZ_ERROR(ME, "failed to rename vlan (name=%s.%d newname=%s): %d(%s)", llintf, vlanid, name, errno, strerror(errno));
-            // should error case goto exit;
+            goto exit;
         }
     } else {
         amxc_var_add_key(cstring_t, ret, "vlanport_name", ifreq.ifr_name);
@@ -132,10 +161,10 @@ static int create_vlan(UNUSED const char* function_name,
     ioctl_args.vlan_qos = 1;
     if(ioctl(vlanfd, SIOCSIFVLAN, &ioctl_args) == -1) {
         SAH_TRACEZ_ERROR(ME, "failed to set vlan flags (name=%s flag=%d value=%d) failed: %d(%s)", name, VLAN_FLAG_REORDER_HDR, 1, errno, strerror(errno));
-        // should error case goto exit;
+        goto exit;
     }
 
-    rv = 0;
+    rv = vlan_setprio(args);
 
 exit:
     return rv;
@@ -175,6 +204,16 @@ exit:
     return rv;
 }
 
+static int set_vlan_prio(UNUSED const char* function_name,
+                         amxc_var_t* args,
+                         UNUSED amxc_var_t* ret) {
+    int rv = -1;
+
+    rv = vlan_setprio(args);
+
+    return rv;
+}
+
 
 static AMXM_CONSTRUCTOR vlan_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
@@ -185,6 +224,7 @@ static AMXM_CONSTRUCTOR vlan_start(void) {
     amxm_module_register(&mod, so, MOD_VLAN_CTRL);
     amxm_module_add_function(mod, "create-vlan", create_vlan);
     amxm_module_add_function(mod, "destroy-vlan", destroy_vlan);
+    amxm_module_add_function(mod, "set-vlan-priority", set_vlan_prio);
 
     vlanfd = socket(AF_INET, SOCK_STREAM, 0);
 

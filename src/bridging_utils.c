@@ -176,11 +176,28 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
                         UNUSED void* priv) {
     port_info_t* port = NULL;
+    SAH_TRACE_FATAL("port");
+
     when_null_trace(instance, exit, ERROR, "could not get port object");
     when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
 
     port = (port_info_t*) instance->priv;
     mod_bridge_port_add(port);
+
+exit:
+    return 0;
+}
+
+static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
+                            amxd_object_t* instance,
+                            UNUSED void* priv) {
+    vlanport_info_t* vlanport = NULL;
+    SAH_TRACE_FATAL("vlanport");
+    when_null_trace(instance, exit, ERROR, "could not get vlanport object");
+    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
+
+    vlanport = (vlanport_info_t*) instance->priv;
+    mod_bridge_vlanport_add(vlanport);
 
 exit:
     return 0;
@@ -211,6 +228,71 @@ static bool bridge_has_valid_mp(amxd_object_t* bridge_obj) {
     mp_is_valid = amxd_object_get_value(bool, management_port, "Enable", NULL);
 exit:
     return mp_is_valid;
+}
+
+static bool vlanport_config_valid(vlanport_info_t* vlanport) {
+    bool config_is_valid = false;
+    amxc_var_t bridge_params;
+    amxc_var_t* port_params = NULL;
+    amxc_var_t* vlan_params = NULL;
+    amxc_var_t* vlanport_params = NULL;
+    const char* bridge_standard = NULL;
+    const char* port_type = NULL;
+    const char* port_frame_types = NULL;
+    const char* port_name = NULL;
+
+    amxc_var_init(&bridge_params);
+    amxc_var_set_type(&bridge_params, AMXC_VAR_ID_HTABLE);
+
+    when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
+    amxd_object_get_params(vlanport->bridge_obj, &bridge_params, amxd_dm_access_protected);
+    port_params = amxc_var_add_key(amxc_htable_t, &bridge_params, "port", NULL);
+    vlan_params = amxc_var_add_key(amxc_htable_t, &bridge_params, "vlan", NULL);
+    vlanport_params = amxc_var_add_key(amxc_htable_t, &bridge_params, "vlanport", NULL);
+    amxd_object_get_params(vlanport->port_obj, port_params, amxd_dm_access_protected);
+    amxd_object_get_params(vlanport->vlan_obj, vlan_params, amxd_dm_access_protected);
+    amxd_object_get_params(vlanport->vlanport_obj, vlanport_params, amxd_dm_access_protected);
+
+    amxc_var_dump(&bridge_params, STDOUT_FILENO);
+    fflush(stdout);
+
+    when_false_trace(GETP_BOOL(&bridge_params, "Enable"), exit, ERROR,
+                     "bridge is not enable");
+
+    bridge_standard = GETP_CHAR(&bridge_params, "Standard");
+    when_str_empty_trace(bridge_standard, exit, ERROR,
+                         "invalid bridge standard, can not be NULL or empty");
+    when_false_trace(strcmp(bridge_standard, "802.1D-2004") != 0, exit, ERROR,
+                     "invalid bridge standard, '%s' does not support vlans", bridge_standard);
+
+    when_null_trace(vlanport->port_obj, exit, ERROR, "no port configured in vlanport");
+    when_null_trace(vlanport->vlan_obj, exit, ERROR, "no vlan configured in vlanport");
+
+    if(!GETP_BOOL(vlanport_params, "Untagged")) {
+        port_name = GETP_CHAR(port_params, "Name");
+        when_str_empty_trace(bridge_standard, exit, ERROR,
+                             "invalid port name, can not be NULL or empty");
+
+        port_type = GETP_CHAR(port_params, "Type");
+        when_str_empty_trace(port_type, exit, ERROR,
+                             "invalid type for %s, can not be NULL or empty");
+        when_false_trace(strcmp(port_type, "CustomerVLANPort") == 0, exit, ERROR,
+                         "invalid type for %s, '%s' is not a valid type for an untagged config", port_name, port_type);
+
+        port_frame_types = GETP_CHAR(port_params, "AcceptableFrameTypes");
+        when_str_empty_trace(port_frame_types, exit, ERROR,
+                             "invalid port type, can not be NULL or empty");
+        when_false_trace(strcmp(port_frame_types, "AdmitOnlyVLANTagged") == 0, exit, ERROR,
+                         "'%s' is not a valid frame type for an untagged config", port_frame_types);
+
+        when_false_trace(GETP_UINT32(port_params, "PVID") == GETP_UINT32(vlan_params, "VLANID"), exit, ERROR,
+                         "invalid vlanport config, PVID does not match VLANID");
+        config_is_valid = true;
+    }
+
+exit:
+    amxc_var_clean(&bridge_params);
+    return config_is_valid;
 }
 
 static void trans_add_new_port(amxd_trans_t* trans, amxc_var_t* port) {
@@ -388,6 +470,7 @@ void mod_bridge_port_add(port_info_t* port) {
         goto exit;
     }
     netdev_link_state_subscription_new(port);
+
 exit:
     return;
 }
@@ -409,25 +492,29 @@ exit:
 }
 
 /**
- * @brief Creates the new vlan and adds it to the bridge
- * @param port The vlanport info structure that should be added
+ * @brief Creates the new vlan interface and adds it to the bridge
+ * @param vlanport The vlanport info structure that should be added
  */
 void mod_bridge_vlanport_add(vlanport_info_t* vlanport) {
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
-    when_failed(mod_vlan_execute_function("create-vlan", vlanport), exit);
-    mod_bridging_execute_vlanport_function("add-port", vlanport);
+    if(vlanport_config_valid(vlanport)) {
+        when_failed(mod_vlan_execute_function("create-vlan", vlanport), exit);
+        mod_bridging_execute_vlanport_function("add-port", vlanport);
+    }
+
 exit:
     return;
 }
 
 /**
  * @brief Removes the vlan from the bridge and then destroys it
- * @param port the vlanport info structure that should be removed
+ * @param vlanport the vlanport info structure that should be removed
  */
 void mod_bridge_vlanport_remove(vlanport_info_t* vlanport) {
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     mod_bridging_execute_vlanport_function("remove-port", vlanport);
     mod_vlan_execute_function("destroy-vlan", vlanport);
+
 exit:
     return;
 }
@@ -622,9 +709,10 @@ void mod_bridge_add_full(amxd_object_t* bridge_obj) {
         bridging_update_bridge_status(bridge_obj, BRIDGE_ERROR);
         return;
     }
-
-    amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
-    amxd_object_for_all(port_templ_obj, "[Enable == true]", _port_add_cb, NULL);
+    amxd_object_t* port_obj = amxd_object_get_child(bridge_obj, "Port");
+    amxd_object_for_all(port_obj, "[Enable == true]", _port_add_cb, NULL);
+    amxd_object_t* vlanport_obj = amxd_object_get_child(bridge_obj, "VLANPort");
+    amxd_object_for_all(vlanport_obj, "[Enable == true]", _vlanport_add_cb, NULL);
 }
 
 /**

@@ -185,6 +185,7 @@ amxd_status_t dummy_function_get(UNUSED amxd_object_t* object,
     }
 
     amxc_string_clean(&path);
+    free(obj_path);
     return amxd_status_ok;
 }
 
@@ -242,6 +243,7 @@ amxd_status_t dummy_function_set(UNUSED amxd_object_t* object,
 cleanup:
     amxc_string_clean(&path);
     amxc_var_delete(&data);
+    free(obj_path);
     return status;
 }
 
@@ -296,6 +298,7 @@ amxd_status_t dummy_function_add(UNUSED amxd_object_t* object,
 cleanup:
     amxc_string_clean(&path);
     amxc_var_delete(&data);
+    free(obj_path);
     return status;
 }
 
@@ -332,6 +335,7 @@ amxd_status_t dummy_function_del(UNUSED amxd_object_t* object,
     }
 
     amxc_string_clean(&path);
+    free(obj_path);
     return status;
 }
 

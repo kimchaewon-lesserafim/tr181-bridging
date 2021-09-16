@@ -144,16 +144,12 @@ exit:
 
 static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_var_t* data) {
     int rv = -1;
-    amxc_var_t parameters;
     amxc_var_t* extra_params = NULL;
     amxc_var_t* port_params = NULL;
     amxc_var_t* vlan_params = NULL;
-    amxc_var_init(&parameters);
 
-    when_null_trace(vlanport->vlanport_obj, exit, ERROR, "vlanport object can not be NULL");
     when_null_trace(vlanport->port_obj, exit, ERROR, "port object can not be NULL, no valid path");
     when_null_trace(vlanport->vlan_obj, exit, ERROR, "vlan object can not be NULL, no valid path");
-    amxd_object_get_params(vlanport->vlanport_obj, &parameters, amxd_dm_access_protected);
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     // Add the extra arguments
@@ -165,13 +161,12 @@ static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_v
 
     // Add mandatory arguments
     amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(port_params, "Name"));
-    amxc_var_add_key(csv_string_t, data, "priority", GETP_CHAR(port_params, "PriorityRegeneration"));
+    amxc_var_add_key(uint32_t, data, "ingress_priority", GETP_UINT32(port_params, "DefaultUserPriority"));
     amxc_var_add_key(cstring_t, data, "vlanport_name", vlanport->vlanport_name);
     amxc_var_add_key(int32_t, data, "vlanid", GETP_INT32(vlan_params, "VLANID"));
 
     rv = 0;
 exit:
-    amxc_var_clean(&parameters);
     return rv;
 }
 

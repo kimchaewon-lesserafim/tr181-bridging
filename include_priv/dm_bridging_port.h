@@ -94,6 +94,7 @@ void _bridging_port_added(const char* const sig_name, const amxc_var_t* const da
 void _bridging_managementport_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _bridging_port_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _bridging_port_type_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
+void _bridging_port_default_priority_changed(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 void _bridging_port_deleted(const char* const sig_name, const amxc_var_t* const data, void* const priv);
 
 // Data model methods

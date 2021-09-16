@@ -35,6 +35,30 @@
         %read-only uint32 MaxBridgeEntries = 5;
 
         /**
+        * The maximum number of 802.1D [802.1D-2004] entries available in the Bridging.Bridge table.
+        * A positive value for this parameter implies support for 802.1D.
+        *
+        * There is no guarantee that this many 802.1D Bridges can be configured.
+        * For example, the CPE might not be able simultaneously to
+        * support both 802.1D and 802.1Q Bridges.
+        *
+        * @version 1.0
+        */
+        %read-only uint32 MaxDBridgeEntries = 5;
+
+        /**
+        * The maximum number of 802.1Q [802.1Q-2011] entries available in the Bridging.Bridge table.
+        * A non-zero value for this parameter implies support for 802.1Q.
+        *
+        * There is no guarantee that this many 802.1Q Bridges can be configured.
+        * For example, the CPE might not be able simultaneously to
+        * support both 802.1D and 802.1Q Bridges.
+        *
+        * @version 1.0
+        */
+        %read-only uint32 MaxQBridgeEntries = 5;
+
+        /**
         * The maximum number of 802.1Q [802.1Q-2011] VLANs supported per Bridging.Bridge table entry.
         *
         * @version 1.0
@@ -149,6 +173,8 @@ include "tr181-bridging_vlanport.odl";
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Enable")';
     on event "dm:object-changed" call bridging_port_type_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Type")';
+    on event "dm:object-changed" call bridging_port_default_priority_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.DefaultUserPriority")';
     on event "dm:instance-removed" call bridging_port_deleted
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.$"';
 
@@ -165,6 +191,8 @@ include "tr181-bridging_vlanport.odl";
     // vlan events
     on event "dm:instance-removed" call bridging_vlan_deleted
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.$"';
+    on event "dm:object-changed" call bridging_vlan_id_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+" && contains("parameters.VLANID")';
 
 
 }

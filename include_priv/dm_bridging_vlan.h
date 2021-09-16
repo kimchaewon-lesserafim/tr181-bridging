@@ -74,6 +74,10 @@ void _bridging_vlan_deleted(const char* const sig_name,
                             const amxc_var_t* const data,
                             void* const priv);
 
+void _bridging_vlan_id_changed(const char* const sig_name,
+                               const amxc_var_t* const data,
+                               void* const priv);
+
 void _bridging_vlanport_added(const char* const sig_name,
                               const amxc_var_t* const data,
                               void* const priv);
