@@ -72,8 +72,7 @@
 #include <linux/if_vlan.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -86,9 +85,7 @@
 
 static int vlanfd = -1;
 
-static int vlan_setprio(amxc_var_t* args) {
-
-    const char* name = GETP_CHAR(args, "vlanport_name");
+static int vlan_setprio(amxc_var_t* args, const char* name) {
     uint32_t vlanpriority = GETP_UINT32(args, "ingress_priority");
 
     SAH_TRACEZ_INFO(ME, "vlan_setprio(name=%s vlanpriority=%d)", name, vlanpriority);
@@ -161,7 +158,7 @@ static int create_vlan(UNUSED const char* function_name,
         goto exit;
     }
 
-    rv = vlan_setprio(args);
+    rv = vlan_setprio(args, name);
 
 exit:
     return rv;
@@ -205,9 +202,11 @@ static int set_vlan_prio(UNUSED const char* function_name,
                          amxc_var_t* args,
                          UNUSED amxc_var_t* ret) {
     int rv = -1;
+    const char* name = GETP_CHAR(args, "vlanport_name");
+    when_str_empty_trace(name, exit, ERROR, "can not set priority, no vlan name provided");
+    rv = vlan_setprio(args, name);
 
-    rv = vlan_setprio(args);
-
+exit:
     return rv;
 }
 

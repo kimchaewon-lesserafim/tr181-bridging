@@ -64,8 +64,7 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>

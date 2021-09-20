@@ -64,8 +64,7 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "bridging_utils.h"
@@ -263,6 +262,11 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
 
     when_null_trace(vlanport->port_obj, exit, ERROR, "no port configured in vlanport");
     when_null_trace(vlanport->vlan_obj, exit, ERROR, "no vlan configured in vlanport");
+
+    when_false_trace(GETP_BOOL(port_params, "Enable"), exit, ERROR,
+                     "the port in this vlanport is not enable");
+    when_false_trace(GETP_BOOL(vlan_params, "Enable"), exit, ERROR,
+                     "the vlan in this vlanport is not enable");
 
     if(!GETP_BOOL(vlanport_params, "Untagged")) {
         port_name = GETP_CHAR(port_params, "Name");

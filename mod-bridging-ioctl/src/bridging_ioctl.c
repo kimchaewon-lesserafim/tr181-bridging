@@ -70,8 +70,7 @@
 #include <linux/sockios.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging_ioctl.h"
 

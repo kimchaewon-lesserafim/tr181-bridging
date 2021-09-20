@@ -135,6 +135,9 @@ amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
     const amxc_var_t* max = bridging_get_max("MaxBridgeEntries");
 
     rv = amxd_action_object_add_inst(object, param, reason, args, retval, (void*) max);
+    if(rv != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of bridges exceeded");
+    }
 
     return rv;
 }
@@ -167,6 +170,7 @@ amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
                               STD_802_1Q_2005, STD_802_1Q_2011);
 
     if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of Q bridges exceeded");
         rv = amxd_status_invalid_value;
     }
 
@@ -202,6 +206,7 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
                               STD_802_1D_2004);
 
     if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of D bridges exceeded");
         rv = amxd_status_invalid_value;
     }
 
@@ -243,6 +248,7 @@ amxd_status_t _check_max_std_entries(amxd_object_t* object,
     }
 
     if(amxc_llist_size(&entries) >= GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of entries for this type exceeded");
         rv = amxd_status_invalid_value;
     }
 
@@ -312,7 +318,6 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
         SAH_TRACEZ_INFO(ME, "skipping bridge template, only remove instances of bridge");
         return amxd_status_ok;
     }
-
 
     SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
     mod_bridge_remove(object);

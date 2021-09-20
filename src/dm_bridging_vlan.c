@@ -63,8 +63,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "dm_bridging_vlan.h"
@@ -76,17 +75,18 @@
 static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
                                   amxd_object_t* instance,
                                   UNUSED void* priv) {
-    amxd_status_t rv = amxd_status_unknown_error;
+    int rv = -1;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
     when_null(instance, exit);
     when_null(instance->priv, exit);
-    vlanport = instance->priv;
+    vlanport = (vlanport_info_t*) instance->priv;
 
     // If the vlanport is enabled, the current config should be removed first
     if(enabled) {
         mod_bridge_vlanport_remove(vlanport);
     }
+
     rv = amxd_object_set_value(bool, instance, "Enable", false);
     rv |= amxd_object_set_value(cstring_t, instance, "VLAN", "");
 
@@ -103,7 +103,7 @@ static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
 
     when_null(instance, exit);
     when_null(instance->priv, exit);
-    vlanport = instance->priv;
+    vlanport = (vlanport_info_t*) instance->priv;
 
     // If the vlanport is enabled, the current config should recreated
     if(enabled) {
@@ -174,7 +174,7 @@ void _bridging_vlanport_enable_changed(UNUSED const char* const sig_name,
     amxd_object_t* vlanport_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
 
     when_null(vlanport_obj, exit);
-    vlanport = vlanport_obj->priv;
+    vlanport = (vlanport_info_t*) vlanport_obj->priv;
     when_null(vlanport, exit);
     when_null_trace(data, exit, ERROR, "data can not be NULL, change not applied");
 
@@ -195,7 +195,7 @@ void _bridging_vlanport_changed(UNUSED const char* const sig_name,
     bool enabled = amxd_object_get_bool(vlanport_obj, "Enable", NULL);
 
     when_null_trace(vlanport_obj, exit, ERROR, "could not find the vlanport object");
-    vlanport = vlanport_obj->priv;
+    vlanport = (vlanport_info_t*) vlanport_obj->priv;
     when_null(vlanport, exit);
     // If the vlanport is enabled, the current config should be removed first
     if(enabled) {
@@ -229,7 +229,7 @@ void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
 
     when_null_trace(vlanport_name, exit, ERROR, "vlan name can not be NULL"); // an empty string is allowed
     when_null_trace(vlanport_obj, exit, ERROR, "could not find the vlanport object");
-    vlanport = vlanport_obj->priv;
+    vlanport = (vlanport_info_t*) vlanport_obj->priv;
     when_null(vlanport, exit);
 
     // If the vlanport is enabled, the current config should be removed first

@@ -135,17 +135,18 @@ exit:
 static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
                                   amxd_object_t* instance,
                                   UNUSED void* priv) {
-    amxd_status_t rv = amxd_status_unknown_error;
+    int rv = -1;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
     when_null(instance, exit);
     when_null(instance->priv, exit);
-    vlanport = instance->priv;
+    vlanport = (vlanport_info_t*) instance->priv;
 
     // If the vlanport is enabled, the current config should be removed first
     if(enabled) {
         mod_bridge_vlanport_remove(vlanport);
     }
+
     rv = amxd_object_set_value(bool, instance, "Enable", false);
     rv |= amxd_object_set_value(cstring_t, instance, "Port", "");
 
@@ -162,7 +163,7 @@ static int _port_vlanport_priority_reset(UNUSED amxd_object_t* templ,
 
     when_null(instance, exit);
     when_null(instance->priv, exit);
-    vlanport = instance->priv;
+    vlanport = (vlanport_info_t*) instance->priv;
 
     // If the vlanport is enabled, the current config should recreated
     if(enabled) {
