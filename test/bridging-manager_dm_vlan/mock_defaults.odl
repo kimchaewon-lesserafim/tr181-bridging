@@ -1,0 +1,20 @@
+%populate {
+    object Bridging {
+        parameter SupportedControllers = "dummy_module";
+        object Bridge {
+            instance add ("voip") {
+                parameter Enable = true;
+                object Port {
+                    instance add("brvlan") {
+                        parameter ManagementPort = true;
+                        parameter Enable = true;
+                        parameter Name = "br-vlan";
+                    }
+                    instance add ("ETH0") {
+                        parameter Name = "eth0";
+                    }
+                }
+            }
+        }
+    }
+}

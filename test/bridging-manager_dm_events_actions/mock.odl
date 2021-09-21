@@ -1,0 +1,6 @@
+%config {
+    tr181-bridging = {
+        mod-dir = "../dummy_module",
+        mod-preload = "dummy_module"
+    };
+}

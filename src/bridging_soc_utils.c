@@ -262,7 +262,7 @@ int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport) {
 
     vlanport_name = GETP_CHAR(&ret, "vlanport_name");
     when_str_empty_trace(vlanport_name, exit, ERROR, "no vlan name returned by module");
-    vlanport->vlanport_name = strndup(vlanport_name, 64);
+    vlanport->vlanport_name = strndup(vlanport_name, 16);
 
     rv = 0;
 exit:

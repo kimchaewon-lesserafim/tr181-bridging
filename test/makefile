@@ -3,14 +3,17 @@ MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := $(wildcard bridging-manager_*)
 OBJDIR = ../output/$(MACHINE)/coverage
 COVERREPORT = report
+MOT_DIR = dummy_module
 
-run: $(OBJDIR)/
+run: $(OBJDIR)/ $(MOT_DIR)/
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
 	@rm -rf $(OBJDIR)/test_* $(OBJDIR)/dummy*
+	@rm -rf $(MOT_DIR)
 
 clean:
 	rm -rf $(OBJDIR)
 	rm -rf $(OBJDIR)/$(COVERREPORT)
+	rm -rf $(MOT_DIR)
 	find .. -name "run_test" -delete
 
 coverage: $(OBJDIR)/$(COVERREPORT)/
@@ -26,6 +29,9 @@ $(OBJDIR)/:
 	mkdir -p $@
 
 $(OBJDIR)/$(COVERREPORT)/:
+	mkdir -p $@
+
+$(MOT_DIR)/:
 	mkdir -p $@
 
 .PHONY: run clean coverage

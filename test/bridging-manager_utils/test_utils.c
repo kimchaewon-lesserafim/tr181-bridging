@@ -79,13 +79,20 @@
 
 #include "bridging.h"
 #include "bridging_utils.h"
+#include "bridging_dm_utils.h"
+#include "bridging_soc_utils.h"
+#include "bridging_subscription_utils.h"
+
 #include "dm_bridging_bridge.h"
 #include "dm_bridging_port.h"
+#include "dm_bridging_vlan.h"
+
 #include "test_utils.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
 
+static const char* odl_config = "mock.odl";
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
 static const char* odl_defaults = "mock_defaults.odl";
 
@@ -125,7 +132,34 @@ int test_dm_setup(UNUSED void** state) {
                                             AMXO_FUNC(_lastchange_on_read)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "check_is_empty_or_in",
                                             AMXO_FUNC(_check_is_empty_or_in)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_bridge_entries",
+                                            AMXO_FUNC(_check_max_bridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_qbridge_entries",
+                                            AMXO_FUNC(_check_max_qbridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_dbridge_entries",
+                                            AMXO_FUNC(_check_max_dbridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_std_entries",
+                                            AMXO_FUNC(_check_max_std_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_type_changed",
+                                            AMXO_FUNC(_bridging_port_type_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_default_priority_changed",
+                                            AMXO_FUNC(_bridging_port_default_priority_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_not_implemented",
+                                            AMXO_FUNC(_bridging_port_not_implemented)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_added",
+                                            AMXO_FUNC(_bridging_vlanport_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_enable_changed",
+                                            AMXO_FUNC(_bridging_vlanport_enable_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_changed",
+                                            AMXO_FUNC(_bridging_vlanport_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_renamed",
+                                            AMXO_FUNC(_bridging_vlanport_renamed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_deleted",
+                                            AMXO_FUNC(_bridging_vlan_deleted)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_id_changed",
+                                            AMXO_FUNC(_bridging_vlan_id_changed)), 0);
 
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
 
@@ -190,6 +224,63 @@ void test_port_info_new(UNUSED void** state) {
     rv = port_info_clean(&port);
     assert_int_equal(rv, amxd_status_ok);
     assert_null(port);
+}
+
+void test_vlanport_info_new(UNUSED void** state) {
+    amxd_status_t rv = -1;
+    vlanport_info_t* vlanport = NULL;
+    // This test just uses the root object for all object, any object will do for this test
+    amxd_object_t* vlanport_obj = amxd_dm_get_root(&dm);
+    amxd_object_t* bridge_obj = amxd_dm_get_root(&dm);
+
+    // test cleaning of an uninitialized vlanport
+    rv = vlanport_info_clean(&vlanport);
+    assert_int_equal(rv, amxd_status_ok);
+
+    // vlanport, vlanport_object and bridge_obj are mandatory arguments
+    rv = vlanport_info_new(NULL, vlanport_obj, bridge_obj, NULL, NULL, NULL);
+    assert_int_equal(rv, amxd_status_invalid_function_argument);
+
+    rv = vlanport_info_new(&vlanport, NULL, bridge_obj, NULL, NULL, NULL);
+    assert_int_equal(rv, amxd_status_invalid_function_argument);
+
+    rv = vlanport_info_new(&vlanport, vlanport_obj, NULL, NULL, NULL, NULL);
+    assert_int_equal(rv, amxd_status_invalid_function_argument);
+
+    // vlanport_name is allowed to be NULL
+    rv = vlanport_info_new(&vlanport, vlanport_obj, bridge_obj, NULL, NULL, NULL);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(vlanport->vlanport_name);
+    assert_non_null(vlanport);
+
+    rv = vlanport_info_clean(&vlanport);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(vlanport);
+
+    // vlanport_name is allowed to be empty
+    rv = vlanport_info_new(&vlanport, vlanport_obj, bridge_obj, NULL, NULL, "");
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(vlanport->vlanport_name);
+    assert_non_null(vlanport);
+
+    rv = vlanport_info_clean(&vlanport);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(vlanport);
+
+    // set and actual vlanport_name
+    rv = vlanport_info_new(&vlanport, vlanport_obj, bridge_obj, NULL, NULL, "vlantest");
+    assert_int_equal(rv, amxd_status_ok);
+    assert_string_equal(vlanport->vlanport_name, "vlantest");
+    assert_non_null(vlanport);
+
+    // Cleaning NULL should not be a problem
+    rv = vlanport_info_clean(NULL);
+    assert_int_equal(rv, amxd_status_ok);
+
+    // actual cleanup of this test
+    rv = vlanport_info_clean(&vlanport);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(vlanport);
 }
 
 void test_dm_add_config(UNUSED void** state) {
@@ -291,6 +382,42 @@ void test_bridging_update_port_status_invalid_arg(UNUSED void** state) {
     port_info_clean(&port);
 }
 
+void test_bridging_update_bridge_status(UNUSED void** state) {
+    amxd_status_t rv = -1;
+    amxd_object_t* bridge_obj;
+    char* bridge_status = NULL;
+
+    bridge_obj = amxd_dm_findf(&dm, "Bridging.Bridge.lan.");
+    assert_non_null(bridge_obj);
+
+    rv = bridging_update_bridge_status(bridge_obj, BRIDGE_DISABLED);
+    assert_int_equal(rv, amxd_status_ok);
+    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal(bridge_status, BRIDGE_STATUS_DISABLED);
+    free(bridge_status);
+
+    rv = bridging_update_bridge_status(bridge_obj, BRIDGE_ENABLED);
+    assert_int_equal(rv, amxd_status_ok);
+    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal(bridge_status, BRIDGE_STATUS_ENABLED);
+    free(bridge_status);
+
+    rv = bridging_update_bridge_status(bridge_obj, BRIDGE_ERROR);
+    assert_int_equal(rv, amxd_status_ok);
+    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal(bridge_status, BRIDGE_STATUS_ERROR);
+    free(bridge_status);
+
+    rv = bridging_update_bridge_status(bridge_obj, 99);
+    assert_int_equal(rv, amxd_status_ok);
+    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal(bridge_status, BRIDGE_STATUS_DISABLED);
+    free(bridge_status);
+
+    rv = bridging_update_bridge_status(amxd_object_get_parent(bridge_obj), 99);
+    assert_int_equal(rv, amxd_status_parameter_not_found);
+}
+
 void test_bridging_update_port_status(UNUSED void** state) {
     amxd_status_t rv = -1;
     port_info_t* port;
@@ -315,5 +442,35 @@ void test_bridging_update_port_status(UNUSED void** state) {
         assert_int_equal(strcmp(output_states[i], intf_status), 0);
         free(intf_status);
     }
+    port_info_clean(&port);
+    assert_int_equal(0, 0);
+}
+
+void test_port_type(UNUSED void** state) {
+    amxd_status_t rv = -1;
+    port_info_t* port;
+
+    rv = port_info_new(&port, NULL, "test");
+    assert_int_equal(rv, amxd_status_ok);
+    assert_non_null(port);
+
+    port_type(port, "ProviderNetworkPort");
+    assert_int_equal(port->port_type, PROVIDER_NETWORK_PORT);
+
+    port_type(port, "CustomerNetworkPort");
+    assert_int_equal(port->port_type, CUSTOMER_NETWORK_PORT);
+
+    port_type(port, "CustomerEdgePort");
+    assert_int_equal(port->port_type, CUSTOMER_EDGE_PORT);
+
+    port_type(port, "CustomerVLANPort");
+    assert_int_equal(port->port_type, CUSTOMER_VLAN_PORT);
+
+    port_type(port, "VLANUnawarePort");
+    assert_int_equal(port->port_type, VLAN_UNAWARE_PORT);
+
+    port_type(port, "not_a_type");
+    assert_int_equal(port->port_type, UNKNOWN_PORT_TYPE);
+
     port_info_clean(&port);
 }

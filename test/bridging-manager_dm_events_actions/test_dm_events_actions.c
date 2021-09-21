@@ -77,8 +77,10 @@
 
 #include "bridging.h"
 #include "bridging_utils.h"
+
 #include "dm_bridging_bridge.h"
 #include "dm_bridging_port.h"
+#include "dm_bridging_vlan.h"
 
 #include "../common/mock.h"
 #include "test_dm_events_actions.h"
@@ -87,7 +89,9 @@ static amxd_dm_t dm;
 static amxo_parser_t parser;
 static amxb_bus_ctx_t* bus_ctx = NULL;
 
+static const char* odl_config = "mock.odl";
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
+static const char* odl_defaults = "mock_defaults.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
 
 static void handle_events(void) {
@@ -128,8 +132,36 @@ int test_dm_setup(UNUSED void** state) {
                                             AMXO_FUNC(_lastchange_on_read)), 0);
     assert_int_equal(amxo_resolver_ftab_add(&parser, "check_is_empty_or_in",
                                             AMXO_FUNC(_check_is_empty_or_in)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_bridge_entries",
+                                            AMXO_FUNC(_check_max_bridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_qbridge_entries",
+                                            AMXO_FUNC(_check_max_qbridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_dbridge_entries",
+                                            AMXO_FUNC(_check_max_dbridge_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_std_entries",
+                                            AMXO_FUNC(_check_max_std_entries)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_type_changed",
+                                            AMXO_FUNC(_bridging_port_type_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_default_priority_changed",
+                                            AMXO_FUNC(_bridging_port_default_priority_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_not_implemented",
+                                            AMXO_FUNC(_bridging_port_not_implemented)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_added",
+                                            AMXO_FUNC(_bridging_vlanport_added)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_enable_changed",
+                                            AMXO_FUNC(_bridging_vlanport_enable_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_changed",
+                                            AMXO_FUNC(_bridging_vlanport_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_renamed",
+                                            AMXO_FUNC(_bridging_vlanport_renamed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_deleted",
+                                            AMXO_FUNC(_bridging_vlan_deleted)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_id_changed",
+                                            AMXO_FUNC(_bridging_vlan_id_changed)), 0);
 
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
 
     // Create dummy/fake bus connections

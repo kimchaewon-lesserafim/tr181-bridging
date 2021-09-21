@@ -68,7 +68,19 @@ extern "C"
 #endif
 
 // Action handlers
+amxd_status_t _bridging_vlan_removed(amxd_object_t* object,
+                                     amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv);
 
+amxd_status_t _bridging_vlanport_removed(amxd_object_t* object,
+                                         amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         void* priv);
 // Event handlers
 void _bridging_vlan_deleted(const char* const sig_name,
                             const amxc_var_t* const data,

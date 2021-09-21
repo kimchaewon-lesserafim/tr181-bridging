@@ -76,9 +76,9 @@
         * @version 1.0
         */
         %persistent object Bridge[] {
-            on action add-inst call check_max_bridge_entries;
+            /*on action add-inst call check_max_bridge_entries;
             on action add-inst call check_max_qbridge_entries;
-            on action add-inst call check_max_dbridge_entries;
+            on action add-inst call check_max_dbridge_entries;*/
             on action destroy call bridging_bridge_removed;
             /**
             * Configures the module that should be used to apply this bridges configuration 

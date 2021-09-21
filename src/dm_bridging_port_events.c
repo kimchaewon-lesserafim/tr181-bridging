@@ -65,11 +65,13 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "dm_bridging_port.h"
 #include "bridging_utils.h"
 #include "bridging_soc_utils.h"
+#include "bridging_subscription_utils.h"
 
 #define ME "port_events"
 
@@ -132,9 +134,9 @@ exit:
     return;
 }
 
-static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
-                                  amxd_object_t* instance,
-                                  UNUSED void* priv) {
+static int _port_vlanport_remove(UNUSED amxd_object_t* templ,
+                                 amxd_object_t* instance,
+                                 UNUSED void* priv) {
     int rv = -1;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
@@ -146,6 +148,16 @@ static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
     if(enabled) {
         mod_bridge_vlanport_remove(vlanport);
     }
+
+exit:
+    return rv;
+}
+
+static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
+                                  amxd_object_t* instance,
+                                  UNUSED void* priv) {
+    int rv = -1;
+    when_null(instance, exit);
 
     rv = amxd_object_set_value(bool, instance, "Enable", false);
     rv |= amxd_object_set_value(cstring_t, instance, "Port", "");
@@ -194,10 +206,8 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     port_obj = amxd_object_get_instance(port_templ_obj, NULL, GET_UINT32(data, "index"));
     when_null_trace(port_obj, exit, ERROR, "could not get port with index %d", GET_UINT32(data, "index"));
 
-    if(port_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "private data already filled for port: %s", port_obj->name);
-        goto exit;
-    }
+    when_not_null(port_obj->priv, exit);
+
     SAH_TRACEZ_INFO(ME, "a port was added to the datamodel");
     intf_name = GETP_CHAR(data, "parameters.Name");
     if(!intf_name || !*intf_name) {
@@ -206,10 +216,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     }
 
     rv = port_info_new(&port, bridge_obj, intf_name);
-    if(rv != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "Failed to create port_info return value: %d", rv);
-        goto exit;
-    }
+    when_failed(rv, exit);
 
     port->port_obj = port_obj;
     port->port_obj->priv = port;
@@ -235,7 +242,11 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
                                      UNUSED void* priv) {
     port_info_t* port = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxc_string_t spath;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
+    char* port_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+
+    amxc_string_init(&spath, 0);
 
     if(reason != action_object_destroy) {
         SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
@@ -244,6 +255,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     }
 
     when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
+    when_str_empty(port_path, exit);
 
     SAH_TRACEZ_INFO(ME, "Removing port: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
@@ -257,6 +269,9 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
+    amxc_string_setf(&spath, ".^.^.VLANPort.[Port == 'Device.%s']", port_path);
+    amxd_object_for_all(object, amxc_string_get(&spath, 0), _port_vlanport_remove, NULL);
+
     if(enabled) {
         // no need to use remove_port, the whole port will be cleaned up
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
@@ -265,6 +280,8 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
 
     rv = port_info_clean(&port);
 exit:
+    free(port_path);
+    amxc_string_clean(&spath);
     return rv;
 }
 

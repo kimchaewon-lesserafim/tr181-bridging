@@ -68,108 +68,11 @@
 
 #include "bridging.h"
 #include "bridging_utils.h"
+#include "bridging_dm_utils.h"
 #include "bridging_soc_utils.h"
+#include "bridging_subscription_utils.h"
 
-#define PORT_STATUS_DOWN "down"
-#define PORT_STATUS_ERROR "Error"
 #define ME "bridging"
-
-static void _netdev_link_state_cb(UNUSED const char* const sig_name,
-                                  const amxc_var_t* const data,
-                                  void* const priv) {
-    port_info_t* port = NULL;
-    const char* new_state = NULL;
-    const char* old_state = NULL;
-
-    when_null_trace(priv, exit, ERROR, "private data should contain port");
-    port = (port_info_t*) priv;
-
-    old_state = GETP_CHAR(data, "parameters.State.from");
-    new_state = GETP_CHAR(data, "parameters.State.to");
-
-    SAH_TRACEZ_INFO(ME, "trying to change %s status from %s to %s", port->port_obj->name, old_state, new_state);
-    bridging_update_port_status(port, new_state);
-
-exit:
-    return;
-}
-
-static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx) {
-    int rv = AMXB_ERROR_UNKNOWN;
-    amxc_var_t data;
-    const char* new_state = NULL;
-    amxc_string_t rel_path;
-
-    amxc_string_init(&rel_path, 0);
-    amxc_var_init(&data);
-
-    if(ctx != NULL) {
-        amxc_string_setf(&rel_path, "NetDev.Link.[Name==\"%s\"].State", port->netdev_intf);
-        rv = amxb_get(ctx, amxc_string_get(&rel_path, 0), 0, &data, 1);
-        if(rv != AMXB_STATUS_OK) {
-            SAH_TRACEZ_ERROR(ME, "NetDev link[%s] not found", port->netdev_intf);
-        } else {
-            new_state = GETP_CHAR(GETI_ARG(GETI_ARG(&data, 0), 0), "State");
-        }
-    }
-    if(new_state == NULL) {
-        SAH_TRACEZ_ERROR(ME, "netdev status for %s could not be found", port->netdev_intf);
-        new_state = PORT_STATUS_ERROR;
-    }
-
-    bridging_update_port_status(port, new_state);
-    amxc_string_clean(&rel_path);
-    amxc_var_clean(&data);
-}
-
-static void netdev_link_state_subscription_new(port_info_t* port) {
-    amxb_bus_ctx_t* ctx = NULL;
-    amxc_string_t expr;
-
-    amxc_string_init(&expr, 0);
-
-    when_null_trace(port, exit, ERROR, "not a valid port");
-    when_null_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
-
-    ctx = amxb_be_who_has("NetDev.Link.");
-    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
-
-    amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
-                     "contains('parameters.State')", port->netdev_intf);
-    amxb_subscription_new(&(port->netdev_status_subscription), ctx, "NetDev.Link.",
-                          amxc_string_get(&expr, 0), _netdev_link_state_cb, port);
-    when_null_trace(port->netdev_status_subscription, exit, WARNING, "failed to create subscription");
-    netdev_link_get_initial_state(port, ctx);
-
-exit:
-    amxc_string_clean(&expr);
-    return;
-}
-
-static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
-                                      UNUSED const amxc_var_t* const data,
-                                      void* const priv) {
-    port_info_t* port = NULL;
-
-    when_null_trace(priv, exit, ERROR, "private data should contain port");
-    port = (port_info_t*) priv;
-
-    SAH_TRACEZ_INFO(ME, "%s interface was added to NetDev", port->netdev_intf);
-
-    if(bridge_is_enabled(port->bridge_obj)) {
-        if(port->netdev_status_subscription == NULL) {
-            SAH_TRACEZ_INFO(ME, "creating a new subscription on the NetDev status");
-            netdev_link_state_subscription_new(port);
-        } else {
-            amxb_bus_ctx_t* ctx = amxb_be_who_has("NetDev.Link.");
-            when_null_trace(ctx, exit, WARNING, "ctx not known, can not get initial state");
-            netdev_link_get_initial_state(port, ctx);
-        }
-    }
-
-exit:
-    return;
-}
 
 static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
@@ -177,7 +80,7 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
     port_info_t* port = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get port object");
-    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
+    when_null_trace(instance->priv, exit, INFO, "object %s has no private data", instance->name);
 
     port = (port_info_t*) instance->priv;
     mod_bridge_port_add(port);
@@ -192,7 +95,7 @@ static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
     vlanport_info_t* vlanport = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get vlanport object");
-    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
+    when_null_trace(instance->priv, exit, INFO, "object %s has no private data", instance->name);
 
     vlanport = (vlanport_info_t*) instance->priv;
     mod_bridge_vlanport_add(vlanport);
@@ -209,9 +112,7 @@ static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
     when_null_trace(instance->priv, exit, ERROR, "object has no private data");
 
     port = (port_info_t*) instance->priv;
-    amxb_subscription_delete(&(port->netdev_status_subscription));
-
-    bridging_update_port_status(port, PORT_STATUS_DOWN);
+    netdev_link_state_subscription_delete(port);
 
 exit:
     return 0;
@@ -295,51 +196,6 @@ exit:
     return config_is_valid;
 }
 
-static void trans_add_new_port(amxd_trans_t* trans, amxc_var_t* port) {
-    amxd_trans_select_pathf(trans, ".Port");
-    amxd_trans_add_inst(trans, 0, GETP_CHAR(port, "Alias"));
-    amxd_trans_set_cstring_t(trans, "Name", GETP_CHAR(port, "Name"));
-    amxd_trans_set_bool(trans, "IsWireless", GETP_BOOL(port, "IsWireless"));
-    amxd_trans_set_bool(trans, "ManagementPort", GETP_BOOL(port, "ManagementPort"));
-    amxd_trans_set_bool(trans, "Enable", true);
-    amxd_trans_select_pathf(trans, ".^.^");
-}
-
-static void trans_add_bridge(amxd_trans_t* trans, amxc_var_t* bridge) {
-    amxd_trans_select_pathf(trans, "Bridging.Bridge.");
-    amxd_trans_add_inst(trans, 0, GETP_CHAR(bridge, "Alias"));
-    amxd_trans_set_bool(trans, "Enable", GETP_BOOL(bridge, "Enable"));
-    amxc_var_for_each(port, GETP_ARG(bridge, "Port")) {
-        trans_add_new_port(trans, port);
-    }
-}
-
-/**
- * @brief Changes the bridge/port status in the datamodel
- * @param obj the object pointer
- * @param new_status char* value containing the new status
- * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
- */
-static amxd_status_t dm_bridging_update_status(amxd_object_t* obj, const char* new_status) {
-    amxd_status_t rv = amxd_status_invalid_function_argument;
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_trans_t trans;
-
-    when_null_trace(obj, exit, ERROR, "object should not be NULL, can not change state");
-    when_str_empty(new_status, exit);
-
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, obj);
-    amxd_trans_set_value(cstring_t, &trans, "Status", new_status);
-    rv = amxd_trans_apply(&trans, dm);
-
-    amxd_trans_clean(&trans);
-
-exit:
-    return rv;
-}
-
 /**
  * @brief Checks if the bridge status is enabled
  * @param bridge_obj the bridge object pointer
@@ -359,13 +215,18 @@ exit:
     return bridge_enabled;
 }
 
+/**
+ * @brief converst a path to an object pointer
+ * @param device_path a char* path starting with Device. pointing to an object
+ * @return pointer to the object referenced by the path
+ */
 amxd_object_t* get_object_from_device_path(const char* device_path) {
     amxc_string_t path;
     amxd_object_t* object = NULL;
     int start_pos = -1;
 
     amxc_string_init(&path, 0);
-    when_str_empty_trace(device_path, exit, WARNING, "could not get object, no path set");
+    when_str_empty(device_path, exit);
 
     amxc_string_set(&path, device_path);
     start_pos = amxc_string_search(&path, ".", 0);
@@ -375,86 +236,6 @@ amxd_object_t* get_object_from_device_path(const char* device_path) {
 exit:
     amxc_string_clean(&path);
     return object;
-}
-
-/**
- * @brief Updates bridge status
- * @param bridge_obj the bridge object pointer
- * @param bridge_status the next bridge status enum value
- */
-amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_status_t bridge_status) {
-    amxd_status_t rv = amxd_status_invalid_function_argument;
-    const char* new_status = BRIDGE_STATUS_ERROR;
-
-    switch(bridge_status) {
-    case BRIDGE_DISABLED:
-        new_status = BRIDGE_STATUS_DISABLED;
-        break;
-    case BRIDGE_ENABLED:
-        new_status = BRIDGE_STATUS_ENABLED;
-        break;
-    case BRIDGE_ERROR:
-        new_status = BRIDGE_STATUS_ERROR;
-        break;
-    default:
-        new_status = BRIDGE_STATUS_DISABLED;
-        break;
-    }
-
-    rv = dm_bridging_update_status(bridge_obj, new_status);
-    if(rv == amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "status for bridge: %s set to %s", bridge_obj->name, new_status);
-    } else {
-        SAH_TRACEZ_ERROR(ME, "%s status could not be set to %s, because error %d",
-                         bridge_obj->name, new_status, rv);
-    }
-    return rv;
-}
-
-/**
- * @brief Updates port status
- * @param port the port info structure that should be added
- * @param port_status char* value containing the next port status
- */
-amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_status) {
-    amxd_status_t rv = amxd_status_invalid_function_argument;
-    const char* new_status = NULL;
-
-    when_null_trace(port, exit, ERROR, "port should not be NULL, can not change state");
-    when_null_trace(port->port_obj, exit, ERROR, "port object should not be NULL, can not change state");
-    when_str_empty(port_status, exit);
-
-    if(strcmp(port_status, "notpresent") == 0) {
-        new_status = "NotPresent";
-    } else if(strcmp(port_status, "down") == 0) {
-        new_status = "Down";
-    } else if(strcmp(port_status, "lowerlayerdown") == 0) {
-        new_status = "LowerLayerDown";
-    } else if(strcmp(port_status, "dormant") == 0) {
-        new_status = "Dormant";
-    } else if(strcmp(port_status, "up") == 0) {
-        new_status = "Up";
-    } else if(strcmp(port_status, "Error") == 0) {
-        new_status = "Error";
-    } else {
-        new_status = "Unknown";
-    }
-
-    rv = dm_bridging_update_status(port->port_obj, new_status);
-    when_failed(rv, exit);
-
-    if(amxc_ts_now(&port->last_change)) {
-        SAH_TRACEZ_WARNING(ME, "could not get current time, last change will not be correct");
-    }
-
-    if(rv == amxd_status_ok) {
-        SAH_TRACEZ_INFO(ME, "status for port: %s set to %s", port->port_obj->name, new_status);
-    } else {
-        SAH_TRACEZ_ERROR(ME, "%s status could not be set to %s, because error %d",
-                         port->port_obj->name, new_status, rv);
-    }
-exit:
-    return rv;
 }
 
 /**
@@ -484,8 +265,7 @@ void mod_bridge_port_remove(port_info_t* port) {
     SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->netdev_intf);
 
     mod_bridging_execute_port_function("remove-port", port);
-    amxb_subscription_delete(&(port->netdev_status_subscription));
-    bridging_update_port_status(port, PORT_STATUS_DOWN);
+    netdev_link_state_subscription_delete(port);
 
 exit:
     return;
@@ -659,11 +439,23 @@ exit:
  * @brief Initialize a new port info structure
  * @param vlanport pointer to port info structure
  * @param vlanport_obj the vlanport object
+ * @param bridge_obj the bridge object this vlanport is part of
+ * @param port_obj the port object that is linked to by the vlanport
+ * @param vlan_obj the vlan object that is linked to by the vlanport
+ * @param vlanport_name char pointer containing the name that will be given to the vlan interface
+ *  if left empty, a name will be auto generated
  */
-amxd_status_t vlanport_info_new(vlanport_info_t** vlanport, amxd_object_t* vlanport_obj) {
+amxd_status_t vlanport_info_new(vlanport_info_t** vlanport,
+                                amxd_object_t* vlanport_obj,
+                                amxd_object_t* bridge_obj,
+                                amxd_object_t* port_obj,
+                                amxd_object_t* vlan_obj,
+                                const char* vlanport_name) {
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be null, invalid argument");
+    when_null_trace(vlanport_obj, exit, ERROR, "bridge object can not be null, invalid argument");
+    when_null_trace(bridge_obj, exit, ERROR, "bridge object can not be null, invalid argument");
 
     *vlanport = (vlanport_info_t*) calloc(1, sizeof(vlanport_info_t));
     if(*vlanport == NULL) {
@@ -671,11 +463,16 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport, amxd_object_t* vlanp
         rv = amxd_status_out_of_mem;
         goto exit;
     }
-    (*vlanport)->port_obj = NULL;
-    (*vlanport)->bridge_obj = NULL;
-    (*vlanport)->vlan_obj = NULL;
+
     (*vlanport)->vlanport_obj = vlanport_obj;
-    (*vlanport)->vlanport_name = NULL;
+    (*vlanport)->bridge_obj = bridge_obj;
+    (*vlanport)->port_obj = port_obj;
+    (*vlanport)->vlan_obj = vlan_obj;
+    if((vlanport_name == NULL) || (*vlanport_name == 0)) {
+        (*vlanport)->vlanport_name = NULL;
+    } else {
+        (*vlanport)->vlanport_name = strndup(vlanport_name, 16);
+    }
 
     rv = amxd_status_ok;
 exit:
@@ -732,90 +529,6 @@ void mod_bridge_disable(amxd_object_t* bridge_obj) {
  */
 void mod_bridge_remove(amxd_object_t* bridge_obj) {
     mod_bridging_execute_bridge_function("remove-bridge", bridge_obj);
-}
-
-/**
- * @brief Add the current configuration to the datamodel
- * @param config pointer to a variant structure containing the config
- */
-void dm_add_config(amxc_var_t* config) {
-    int rv = 0;
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_trans_t trans;
-
-    amxc_var_for_each(bridge, config) {
-        const char* bridge_name = GETP_CHAR(bridge, "Alias");
-        amxd_trans_init(&trans);
-        amxd_object_t* bridge_obj = amxd_object_findf(amxd_dm_get_root(dm), "Bridging.Bridge.%s", bridge_name);
-        if(bridge_obj) {
-            SAH_TRACEZ_INFO(ME, "bridge data%s already exists", bridge_name);
-            amxd_trans_select_object(&trans, bridge_obj);
-            amxc_llist_t alias_paths;
-            amxc_llist_t name_paths;
-            amxc_var_for_each(port, GETP_ARG(bridge, "Port")) {
-                amxc_llist_init(&alias_paths);
-                amxc_llist_init(&name_paths);
-                amxd_object_resolve_pathf(bridge_obj, &alias_paths,
-                                          "^.*.Port.%s", GETP_CHAR(port, "Alias"));
-                amxd_object_resolve_pathf(bridge_obj, &name_paths,
-                                          "^.*.Port.[Name == '%s']", GETP_CHAR(port, "Name"));
-                if(amxc_llist_is_empty(&alias_paths) && amxc_llist_is_empty(&name_paths)) {
-                    amxc_llist_t vlanport_paths;
-                    amxc_llist_init(&vlanport_paths);
-                    amxd_object_resolve_pathf(bridge_obj, &vlanport_paths,
-                                              "^.*.VLANPort.[Name == '%s']", GETP_CHAR(port, "Name"));
-                    if(amxc_llist_is_empty(&vlanport_paths)) {
-                        SAH_TRACEZ_INFO(ME, "new port %s, %s", GETP_CHAR(port, "Alias"), GETP_CHAR(port, "Name"));
-                        trans_add_new_port(&trans, port);
-                    } else {
-                        SAH_TRACEZ_INFO(ME, "%s is a vlan port", GETP_CHAR(port, "Name"));
-                    }
-                    amxc_llist_clean(&vlanport_paths, amxc_string_list_it_free);
-                } else {
-                    SAH_TRACEZ_INFO(ME, "port %s already exists", GETP_CHAR(port, "Name"));
-                }
-                amxc_llist_clean(&alias_paths, amxc_string_list_it_free);
-                amxc_llist_clean(&name_paths, amxc_string_list_it_free);
-
-            }
-        } else {
-            SAH_TRACEZ_INFO(ME, "new bridge %s", bridge_name);
-            trans_add_bridge(&trans, bridge);
-        }
-        rv = amxd_trans_apply(&trans, dm);
-        if(rv != amxd_status_ok) {
-            SAH_TRACEZ_WARNING(ME, "failed to apply changes for bridge %s, returned %d", bridge_name, rv);
-        }
-
-        amxd_trans_clean(&trans);
-    }
-}
-
-/**
- * @brief Create a new subscription on NetDev to listen to add events for this port
- * @param port pointer to port info structure
- */
-void netdev_new_link_added_subscription(port_info_t* port) {
-    amxb_bus_ctx_t* ctx = NULL;
-    amxc_string_t expr;
-
-    amxc_string_init(&expr, 0);
-
-    when_null_trace(port, exit, ERROR, "not a valid port");
-    when_null_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
-
-    ctx = amxb_be_who_has("NetDev.Link.");
-    when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
-
-    amxc_string_setf(&expr, "notification in ['dm:instance-added'] && parameters.Name == '%s'",
-                     port->netdev_intf);
-    amxb_subscription_new(&(port->netdev_status_subscription), ctx, "NetDev.Link.",
-                          amxc_string_get(&expr, 0), _netdev_new_link_added_cb, port);
-    when_null_trace(port->netdev_status_subscription, exit, WARNING, "failed to create subscription");
-
-exit:
-    amxc_string_clean(&expr);
-    return;
 }
 
 /**

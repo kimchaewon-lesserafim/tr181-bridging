@@ -84,6 +84,10 @@ extern "C"
 
 #include <amxm/amxm.h>
 
+// Defines for port status' manually used in this code
+#define PORT_STATUS_DOWN "down"
+#define PORT_STATUS_ERROR "Error"
+
 // Name of Bridge Control Parameter in the datamodel
 #define BRIDGE_CTRL "Controller"
 
@@ -96,6 +100,8 @@ extern "C"
 typedef struct _bridge_app {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    const char* mod_dir;
+    const char* mod_preload;
 } bridge_app_t;
 
 typedef struct _bridge_info {

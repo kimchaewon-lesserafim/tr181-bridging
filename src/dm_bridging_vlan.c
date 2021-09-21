@@ -72,12 +72,12 @@
 
 #define ME "vlan-bridging"
 
-static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
-                                  amxd_object_t* instance,
-                                  UNUSED void* priv) {
+static int _vlan_vlanport_remove(UNUSED amxd_object_t* templ,
+                                 amxd_object_t* instance,
+                                 UNUSED void* priv) {
     int rv = -1;
     vlanport_info_t* vlanport = NULL;
-    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+    bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
     when_null(instance, exit);
     when_null(instance->priv, exit);
     vlanport = (vlanport_info_t*) instance->priv;
@@ -86,6 +86,16 @@ static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
     if(enabled) {
         mod_bridge_vlanport_remove(vlanport);
     }
+
+exit:
+    return rv;
+}
+
+static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
+                                  amxd_object_t* instance,
+                                  UNUSED void* priv) {
+    int rv = -1;
+    when_null(instance, exit);
 
     rv = amxd_object_set_value(bool, instance, "Enable", false);
     rv |= amxd_object_set_value(cstring_t, instance, "VLAN", "");
@@ -99,7 +109,7 @@ static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
                                    UNUSED void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
-    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+    bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
 
     when_null(instance, exit);
     when_null(instance->priv, exit);
@@ -112,6 +122,86 @@ static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
     }
 
     rv = amxd_status_ok;
+exit:
+    return rv;
+}
+
+amxd_status_t _bridging_vlan_removed(amxd_object_t* object,
+                                     UNUSED amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     UNUSED const amxc_var_t* const args,
+                                     UNUSED amxc_var_t* const retval,
+                                     UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxc_string_t spath;
+    char* vlan_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+
+    amxc_string_init(&spath, 0);
+
+    if(reason != action_object_destroy) {
+        SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
+    when_str_empty(vlan_path, exit);
+
+    SAH_TRACEZ_INFO(ME, "Removing vlan: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    // The remove function is also called for the vlan template object, we only want to destroy
+    // the instances
+    if(object->type != amxd_object_instance) {
+        SAH_TRACEZ_INFO(ME, "Skipping vlan template, only remove instances of vlan");
+        return amxd_status_ok;
+    }
+
+    amxc_string_setf(&spath, ".^.^.VLANPort.[VLAN == 'Device.%s']", vlan_path);
+    amxd_object_for_all(object, amxc_string_get(&spath, 0), _vlan_vlanport_remove, NULL);
+
+    rv = amxd_status_ok;
+exit:
+    free(vlan_path);
+    amxc_string_clean(&spath);
+    return rv;
+}
+
+amxd_status_t _bridging_vlanport_removed(amxd_object_t* object,
+                                         UNUSED amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         UNUSED const amxc_var_t* const args,
+                                         UNUSED amxc_var_t* const retval,
+                                         UNUSED void* priv) {
+    vlanport_info_t* vlanport = NULL;
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
+
+    if(reason != action_object_destroy) {
+        SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
+
+    SAH_TRACEZ_INFO(ME, "Removing vlanport: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
+
+    // The remove function is also called for the vlanport template object, we only want to destroy
+    // the instances
+    if(object->type != amxd_object_instance) {
+        SAH_TRACEZ_INFO(ME, "Skipping vlanport template, only remove instances of vlanport");
+        return amxd_status_ok;
+    }
+
+    when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
+    vlanport = (vlanport_info_t*) object->priv;
+
+    // If the vlanport is enabled, the current config should be removed before the clean
+    if(enabled) {
+        mod_bridge_vlanport_remove(vlanport);
+    }
+
+    rv = vlanport_info_clean(&vlanport);
 exit:
     return rv;
 }
@@ -147,16 +237,19 @@ void _bridging_vlan_id_changed(UNUSED const char* const sig_name,
 void _bridging_vlanport_added(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     amxd_object_t* vlanport_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     amxd_object_t* vlanport_obj = amxd_object_get_instance(vlanport_templ_obj, NULL, GET_UINT32(data, "index"));
+    amxd_object_t* bridge_obj = amxd_object_get_parent(vlanport_templ_obj);
+    amxd_object_t* port_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.Port"));
+    amxd_object_t* vlan_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.VLAN"));
+    char* vlanport_name = amxd_object_get_cstring_t(vlanport_obj, "Name", NULL);
 
     when_null_trace(vlanport_obj, exit, ERROR, "could not find the vlanport object");
-    vlanport_info_new(&vlanport, vlanport_obj);
-    vlanport->port_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.Port"));
-    vlanport->vlan_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.VLAN"));
-    vlanport->bridge_obj = amxd_object_get_parent(vlanport_templ_obj);
-    vlanport->vlanport_name = amxd_object_get_cstring_t(vlanport->vlanport_obj, "Name", NULL);
+
+    rv = vlanport_info_new(&vlanport, vlanport_obj, bridge_obj, port_obj, vlan_obj, vlanport_name);
+    when_failed(rv, exit);
 
     vlanport_obj->priv = vlanport;
 
@@ -164,6 +257,7 @@ void _bridging_vlanport_added(UNUSED const char* const sig_name,
         mod_bridge_vlanport_add(vlanport);
     }
 exit:
+    free(vlanport_name);
     return;
 }
 
@@ -237,7 +331,7 @@ void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
         mod_bridge_vlanport_remove(vlanport);
     }
 
-    vlanport->vlanport_name = strndup(vlanport_name, 64);
+    vlanport->vlanport_name = strndup(vlanport_name, 16);
 
     // If the vlanport is enabled, the new config should be added
     if(enabled) {

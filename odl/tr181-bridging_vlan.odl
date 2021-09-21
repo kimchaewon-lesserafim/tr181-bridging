@@ -21,6 +21,7 @@
             * @version 1.0
             */
             %persistent object VLAN[] {
+                on action destroy call bridging_vlan_removed;
                 on action add-inst call verify_max_instances "Bridging.MaxVLANEntries";
                 /**
                 * The number of entries in the VLAN table.

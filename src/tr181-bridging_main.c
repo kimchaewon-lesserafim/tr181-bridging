@@ -64,6 +64,7 @@
 
 #include "bridging.h"
 #include "bridging_utils.h"
+#include "bridging_dm_utils.h"
 
 #define ME "bridging"
 static bridge_app_t bridging;
@@ -87,7 +88,7 @@ static int dm_mngr_load_controllers(void) {
     amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
     amxc_var_for_each(controller, &lcontrollers) {
         const char* name = GET_CHAR(controller, NULL);
-        amxc_string_setf(&mod_path, "/usr/lib/amx/bridging/modules/%s.so", name);
+        amxc_string_setf(&mod_path, "%s/%s.so", bridging.mod_dir, name);
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
         rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
@@ -95,9 +96,14 @@ static int dm_mngr_load_controllers(void) {
     }
 
     // load the vlan module
+    amxc_string_setf(&mod_path, "%s/%s.so", bridging.mod_dir, "mod-vlan");
     SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", "mod-vlan", amxc_string_get(&mod_path, 0));
-    rv = amxm_so_open(&so, "mod-vlan", "/usr/lib/amx/bridging/modules/mod-vlan.so");
+    rv = amxm_so_open(&so, "mod-vlan", amxc_string_get(&mod_path, 0));
     SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", "mod-vlan", rv ? "failed" : "successful");
+    if(rv != 0) {
+        printf("load a default vlan controller");
+        rv = 0;
+    }
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
@@ -126,6 +132,8 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     SAH_TRACEZ_INFO(ME, "Bridging manager start");
     bridging.dm = dm;
     bridging.parser = parser;
+    bridging.mod_dir = GETP_CHAR(&parser->config, "tr181-bridging.mod-dir");
+    bridging.mod_preload = GETP_CHAR(&parser->config, "tr181-bridging.mod-preload");
 
     rv = dm_mngr_load_controllers();
     when_failed(rv, exit);
@@ -136,7 +144,7 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
     when_failed(rv, exit);
 
-    load_config("mod-bridging-uci");
+    load_config(bridging.mod_preload);
 
 exit:
     return rv;

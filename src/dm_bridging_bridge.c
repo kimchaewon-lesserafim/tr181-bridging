@@ -233,8 +233,6 @@ amxd_status_t _check_max_std_entries(amxd_object_t* object,
     rv = amxd_action_param_validate(object, param, reason, args, retval, priv);
     when_failed(rv, exit);
 
-
-
     if(bridging_is_std(GET_CHAR(args, NULL), STD_802_1D_2004)) {
         max = bridging_get_max("MaxDBridgeEntries");
         amxd_object_resolve_pathf(amxd_object_get_parent(object), &entries,
@@ -273,11 +271,7 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     when_null_trace(bridge_obj, exit, ERROR,
                     "could not get bridge with index %d", GET_UINT32(data, "index"));
 
-    if(bridge_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "private data already filled for bridge: %s",
-                        amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
-        goto exit;
-    }
+    when_not_null(bridge_obj->priv, exit);
 
     rv = bridge_info_new(&bridge);
     when_failed(rv, exit);
@@ -285,8 +279,8 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     bridge->bridge_obj = bridge_obj;
     // Save bridge in the bridge instance priv so we can use it later
     bridge->bridge_obj->priv = bridge;
-    SAH_TRACEZ_WARNING(ME, "new bridge %s added",
-                       amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
+    SAH_TRACEZ_INFO(ME, "new bridge %s added",
+                    amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
 
 exit:
     return;

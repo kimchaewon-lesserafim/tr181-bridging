@@ -25,14 +25,14 @@
             * @version 1.0
             */
             %persistent object Port[] {
+                on action destroy call bridging_port_removed;
+
                 /**
                 * The number of entries in the Port table.
                 *
                 * @version 1.0
                 */
                 counted with PortNumberOfEntries;
-
-                on action destroy call bridging_port_removed;
 
                 /**
                 * Enables or disables the bridge port.
