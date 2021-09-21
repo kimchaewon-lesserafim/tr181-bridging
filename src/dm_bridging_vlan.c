@@ -153,7 +153,8 @@ amxd_status_t _bridging_vlan_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "Skipping vlan template, only remove instances of vlan");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
     amxc_string_setf(&spath, ".^.^.VLANPort.[VLAN == 'Device.%s']", vlan_path);
@@ -190,7 +191,8 @@ amxd_status_t _bridging_vlanport_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "Skipping vlanport template, only remove instances of vlanport");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
@@ -245,8 +247,6 @@ void _bridging_vlanport_added(UNUSED const char* const sig_name,
     amxd_object_t* port_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.Port"));
     amxd_object_t* vlan_obj = get_object_from_device_path(GETP_CHAR(data, "parameters.VLAN"));
     char* vlanport_name = amxd_object_get_cstring_t(vlanport_obj, "Name", NULL);
-
-    when_null_trace(vlanport_obj, exit, ERROR, "could not find the vlanport object");
 
     rv = vlanport_info_new(&vlanport, vlanport_obj, bridge_obj, port_obj, vlan_obj, vlanport_name);
     when_failed(rv, exit);
@@ -312,7 +312,6 @@ exit:
     return;
 }
 
-
 void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
                                 const amxc_var_t* const data,
                                 UNUSED void* const priv) {
@@ -331,6 +330,7 @@ void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
         mod_bridge_vlanport_remove(vlanport);
     }
 
+    free(vlanport->vlanport_name);
     vlanport->vlanport_name = strndup(vlanport_name, 16);
 
     // If the vlanport is enabled, the new config should be added

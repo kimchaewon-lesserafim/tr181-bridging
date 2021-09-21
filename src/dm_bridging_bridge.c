@@ -310,7 +310,8 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "skipping bridge template, only remove instances of bridge");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
     SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));

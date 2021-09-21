@@ -13,6 +13,9 @@
                     instance add ("ETH0") {
                         parameter Name = "eth0";
                     }
+                    instance add ("ETH1") {
+                        parameter Name = "eth1";
+                    }
                 }
             }
         }

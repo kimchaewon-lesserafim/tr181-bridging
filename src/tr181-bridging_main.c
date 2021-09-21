@@ -101,7 +101,7 @@ static int dm_mngr_load_controllers(void) {
     rv = amxm_so_open(&so, "mod-vlan", amxc_string_get(&mod_path, 0));
     SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", "mod-vlan", rv ? "failed" : "successful");
     if(rv != 0) {
-        printf("load a default vlan controller");
+        printf("load a default vlan controller\n");
         rv = 0;
     }
 exit:

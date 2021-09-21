@@ -263,7 +263,8 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "Skipping port template, only remove instances of port");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");

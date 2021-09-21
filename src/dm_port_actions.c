@@ -147,7 +147,7 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
         SAH_TRACEZ_ERROR(ME, "failed to set parameter lastchange");
         goto exit;
     }
-    return amxd_status_ok;
+    rv = amxd_status_ok;
 
 exit:
     return rv;

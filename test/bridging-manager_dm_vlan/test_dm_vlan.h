@@ -68,8 +68,13 @@ int test_dm_teardown(void** state);
 
 void test_vlan_add(void** state);
 void test_vlanport_add(void** state);
+void test_vlanid_changed(void** state);
+void test_vlanport_enable(void** state);
+void test_vlanport_changed(void** state);
+void test_vlanport_rename(void** state);
 void test_port_remove(void** state);
 void test_vlan_remove(void** state);
 void test_vlanport_remove(void** state);
+void test_wrong_reasons(void** state);
 
 #endif // __TEST_DM_VLAN_H__

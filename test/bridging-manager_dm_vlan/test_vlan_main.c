@@ -81,10 +81,14 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_vlan_add),
         cmocka_unit_test(test_vlanport_add),
+        cmocka_unit_test(test_vlanid_changed),
+        cmocka_unit_test(test_vlanport_enable),
+        cmocka_unit_test(test_vlanport_changed),
+        cmocka_unit_test(test_vlanport_rename),
         cmocka_unit_test(test_port_remove),
         cmocka_unit_test(test_vlan_remove),
         cmocka_unit_test(test_vlanport_remove),
-
+        cmocka_unit_test(test_wrong_reasons),
     };
     return cmocka_run_group_tests(tests, test_dm_setup, test_dm_teardown);
 }

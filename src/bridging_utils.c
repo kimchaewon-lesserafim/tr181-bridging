@@ -144,6 +144,10 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
     amxc_var_set_type(&bridge_params, AMXC_VAR_ID_HTABLE);
 
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
+    when_null_trace(vlanport->bridge_obj, exit, ERROR, "unknown bridge");
+    when_null_trace(vlanport->port_obj, exit, ERROR, "no port configured in vlanport");
+    when_null_trace(vlanport->vlan_obj, exit, ERROR, "no vlan configured in vlanport");
+
     amxd_object_get_params(vlanport->bridge_obj, &bridge_params, amxd_dm_access_protected);
     port_params = amxc_var_add_key(amxc_htable_t, &bridge_params, "port", NULL);
     vlan_params = amxc_var_add_key(amxc_htable_t, &bridge_params, "vlan", NULL);
@@ -160,9 +164,6 @@ static bool vlanport_config_valid(vlanport_info_t* vlanport) {
                          "invalid bridge standard, can not be NULL or empty");
     when_false_trace(strcmp(bridge_standard, "802.1D-2004") != 0, exit, ERROR,
                      "invalid bridge standard, '%s' does not support vlans", bridge_standard);
-
-    when_null_trace(vlanport->port_obj, exit, ERROR, "no port configured in vlanport");
-    when_null_trace(vlanport->vlan_obj, exit, ERROR, "no vlan configured in vlanport");
 
     when_false_trace(GETP_BOOL(port_params, "Enable"), exit, ERROR,
                      "the port in this vlanport is not enable");
