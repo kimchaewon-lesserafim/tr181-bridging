@@ -82,6 +82,8 @@ int main(void) {
         cmocka_unit_test(test_vlan_add),
         cmocka_unit_test(test_vlanport_add),
         cmocka_unit_test(test_vlanid_changed),
+        cmocka_unit_test(test_port_type_changed),
+        cmocka_unit_test(test_default_priority_changed),
         cmocka_unit_test(test_vlanport_enable),
         cmocka_unit_test(test_vlanport_changed),
         cmocka_unit_test(test_vlanport_rename),

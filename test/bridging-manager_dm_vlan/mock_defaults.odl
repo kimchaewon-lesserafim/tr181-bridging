@@ -12,9 +12,11 @@
                     }
                     instance add ("ETH0") {
                         parameter Name = "eth0";
+                        parameter Type = "CustomerVLANPort";
                     }
                     instance add ("ETH1") {
                         parameter Name = "eth1";
+                        parameter Type = "CustomerVLANPort";
                     }
                 }
             }

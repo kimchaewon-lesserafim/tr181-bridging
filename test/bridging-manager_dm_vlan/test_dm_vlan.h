@@ -69,6 +69,8 @@ int test_dm_teardown(void** state);
 void test_vlan_add(void** state);
 void test_vlanport_add(void** state);
 void test_vlanid_changed(void** state);
+void test_port_type_changed(void** state);
+void test_default_priority_changed(void** state);
 void test_vlanport_enable(void** state);
 void test_vlanport_changed(void** state);
 void test_vlanport_rename(void** state);

@@ -148,6 +148,7 @@ static int _port_vlanport_remove(UNUSED amxd_object_t* templ,
     if(enabled) {
         mod_bridge_vlanport_remove(vlanport);
     }
+    vlanport->port_obj = NULL;
 
 exit:
     return rv;

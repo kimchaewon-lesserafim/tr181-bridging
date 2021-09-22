@@ -230,6 +230,35 @@ void test_vlanid_changed(UNUSED void** state) {
     handle_events();
 }
 
+void test_port_type_changed(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.1.Port.2.");
+    amxd_trans_set_cstring_t(&trans, "Type", "VLANUnawarePort");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.1.Port.2.");
+    amxd_trans_set_cstring_t(&trans, "Type", "CustomerVLANPort");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
+void test_default_priority_changed(UNUSED void** state) {
+    amxd_trans_t trans;
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.1.Port.2.");
+    amxd_trans_set_uint32_t(&trans, "DefaultUserPriority", 6);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
 void test_vlanport_enable(UNUSED void** state) {
     amxd_trans_t trans;
 
@@ -311,14 +340,14 @@ void test_vlan_remove(UNUSED void** state) {
     assert_string_equal(port_path, "Device.Bridging.Bridge.1.VLAN.2.");
     free(port_path);
 
-    /*// reenable the vlanport
+    // reenable the vlanport
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLANPort.vp1.");
     amxd_trans_set_bool(&trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
-*/
+
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLAN.");
     amxd_trans_del_inst(&trans, 2, NULL);
@@ -335,13 +364,13 @@ void test_vlan_remove(UNUSED void** state) {
 void test_vlanport_remove(UNUSED void** state) {
     amxd_trans_t trans;
 
-    /*// reenable the vlanport
+    // reenable the vlanport
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLANPort.vp1.");
     amxd_trans_set_bool(&trans, "Enable", true);
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
-    handle_events();*/
+    handle_events();
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLANPort.");
