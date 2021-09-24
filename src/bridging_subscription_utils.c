@@ -160,6 +160,9 @@ void netdev_link_state_subscription_new(port_info_t* port) {
 
     amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
                      "contains('parameters.State')", port->netdev_intf);
+    if(port->netdev_status_subscription != NULL) {
+        amxb_subscription_delete(&(port->netdev_status_subscription));
+    }
     amxb_subscription_new(&(port->netdev_status_subscription), ctx, "NetDev.Link.",
                           amxc_string_get(&expr, 0), _netdev_link_state_cb, port);
     when_null_trace(port->netdev_status_subscription, exit, WARNING, "failed to create subscription");

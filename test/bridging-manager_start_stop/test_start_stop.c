@@ -76,6 +76,8 @@
 
 #include <amxo/amxo.h>
 
+#include "../common/common_functions.h"
+
 #include "bridging.h"
 #include "bridging_utils.h"
 #include "bridging_dm_utils.h"
@@ -93,7 +95,6 @@ static amxd_dm_t dm;
 static amxo_parser_t parser;
 static const char* odl_config = "mock.odl";
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
-static const char* odl_defaults = "mock_defaults.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -109,58 +110,10 @@ int test_setup(UNUSED void** state) {
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_check_management_port",
-                                            AMXO_FUNC(_bridging_check_management_port)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_added",
-                                            AMXO_FUNC(_bridging_bridge_added)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_changed",
-                                            AMXO_FUNC(_bridging_bridge_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_bridge_removed",
-                                            AMXO_FUNC(_bridging_bridge_removed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_managementport_changed",
-                                            AMXO_FUNC(_bridging_managementport_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_added",
-                                            AMXO_FUNC(_bridging_port_added)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_changed",
-                                            AMXO_FUNC(_bridging_port_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_removed",
-                                            AMXO_FUNC(_bridging_port_removed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_deleted",
-                                            AMXO_FUNC(_bridging_port_deleted)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "lastchange_on_read",
-                                            AMXO_FUNC(_lastchange_on_read)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_is_empty_or_in",
-                                            AMXO_FUNC(_check_is_empty_or_in)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_bridge_entries",
-                                            AMXO_FUNC(_check_max_bridge_entries)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_qbridge_entries",
-                                            AMXO_FUNC(_check_max_qbridge_entries)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_dbridge_entries",
-                                            AMXO_FUNC(_check_max_dbridge_entries)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "check_max_std_entries",
-                                            AMXO_FUNC(_check_max_std_entries)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_type_changed",
-                                            AMXO_FUNC(_bridging_port_type_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_default_priority_changed",
-                                            AMXO_FUNC(_bridging_port_default_priority_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_port_not_implemented",
-                                            AMXO_FUNC(_bridging_port_not_implemented)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_added",
-                                            AMXO_FUNC(_bridging_vlanport_added)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_enable_changed",
-                                            AMXO_FUNC(_bridging_vlanport_enable_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_changed",
-                                            AMXO_FUNC(_bridging_vlanport_changed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlanport_renamed",
-                                            AMXO_FUNC(_bridging_vlanport_renamed)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_deleted",
-                                            AMXO_FUNC(_bridging_vlan_deleted)), 0);
-    assert_int_equal(amxo_resolver_ftab_add(&parser, "bridging_vlan_id_changed",
-                                            AMXO_FUNC(_bridging_vlan_id_changed)), 0);
+    resolver_add_all_functions(&parser);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
-    assert_int_equal(amxo_parser_parse_file(&parser, odl_defaults, root_obj), 0);
 
     handle_events();
 

@@ -135,13 +135,13 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     bridging.mod_dir = GETP_CHAR(&parser->config, "tr181-bridging.mod-dir");
     bridging.mod_preload = GETP_CHAR(&parser->config, "tr181-bridging.mod-preload");
 
-    rv = dm_mngr_load_controllers();
-    when_failed(rv, exit);
-
     // Defaults or saved odl will be loaded here instead of in de tr181-bridging odl
     // This makes sure that the events for the defaults are only called when the plugin is started
     // and not while it is waiting on a required object from an other plugin (NetDev.)
     rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
+    when_failed(rv, exit);
+
+    rv = dm_mngr_load_controllers();
     when_failed(rv, exit);
 
     load_config(bridging.mod_preload);

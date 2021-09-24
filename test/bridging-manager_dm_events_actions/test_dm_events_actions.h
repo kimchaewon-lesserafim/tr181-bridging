@@ -70,8 +70,13 @@ void test_bridge_create(void** state);
 void test_port_create(void** state);
 void test_managementport(void** state);
 void test_bridge_change(void** state);
+void test_bridge_standard_change(void** state);
+void test_max_dentries(void** state);
+void test_max_qentries(void** state);
 void test_bridge_status(void** state);
 void test_port_status(void** state);
+void test_port_add_enabled(void** state);
+void test_invalid_bridge(void** state);
 void test_port_remove(void** state);
 void test_bridge_remove(void** state);
 

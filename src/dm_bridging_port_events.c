@@ -80,10 +80,11 @@ static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* l
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
 
+    amxd_trans_init(&trans);
+
     when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayers not set");
     SAH_TRACEZ_INFO(ME, "setting LowerLayers to '%s'", lower_layer);
 
-    amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, management_port_obj);
     amxd_trans_set_value(csv_string_t, &trans, "LowerLayers", lower_layer);
@@ -92,9 +93,9 @@ static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* l
     if(rv != amxd_status_ok) {
         SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayers, returned %d", rv);
     }
-    amxd_trans_clean(&trans);
 
 exit:
+    amxd_trans_clean(&trans);
     return;
 }
 

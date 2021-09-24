@@ -215,8 +215,6 @@ static AMXM_CONSTRUCTOR vlan_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
 
-    SAH_TRACEZ_INFO(ME, "vlan module start");
-
     amxm_module_register(&mod, so, MOD_VLAN_CTRL);
     amxm_module_add_function(mod, "create-vlan", create_vlan);
     amxm_module_add_function(mod, "destroy-vlan", destroy_vlan);
@@ -228,7 +226,6 @@ static AMXM_CONSTRUCTOR vlan_start(void) {
 }
 
 static AMXM_DESTRUCTOR vlan_stop(void) {
-    SAH_TRACEZ_INFO(ME, "vlan module stop");
 
     close(vlanfd);
     return 0;

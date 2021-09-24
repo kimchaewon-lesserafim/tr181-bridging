@@ -63,42 +63,42 @@
 #include "mod-dummy.h"
 
 static int get_config(UNUSED const char* function_name,
-                      UNUSED amxc_var_t* args,
+                      UNUSED UNUSED amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
     int rv = 0;
     return rv;
 }
 
 static int add_bridge(UNUSED const char* function_name,
-                      amxc_var_t* args,
+                      UNUSED amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
-    int rv = 1;
+    int rv = 0;
     return rv;
 }
 
 static int disable_bridge(UNUSED const char* function_name,
-                          amxc_var_t* args,
+                          UNUSED amxc_var_t* args,
                           UNUSED amxc_var_t* ret) {
     int rv = 0;
     return rv;
 }
 
 static int remove_bridge(UNUSED const char* function_name,
-                         amxc_var_t* args,
+                         UNUSED amxc_var_t* args,
                          UNUSED amxc_var_t* ret) {
     int rv = 0;
     return rv;
 }
 
 static int add_port(UNUSED const char* function_name,
-                    amxc_var_t* args,
+                    UNUSED amxc_var_t* args,
                     UNUSED amxc_var_t* ret) {
     int rv = 0;
     return rv;
 }
 
 static int remove_port(UNUSED const char* function_name,
-                       amxc_var_t* args,
+                       UNUSED amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
     int rv = 0;
     return rv;

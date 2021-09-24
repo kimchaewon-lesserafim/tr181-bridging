@@ -1,6 +1,9 @@
 %config {
+    %global odl = {
+        dm-defaults = "mock_defaults.odl"
+    };
     tr181-bridging = {
-        mod-dir = "../dummy_module",
-        mod-preload = "dummy_module"
+        mod-dir = "../common/modules",
+        mod-preload = "mod-dummy"
     };
 }

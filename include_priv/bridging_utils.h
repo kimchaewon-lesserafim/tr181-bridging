@@ -89,8 +89,8 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport,
                                 const char* vlanport_name);
 amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport);
 
-void mod_bridge_add_full(amxd_object_t* bridge_obj);
-void mod_bridge_disable(amxd_object_t* bridge_obj);
+int mod_bridge_add_full(amxd_object_t* bridge_obj);
+int mod_bridge_disable(amxd_object_t* bridge_obj);
 void mod_bridge_remove(amxd_object_t* bridge_obj);
 void port_type(port_info_t* port, const char* type_str);
 

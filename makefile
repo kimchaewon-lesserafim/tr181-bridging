@@ -10,6 +10,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-ioctl.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod_dummy.so $(1)/usr/lib/amx/bridging/modules/mod_dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan.so $(1)/usr/lib/amx/bridging/modules/mod-vlan.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
@@ -40,12 +41,14 @@ all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-bridging-uci/src all
 	$(MAKE) -C mod-bridging-ioctl/src all
+	$(MAKE) -C mod-dummy/src all
 	$(MAKE) -C mod-vlan/src all
 
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-bridging-uci/src clean
 	$(MAKE) -C mod-bridging-ioctl/src clean
+	$(MAKE) -C mod-dummy/src clean
 	$(MAKE) -C mod-vlan/src clean
 
 install: all

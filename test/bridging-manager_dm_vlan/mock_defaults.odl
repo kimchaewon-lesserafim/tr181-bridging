@@ -1,6 +1,6 @@
 %populate {
     object Bridging {
-        parameter SupportedControllers = "dummy_module";
+        parameter SupportedControllers = "mod-dummy";
         object Bridge {
             instance add ("voip") {
                 parameter Enable = true;

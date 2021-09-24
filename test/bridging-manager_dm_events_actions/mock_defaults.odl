@@ -1,5 +1,5 @@
 %populate {
     object Bridging {
-        parameter SupportedControllers = "dummy_module";
+        parameter SupportedControllers = "mod-dummy";
     }
 }

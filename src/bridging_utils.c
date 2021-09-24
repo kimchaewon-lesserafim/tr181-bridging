@@ -305,6 +305,7 @@ exit:
  * @param bridge_obj the bridge object pointer
  */
 bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
+    int rv = -1;
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
     bridge_status_t bridge_status = BRIDGE_ERROR;
@@ -324,19 +325,29 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     switch(bridge_status) {
     case BRIDGE_ENABLED:
         if(!was_enabled) {
-            mod_bridge_add_full(bridge_obj);
+            rv = mod_bridge_add_full(bridge_obj);
+            break;
         }
+        rv = 0;
         break;
     case BRIDGE_DISABLED:
         if(was_enabled) {
-            mod_bridge_disable(bridge_obj);
+            rv = mod_bridge_disable(bridge_obj);
+            break;
         }
+        rv = 0;
         break;
     case BRIDGE_ERROR:
         if(was_enabled) {
-            mod_bridge_disable(bridge_obj);
+            rv = mod_bridge_disable(bridge_obj);
+            break;
         }
+        rv = 0;
         break;
+    }
+
+    if(rv != 0) {
+        bridge_status = BRIDGE_ERROR;
     }
 
     bridging_update_bridge_status(bridge_obj, bridge_status);
@@ -502,26 +513,31 @@ exit:
  * @brief Call the bridging module to add a bridge and all of its the ports
  * @param bridge_obj the bridge object pointer
  */
-void mod_bridge_add_full(amxd_object_t* bridge_obj) {
-    if(mod_bridging_execute_bridge_function("add-bridge", bridge_obj) != 0) {
-        bridging_update_bridge_status(bridge_obj, BRIDGE_ERROR);
-        return;
-    }
+int mod_bridge_add_full(amxd_object_t* bridge_obj) {
+    int rv = -1;
+    rv = mod_bridging_execute_bridge_function("add-bridge", bridge_obj);
+    when_failed(rv, exit);
+
     amxd_object_t* port_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_obj, "[Enable == true]", _port_add_cb, NULL);
     amxd_object_t* vlanport_obj = amxd_object_get_child(bridge_obj, "VLANPort");
     amxd_object_for_all(vlanport_obj, "[Enable == true]", _vlanport_add_cb, NULL);
+
+exit:
+    return rv;
 }
 
 /**
  * @brief Call the bridging module to disable a bridge
  * @param bridge_obj the bridge object pointer
  */
-void mod_bridge_disable(amxd_object_t* bridge_obj) {
+int mod_bridge_disable(amxd_object_t* bridge_obj) {
+    int rv = -1;
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
 
-    mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
+    rv = mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
+    return rv;
 }
 
 /**

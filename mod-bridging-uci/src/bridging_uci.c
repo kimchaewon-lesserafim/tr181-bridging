@@ -223,8 +223,6 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
 
-    SAH_TRACEZ_INFO(ME, "Bridging UCI start");
-
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
     amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
@@ -237,7 +235,6 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
 }
 
 static AMXM_DESTRUCTOR bridging_uci_stop(void) {
-    SAH_TRACEZ_INFO(ME, "Bridging UCI stop");
 
     uci_commit_clean();
     return 0;

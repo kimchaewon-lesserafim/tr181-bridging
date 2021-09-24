@@ -1,19 +1,20 @@
 PKG_CONFIG_LIBDIR := /usr/lib/pkgconfig:/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$(PKG_CONFIG_LIBDIR)
 MACHINE = $(shell $(CC) -dumpmachine)
 SUBDIRS := $(wildcard bridging-manager_*)
+MODDIRS := $(wildcard common/mod-*)
 OBJDIR = ../output/$(MACHINE)/coverage
 COVERREPORT = report
-MOT_DIR = dummy_module
 
-run: $(OBJDIR)/ $(MOT_DIR)/
+run: $(OBJDIR)/
+	@for dir in $(MODDIRS); do make -C $$dir || exit -1; done
 	@for dir in $(SUBDIRS); do make -C $$dir $@  || exit -1; done
-	@rm -rf $(OBJDIR)/test_* $(OBJDIR)/dummy*
-	@rm -rf $(MOT_DIR)
+	@rm -rf $(OBJDIR)/test_* $(OBJDIR)/dummy* $(OBJDIR)/common*
+	#@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
 
 clean:
 	rm -rf $(OBJDIR)
 	rm -rf $(OBJDIR)/$(COVERREPORT)
-	rm -rf $(MOT_DIR)
+	@for dir in $(MODDIRS); do make -C $$dir clean || exit -1; done
 	find .. -name "run_test" -delete
 
 coverage: $(OBJDIR)/$(COVERREPORT)/
@@ -29,9 +30,6 @@ $(OBJDIR)/:
 	mkdir -p $@
 
 $(OBJDIR)/$(COVERREPORT)/:
-	mkdir -p $@
-
-$(MOT_DIR)/:
 	mkdir -p $@
 
 .PHONY: run clean coverage

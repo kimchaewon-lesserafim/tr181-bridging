@@ -24,11 +24,13 @@ makefiles:
     - directory: "src"
     - directory: "mod-bridging-uci/src"
     - directory: "mod-bridging-ioctl/src"
+    - directory: "mod-dummy/src"
     - directory: "mod-vlan/src"
   clean:
     - directory: "src"
     - directory: "mod-bridging-uci/src"
     - directory: "mod-bridging-ioctl/src"
+    - directory: "mod-dummy/src"
     - directory: "mod-vlan/src"
   doc:
     - directory: "doc"
@@ -54,6 +56,10 @@ artifacts:
     version: False
   - source: "output/$(MACHINE)/mod-bridging-ioctl.so"
     destination: "/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod_dummy.so"
+    destination: "/usr/lib/amx/bridging/modules/mod_dummy.so"
     permissions: "0644"
     version: False
   - source: "output/$(MACHINE)/mod-vlan.so"

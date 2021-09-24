@@ -25,7 +25,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string SupportedControllers = "mod-bridging-uci,mod-bridging-ioctl";
+        %protected %read-only csv_string SupportedControllers = "mod_dummy,mod-bridging-uci,mod-bridging-ioctl";
 
         /**
         * The maximum number of entries available in the Bridging.Bridge table.
@@ -76,9 +76,9 @@
         * @version 1.0
         */
         %persistent object Bridge[] {
-            /*on action add-inst call check_max_bridge_entries;
+            on action add-inst call check_max_bridge_entries;
             on action add-inst call check_max_qbridge_entries;
-            on action add-inst call check_max_dbridge_entries;*/
+            on action add-inst call check_max_dbridge_entries;
             on action destroy call bridging_bridge_removed;
             /**
             * Configures the module that should be used to apply this bridges configuration 
@@ -86,7 +86,7 @@
             *
             * @version 1.0
             */
-            %persistent %protected string Controller = "mod-bridging-uci" {
+            %persistent %protected string Controller = "mod_dummy" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedControllers";
             }
 
@@ -151,7 +151,7 @@
                 on action validate call check_enum
                     ["802.1D-2004", "802.1Q-2005", "802.1Q-2011"];
                 on action validate call check_max_std_entries;
-                userflags %creation;
+                userflags %odl-creation-param;
             }
         }
     }
