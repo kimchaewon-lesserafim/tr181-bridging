@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.0 - 2021-09-30(14:42:32 +0000)
+
+### New
+
+- Create support for vlan bridges
+
 ## Release v1.4.0 - 2021-09-07(13:07:29 +0000)
 
 ### New

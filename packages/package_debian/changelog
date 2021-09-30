@@ -1,3 +1,9 @@
+tr181-bridging (1.5.0) unstable; urgency=medium
+
+  * Create support for vlan bridges
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 30 Sep 2021 14:42:32 +0000
+
 tr181-bridging (1.4.0) unstable; urgency=medium
 
   * Create initial ioctl implementation
