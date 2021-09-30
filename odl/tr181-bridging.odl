@@ -31,7 +31,7 @@
 
 requires "NetDev.";
 import "mod-dmext.so";
-
+import "mod-dmstats.so";
 import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
