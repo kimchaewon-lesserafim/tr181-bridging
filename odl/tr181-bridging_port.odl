@@ -25,8 +25,14 @@
             * @version 1.0
             */
             %persistent object Port[] {
-                counted with PortNumberOfEntries;
                 on action destroy call bridging_port_removed;
+
+                /**
+                * The number of entries in the Port table.
+                *
+                * @version 1.0
+                */
+                counted with PortNumberOfEntries;
 
                 /**
                 * Enables or disables the bridge port.
@@ -127,7 +133,7 @@
                 *
                 * @version 1.0
                 */
-                %read-only csv_string LowerLayer {
+                %read-only csv_string LowerLayers {
                     on action validate call check_maximum_length 1024;
                 }
 
@@ -143,6 +149,120 @@
                 %persistent bool ManagementPort = false {
                     on action validate call bridging_check_management_port;
                 }
+
+                /**
+                * The type of bridge port as defined in 802.1Q [Section 17 IEEE8021BridgePortType/802.1Q-2011].
+                *
+                * Enumeration of:
+                *   ProviderNetworkPort (Indicates this Port is an S-TAG aware port of a ProviderBridge)
+                *   CustomerNetworkPort (Indicates this Port is an S-TAG aware port of a ProviderBridge)
+                *   CustomerEdgePort (Indicates this Port is an C-TAG aware port of a ProviderBridge)
+                *   CustomerVLANPort (Indicates this Port is an C-TAG aware port of a Customer Bridge)
+                *   VLANUnawarePort (Indicates this Port is a VLAN unaware member of an 802.1D-2004 bridge)
+                *
+                * @version 1.0
+                */
+                %persistent string Type = "VLANUnawarePort" {
+                    on action validate call check_enum
+                        ["ProviderNetworkPort", "CustomerNetworkPort", "CustomerEdgePort", "CustomerVLANPort", "VLANUnawarePort"];
+                }
+
+                /**
+                * Bridge Port Default User Priority.
+                *
+                * @version 1.0
+                */
+                %persistent uint32 DefaultUserPriority {
+                    on action validate call check_range [0, 7]; 
+                }
+
+                /**
+                * Comma-separated list (8 items) of unsigned integers (value 0 to 7).
+                * List items represent user priority regeneration values for each
+                * ingress user priority on this Bridge Port.
+                *
+                * @version 1.0
+                */
+                %persistent csv_string PriorityRegeneration = "0,1,2,3,4,5,6,7" {
+                    on action validate call check_maximum_length 32;
+                }
+
+                /**
+                * Bridge Port state as defined in 802.1D [802.1D-2004] and 802.1Q [802.1Q-2011]. 
+                * Enumeration of:
+                *   Disabled
+                *   Blocking
+                *   Listening
+                *   Learning
+                *   Forwarding
+                *   Broken
+                *
+                * @version 1.0
+                */
+                %persistent %read-only string PortState = "Disabled" {
+                    on action validate call check_enum
+                        ["Disabled", "Blocking", "Listening", "Learning", "Forwarding", "Broken"];
+                }
+
+                /**
+                * PVID (or Port VID) is the VLAN ID with which an untagged or priority tagged
+                * frame that arrives on this port will be associated
+                * (i.e. default Port VLAN ID as defined in 802.1Q [802.1Q-2011]).
+                *
+                * For an 802.1D Bridge [802.1D-2004], this parameter MUST be ignored.
+                *
+                * @version 1.0
+                */
+                %persistent uint32 PVID = 1 {
+                    on action validate call check_range [1, 4094]; 
+                }
+
+                /**
+                * Indicates which types of frame arriving on this port will be admitted
+                * to the bridge (i.e. Bridge Port acceptable frame types as defined
+                * in 802.1Q [802.1Q-2011]).
+                *
+                * Enumeration of:
+                *   AdmitAll
+                *   AdmitOnlyVLANTagged (OPTIONAL)
+                *   AdmitOnlyPrioUntagged (OPTIONAL)
+                *
+                * For an 802.1D [802.1D-2004] Bridge, the value of this parameter MUST be AdmitAll.
+                *
+                * @version 1.0
+                */
+                %persistent string AcceptableFrameTypes = "AdmitAll" {
+                    on action validate call check_enum
+                        ["AdmitAll", "AdmitOnlyVLANTagged", "AdmitOnlyPrioUntagged"];
+                }
+
+                /**
+                * Enables or disables Ingress Filtering as defined in 802.1Q [802.1Q-2011].
+                * If enabled (true), causes frames arriving on this port to be discarded if the port
+                * is not in the VLAN ID's member set (which is configured via the VLANPort table).
+                *
+                * For an 802.1D [802.1D-2004] Bridge, the value of this parameter MUST be false.
+                *
+                * @version 1.0
+                */
+                %persistent bool IngressFiltering = false;
+
+                /**
+                * Enables or disables priority tagging on this Bridge Port.
+                * When true, egress frames leaving this interface will be
+                * priority tagged with the frame's associated priority value,
+                * which will either be derived directly from the ingress frame or else
+                * set via QoS.Classification.\{i\}.EthernetPriorityMark.
+                *
+                * When false, egress frames leaving this interface will be untagged.
+                *
+                * The parameter does not affect reception of ingress frames.
+                *
+                * Only applies on bridge ports that are untagged member of one or more VLAN's.
+                *
+                * @version 1.0
+                */
+                %persistent bool PriorityTagging = false;
 
                 /**
                 * Indicates that a port is a wireless interface

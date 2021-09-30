@@ -14,14 +14,23 @@
         directory = "${storage-path}/odl"
     };
 
+    tr181-bridging = {
+        mod-dir = "/usr/lib/amx/bridging/modules",
+        external-mod-dir = "/usr/lib/amx/modules",
+        mod-preload = "mod-bridging-uci"
+    };
+
     sahtrace = {
         type = "syslog",
         level = 200
     };
-    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200, uci-bridging = 200, soc_utils = 200, ioctl-bridging=200};
+    trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200,
+                   uci-bridging = 200, soc_utils = 200, ioctl-bridging = 200,
+                   subscriptions = 200, vlan-bridging = 200};
 }
 
 requires "NetDev.";
+import "mod-dmext.so";
 
 import "${name}.so" as "${name}";
 

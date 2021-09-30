@@ -1,14 +1,23 @@
 {
     "bridge_name" : "br-lan",
     "netdev_index" : 1,
+    "port_name" : "wl0",
     "parameters" : {
+        "AcceptableFrameTypes" : "AdmitAll",
         "Alias" : "default_wl0",
+        "DefaultUserPriority" : 0,
         "Enable" : true,
+        "IngressFiltering" : false,
         "IsWireless" : true,
         "LastChange" : 0,
-        "LowerLayer" : "",
+        "LowerLayers" : "",
         "ManagementPort" : false,
         "Name" : "wl0",
-        "Status" : "Down"
+        "PVID" : 1,
+        "PortState" : "Disabled",
+        "PriorityRegeneration" : "0,1,2,3,4,5,6,7",
+        "PriorityTagging" : false,
+        "Status" : "Down",
+        "Type" : "VLANUnawarePort"
     }
 }

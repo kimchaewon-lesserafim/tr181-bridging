@@ -64,6 +64,7 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -172,7 +173,7 @@ static int add_port(UNUSED const char* function_name,
                     amxc_var_t* ret) {
     int rv = -1;
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
-    const char* port_name = GETP_CHAR(args, "parameters.Name");
+    const char* port_name = GETP_CHAR(args, "port_name");
 
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
         SAH_TRACEZ_INFO(ME, "not adding management port interface in UCI config");
@@ -180,8 +181,8 @@ static int add_port(UNUSED const char* function_name,
         goto exit;
     }
 
-    when_str_empty(bridge_name, exit);
-    when_str_empty(port_name, exit);
+    when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
+    when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         rv = add_wireless_port(port_name, bridge_name, ret);
@@ -199,10 +200,10 @@ static int remove_port(UNUSED const char* function_name,
                        amxc_var_t* ret) {
     int rv = 1;
     char* bridge_name = get_bridge_name(GET_CHAR(args, "bridge_name"));
-    const cstring_t port_name = GETP_CHAR(args, "parameters.Name");
+    const char* port_name = GETP_CHAR(args, "port_name");
 
-    when_str_empty(bridge_name, exit);
-    when_str_empty(port_name, exit);
+    when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
+    when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
         // wireless ports should not be removed, can cause stabillity issues
@@ -222,8 +223,6 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
 
-    SAH_TRACEZ_INFO(ME, "Bridging UCI start");
-
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
     amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
@@ -236,7 +235,6 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
 }
 
 static AMXM_DESTRUCTOR bridging_uci_stop(void) {
-    SAH_TRACEZ_INFO(ME, "Bridging UCI stop");
 
     uci_commit_clean();
     return 0;

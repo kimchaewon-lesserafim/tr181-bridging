@@ -73,7 +73,6 @@ extern "C"
 #include <amxm/amxm.h>
 
 // module names
-#define MOD_DM_MNGR     "dm-mngr"
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
 
 #ifdef __cplusplus

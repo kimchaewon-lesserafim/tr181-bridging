@@ -61,6 +61,7 @@
 ****************************************************************************/
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "dm_bridging_port.h"
@@ -132,22 +133,19 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
     when_null(object->priv, exit);
     port = (port_info_t*) object->priv;
 
-    if(amxc_ts_now(&now) != 0) {
-        SAH_TRACEZ_ERROR(ME, "could not get current time");
-        goto exit;
-    }
+    when_failed_trace(amxc_ts_now(&now), exit, ERROR, "could not get current time");
 
     if(amxc_ts_compare(&now, &(port->last_change)) != 1) {
         SAH_TRACEZ_ERROR(ME, "invalid time difference, last change in the future");
         rv = amxd_status_invalid_value;
         goto exit;
     }
+
     since_change = now.sec - port->last_change.sec;
-    if(amxc_var_set_uint32_t(retval, since_change) != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "failed to set parameter lastchange");
-        goto exit;
-    }
-    return amxd_status_ok;
+    when_failed_trace(amxc_var_set_uint32_t(retval, since_change),
+                      exit, ERROR, "failed to set parameter lastchange");
+
+    rv = amxd_status_ok;
 
 exit:
     return rv;

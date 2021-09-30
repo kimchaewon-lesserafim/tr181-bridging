@@ -1,0 +1,32 @@
+%populate {
+    object Bridging {
+        parameter SupportedBridgeControllers = "mod-dummy";
+        parameter SupportedVLANControllers = "mod-vlan-dummy"; 
+        object Bridge {
+            instance add ("voip", 'Standard' = "802.1Q-2005") {
+                parameter BridgeController = "mod-dummy";
+                parameter VLANController = "mod-vlan-dummy";
+                parameter Enable = true;
+                object Port {
+                    instance add("brvlan") {
+                        parameter ManagementPort = true;
+                        parameter Enable = true;
+                        parameter Name = "br-vlan";
+                    }
+                    instance add ("ETH0") {
+                        parameter Name = "eth0";
+                        parameter Enable = true;
+                        parameter Type = "CustomerVLANPort";
+                    }
+                    instance add ("ETH1") {
+                        parameter Name = "eth1";
+                        parameter Enable = true;
+                        parameter PVID = 10;
+                        parameter AcceptableFrameTypes = "AdmitOnlyVLANTagged";
+                        parameter Type = "CustomerVLANPort";
+                    }
+                }
+            }
+        }
+    }
+}

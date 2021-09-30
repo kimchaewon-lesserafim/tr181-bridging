@@ -61,25 +61,37 @@
 ****************************************************************************/
 #include <stdio.h>
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "bridging_utils.h"
+#include "bridging_dm_utils.h"
 
 #define ME "bridging"
+
 static bridge_app_t bridging;
 
 amxd_dm_t* PRIVATE bridge_get_dm(void) {
     return bridging.dm;
 }
 
-static int dm_mngr_load_controllers(void) {
-    int retval = 0;
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_object_t* bridging_obj = amxd_dm_findf(dm, "Bridging");
-    const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedControllers");
+bool PRIVATE bridge_mods_are_loaded(void) {
+    return bridging.mods_are_loaded;
+}
+
+bool PRIVATE bridge_vlan_mods_are_loaded(void) {
+    return bridging.vlan_mods_are_loaded;
+}
+
+static int dm_mngr_load_bridging_controllers(amxd_object_t* bridging_obj) {
+    int rv = 0;
+    const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedBridgeControllers");
     amxc_var_t lcontrollers;
     amxm_shared_object_t* so = NULL;
     amxc_string_t mod_path;
+    bridging.mods_are_loaded = true;
+
+    const char* mod_dir = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-dir");
 
     amxc_var_init(&lcontrollers);
     amxc_string_init(&mod_path, 0);
@@ -87,28 +99,88 @@ static int dm_mngr_load_controllers(void) {
     amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
     amxc_var_for_each(controller, &lcontrollers) {
         const char* name = GET_CHAR(controller, NULL);
-        amxc_string_setf(&mod_path, "/usr/lib/amx/bridging/modules/%s.so", name);
+        amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
         SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
-        retval = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
-        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, retval ? "failed" : "successful");
-        when_failed(retval, exit);
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        if(rv != 0) {
+            bridging.mods_are_loaded = false;
+            amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DUMMY_MOD_NAME);
+            rv = amxm_so_open(&so, DUMMY_MOD_NAME, amxc_string_get(&mod_path, 0));
+            when_failed_trace(rv, exit, ERROR, "Failed to load any bridge module, bridging manager will not be started");
+            SAH_TRACEZ_ERROR(ME, "Failed to load bridging modules, dummy module will be used");
+            break;
+        }
     }
 
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
-    return retval;
+    return rv;
+}
+
+static int dm_mngr_load_vlan_controllers(amxd_object_t* bridging_obj) {
+    int rv = 0;
+    const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedVLANControllers");
+    amxc_var_t lcontrollers;
+    amxm_shared_object_t* so = NULL;
+    amxc_string_t mod_path;
+    bridging.vlan_mods_are_loaded = true;
+
+    const char* mod_dir = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-dir");
+    const char* external_mod_dir = GETP_CHAR(&bridging.parser->config, "tr181-bridging.external-mod-dir");
+
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", external_mod_dir, name);
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' %s", name, rv ? "failed" : "successful");
+        if(rv != 0) {
+            bridging.vlan_mods_are_loaded = false;
+            amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, DUMMY_VLAN_MOD_NAME);
+            rv = amxm_so_open(&so, DUMMY_VLAN_MOD_NAME, amxc_string_get(&mod_path, 0));
+            when_failed_trace(rv, exit, ERROR, "Failed to load any vlan module, bridging manager will not be started");
+            SAH_TRACEZ_ERROR(ME, "Failed to load vlan modules, dummy module will be used");
+            break;
+        }
+    }
+
+exit:
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
+    return rv;
+}
+
+static int dm_mngr_load_controllers(void) {
+    int rv = -1;
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_object_t* bridging_obj = amxd_dm_findf(dm, "Bridging");
+
+    // load the bridging modules
+    rv = dm_mngr_load_bridging_controllers(bridging_obj);
+    when_failed(rv, exit);
+
+    // load the vlan modules
+    rv = dm_mngr_load_vlan_controllers(bridging_obj);
+
+exit:
+    return rv;
 }
 
 static void load_config(const char* module_name) {
+    int rv = -1;
     amxc_var_t var;
     amxc_var_t config;
 
     amxc_var_init(&config);
-    if(amxm_execute_function(module_name, MOD_BRIDGE_CTRL, "get-config", &var, &config) != 0) {
-        SAH_TRACEZ_ERROR(ME, "could not load the config, using defaults");
-        goto exit;
-    }
+
+    rv = amxm_execute_function(module_name, MOD_BRIDGE_CTRL, "get-config", &var, &config);
+    when_failed_trace(rv, exit, ERROR, "could not load the config, using defaults");
 
     dm_add_config(&config);
 
@@ -117,14 +189,12 @@ exit:
 }
 
 static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
-    int rv = 1;
+    int rv = -1;
 
     SAH_TRACEZ_INFO(ME, "Bridging manager start");
     bridging.dm = dm;
     bridging.parser = parser;
-
-    rv = dm_mngr_load_controllers();
-    when_failed(rv, exit);
+    const char* mod_preload = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-preload");
 
     // Defaults or saved odl will be loaded here instead of in de tr181-bridging odl
     // This makes sure that the events for the defaults are only called when the plugin is started
@@ -132,7 +202,10 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     rv = amxo_parser_parse_string(parser, "?include '${odl.directory}/${name}.odl':'${odl.dm-defaults}';", amxd_dm_get_root(dm));
     when_failed(rv, exit);
 
-    load_config("mod-bridging-uci");
+    rv = dm_mngr_load_controllers();
+    when_failed(rv, exit);
+
+    load_config(mod_preload);
 
 exit:
     return rv;

@@ -10,11 +10,15 @@ define install_to
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(1)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-ioctl.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-dummy.so $(1)/usr/lib/amx/bridging/modules/mod-bridging-dummy.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(1)/usr/lib/amx/bridging/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_definition.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl
 	$(INSTALL) -d -m 0755 $(1)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults/* $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
 endef
@@ -37,11 +41,15 @@ all:
 	$(MAKE) -C src all
 	$(MAKE) -C mod-bridging-uci/src all
 	$(MAKE) -C mod-bridging-ioctl/src all
+	$(MAKE) -C mod-bridging-dummy/src all
+	$(MAKE) -C mod-vlan-dummy/src all
 
 clean:
 	$(MAKE) -C src clean
 	$(MAKE) -C mod-bridging-uci/src clean
 	$(MAKE) -C mod-bridging-ioctl/src clean
+	$(MAKE) -C mod-bridging-dummy/src clean
+	$(MAKE) -C mod-vlan-dummy/src clean
 
 install: all
 	$(call install_to,$(DEST))
@@ -56,10 +64,15 @@ package: all
 changelog:
 	$(call create_changelog)
 
+doc:
+	$(MAKE) -C doc doc
+
 test:
-	$(MAKE) -C test run
-	$(MAKE) -C test coverage
 	$(MAKE) -C mod-bridging-uci/test run
 	$(MAKE) -C mod-bridging-uci/test coverage
+	$(MAKE) -C mod-bridging-ioctl/test run
+	$(MAKE) -C mod-bridging-ioctl/test coverage
+	$(MAKE) -C test run
+	$(MAKE) -C test coverage
 
-.PHONY: all clean changelog install package test
+.PHONY: all clean changelog install package doc test

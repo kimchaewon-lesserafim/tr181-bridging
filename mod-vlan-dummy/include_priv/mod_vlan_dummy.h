@@ -60,33 +60,23 @@
 **
 ****************************************************************************/
 
-#if !defined(__SAHTRACE_MACROS_H__)
-#define __SAHTRACE_MACROS_H__
+#if !defined(__MOD_VLAN_DUMMY_H__)
+#define __MOD_VLAN_DUMMY_H__
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-#ifndef when_null_trace
-#define when_null_trace(cond, label, level, ...) if((cond) == NULL) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
-#endif
+#include <amxc/amxc_macros.h>
+#include <amxc/amxc.h>
+#include <amxm/amxm.h>
 
-#ifndef when_failed_trace
-#define when_failed_trace(cond, label, level, ...) if(cond != 0) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
-#endif
-
-#ifndef when_false_trace
-#define when_false_trace(cond, label, level, ...) if(!(cond)) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
-#endif
-
-
-#ifndef when_str_empty_trace
-#define when_str_empty_trace(cond, label, level, ...) if(cond == NULL || *cond == 0) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
-#endif
+// module names
+#define MOD_VLAN_CTRL "vlan-ctrl"
 
 #ifdef __cplusplus
 }
 #endif
 
-#endif // __SAHTRACE_MACROS_H__
+#endif // __MOD_VLAN_DUMMY_H__

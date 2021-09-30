@@ -13,20 +13,20 @@ xml:
 html: xml
 	mkdir -p $(DOC_DIR)/html
 	amxo-xml-to -x html \
-				-o output-dir=../output/doc/html/ \
+				-o output-dir=$(DOC_DIR)/html/ \
 				-o title=$(DOC_TITLE) \
 				-o version=$(VERSION) \
 				-o sub-titel=$(DOC_SUB_TITLE) \
-				../output/doc/xml/*.xml
+				$(DOC_DIR)/xml/*.xml
 
 confluence: xml
 	mkdir -p $(DOC_DIR)/confluence
 	amxo-xml-to -x confluence \
-				-o output-dir=../output/doc/confluence \
+				-o output-dir=$(DOC_DIR)/confluence \
 				-o title=$(DOC_TITLE) \
 				-o version=$(VERSION) \
 				-o sub-title=$(DOC_SUB_TITLE) \
-				../output/doc/xml/*.xml
+				$(DOC_DIR)/xml/*.xml
 
 
 clean:

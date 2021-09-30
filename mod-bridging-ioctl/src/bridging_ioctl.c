@@ -70,8 +70,7 @@
 #include <linux/sockios.h>
 
 #include <debug/sahtrace.h>
-#include "sahtrace_macros.h"        // Should not be pushed this way
-//#include <debug/sahtrace_macros.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging_ioctl.h"
 
@@ -101,6 +100,7 @@ static int port_ioctl(amxc_var_t* args, unsigned long command) {
         if(rv < 0) {
             SAH_TRACEZ_ERROR(ME, "Add port \"%s\" to bridge \"%s\" failed: %d(%s)",
                              port_name, bridge_name, errno, strerror(errno));
+            rv = 2;
         }
         break;
     case BRCTL_DEL_IF:
@@ -109,6 +109,7 @@ static int port_ioctl(amxc_var_t* args, unsigned long command) {
         if(rv < 0) {
             SAH_TRACEZ_ERROR(ME, "Remove port \"%s\" from bridge \"%s\" failed: %d(%s)",
                              port_name, bridge_name, errno, strerror(errno));
+            rv = 3;
         }
         break;
     }
@@ -124,12 +125,14 @@ static int bridge_setDown(const cstring_t bridge_name) {
     ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
     SAH_TRACEZ_INFO(ME, "Set bridge \"%s\" down", bridge_name);
     if(ioctl(bridgefd, SIOCGIFFLAGS, &ifreq) == -1) {
-        SAH_TRACE_ERROR("Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        rv = 2;
         goto exit;
     }
     ifreq.ifr_flags &= ~IFF_UP;
     if(ioctl(bridgefd, SIOCSIFFLAGS, &ifreq) == -1) {
-        SAH_TRACE_ERROR("Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
+        rv = 3;
         goto exit;
     }
     rv = 0;
@@ -159,6 +162,7 @@ static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
         if(rv < 0) {
             SAH_TRACEZ_ERROR(ME, "Destroy bridge \"%s\" failed: %d (%s)",
                              bridge_name, errno, strerror(errno));
+            rv = 4;
         }
         break;
     }

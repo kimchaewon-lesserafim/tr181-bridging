@@ -84,23 +84,44 @@ extern "C"
 
 #include <amxm/amxm.h>
 
-// Name of Bridge Control Parameter in the datamodel
-#define BRIDGE_CTRL "Controller"
+// Defines for port status' manually used in this code
+#define PORT_STATUS_DOWN "down"
+#define PORT_STATUS_ERROR "Error"
+
+// Name of Control Parameter in the datamodel
+#define BRIDGE_CTRL "BridgeController"
+#define VLAN_CTRL "VLANController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
+#define MOD_VLAN_CTRL "vlan-ctrl"
+
+// Define the name of the modules to be used when the controllers fail to load
+#define DUMMY_MOD_NAME "mod-bridging-dummy"
+#define DUMMY_VLAN_MOD_NAME "mod-vlan-dummy"
 
 #define when_null_trace(cond, label, level, ...) if((cond) == NULL) {SAH_TRACEZ_ ## level(ME, __VA_ARGS__); goto label; }
 
 typedef struct _bridge_app {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
+    bool mods_are_loaded;
+    bool vlan_mods_are_loaded;
 } bridge_app_t;
 
 typedef struct _bridge_info {
     amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
     char* bridge_name;                          // name of the bridge (Management port name)
 } bridge_info_t;
+
+typedef enum _port_type {
+    UNKNOWN_PORT_TYPE,
+    PROVIDER_NETWORK_PORT,
+    CUSTOMER_NETWORK_PORT,
+    CUSTOMER_EDGE_PORT,
+    CUSTOMER_VLAN_PORT,
+    VLAN_UNAWARE_PORT,
+} port_type_t;
 
 typedef struct _port_info {
     amxd_object_t* port_obj;                            // pointer to Bridging.Bridge.{i}.Port.{j}
@@ -109,7 +130,16 @@ typedef struct _port_info {
     amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of port status updates
     amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of port new port added
     amxc_ts_t last_change;                              // timestamp structure for time of last status change
+    port_type_t port_type;                              // The type of bridge port as defined in 802.1Q
 } port_info_t;
+
+typedef struct _vlanport_info {
+    amxd_object_t* port_obj;                            // pointer to Bridging.Bridge.{i}.Port.{j}
+    amxd_object_t* bridge_obj;                          // pointer to Bridging.Bridge.{i}
+    amxd_object_t* vlan_obj;                            // pointer to Bridging.Bridge.{i}.VLAN.{j}
+    amxd_object_t* vlanport_obj;                        // pointer to Bridging.Bridge.{i}.VLANPort.{j}
+    char* vlanport_name;                                // user friendly name for the vlan
+} vlanport_info_t;
 
 typedef enum _bridge_status {
     BRIDGE_DISABLED,
@@ -122,6 +152,8 @@ typedef enum _bridge_status {
 #define BRIDGE_STATUS_ERROR "Error"
 
 amxd_dm_t * PRIVATE bridge_get_dm(void);
+bool PRIVATE bridge_mods_are_loaded(void);
+bool PRIVATE bridge_vlan_mods_are_loaded(void);
 
 int _bridge_main(int reason,
                  amxd_dm_t* dm,

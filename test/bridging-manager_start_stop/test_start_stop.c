@@ -76,11 +76,25 @@
 
 #include <amxo/amxo.h>
 
+#include "../common/common_functions.h"
+
+#include "bridging.h"
+#include "bridging_utils.h"
+#include "bridging_dm_utils.h"
+#include "bridging_soc_utils.h"
+#include "bridging_subscription_utils.h"
+
+#include "dm_bridging_bridge.h"
+#include "dm_bridging_port.h"
+#include "dm_bridging_vlan.h"
+
 #include "bridging.h"
 #include "test_start_stop.h"
 
 static amxd_dm_t dm;
 static amxo_parser_t parser;
+static const char* odl_config = "mock.odl";
+static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
 
 static void handle_events(void) {
     while(amxp_signal_read() == 0) {
@@ -96,7 +110,10 @@ int test_setup(UNUSED void** state) {
     root_obj = amxd_dm_get_root(&dm);
     assert_non_null(root_obj);
 
-    // mock_test.odl will be included by the amxo_parser_parse_string in tr181-bridging_main.c
+    resolver_add_all_functions(&parser);
+
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 
     handle_events();
 

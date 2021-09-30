@@ -96,9 +96,9 @@ static void handle_events(void) {
     }
 }
 
-// read sig alarm is used to what on a timer to run out so the callback
+// read sig alarm is used to wait for a timer to run out so the callback
 // function for this timer will be executed before continuing with the
-// next test. In these tests it is used to wait un the delayed uci commit
+// next test. In these tests it is used to wait on the delayed uci commit
 static void read_sig_alarm(void) {
     sigset_t mask;
     int sfd;

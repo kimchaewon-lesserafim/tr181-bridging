@@ -13,9 +13,5 @@ object NetDev {
             parameter State="down";
             parameter Index=1;
         }
-        instance add(2) {
-            parameter Name="eth1";
-            parameter Index=2;
-        }
     }
 }

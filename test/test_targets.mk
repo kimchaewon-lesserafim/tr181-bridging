@@ -1,10 +1,13 @@
 all: $(TARGET)
 
-run: $(TARGET)
+run: $(TARGET) $(TARGET_MODULE)
 	set -o pipefail; valgrind --leak-check=full --exit-on-first-error=yes --error-exitcode=1 ./$< 2>&1 | tee -a $(OBJDIR)/unit_test_results.txt;
 
 $(TARGET): $(OBJECTS)
 	$(CC) -o $@ $(OBJECTS) $(LDFLAGS) -fprofile-arcs -ftest-coverage
+
+$(TARGET_MODULE): $(OBJECTS)
+	$(CC) -shared $(OBJECTS) -fprofile-arcs -ftest-coverage -Wl,-soname,$(@) -o $@ $(LDFLAGS)
 
 -include $(OBJECTS:.o=.d)
 
@@ -25,5 +28,6 @@ $(OBJDIR)/:
 
 clean:
 	rm -f $(TARGET) $(OBJDIR)
+	rm -f $(TARGET_MODULE) $(OBJDIR)
 
 .PHONY: clean $(OBJDIR)/

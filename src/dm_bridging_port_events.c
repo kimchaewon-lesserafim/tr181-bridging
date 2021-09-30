@@ -65,11 +65,13 @@
 #include <string.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include "bridging.h"
 #include "dm_bridging_port.h"
 #include "bridging_utils.h"
 #include "bridging_soc_utils.h"
+#include "bridging_subscription_utils.h"
 
 #define ME "port_events"
 
@@ -78,21 +80,22 @@ static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* l
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
 
-    when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayer not set");
-    SAH_TRACEZ_INFO(ME, "setting LowerLayer to '%s'", lower_layer);
-
     amxd_trans_init(&trans);
+
+    when_null_trace(management_port_obj, exit, WARNING, "port object can not be NULL, LowerLayers not set");
+    SAH_TRACEZ_INFO(ME, "setting LowerLayers to '%s'", lower_layer);
+
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, management_port_obj);
-    amxd_trans_set_value(csv_string_t, &trans, "LowerLayer", lower_layer);
+    amxd_trans_set_value(csv_string_t, &trans, "LowerLayers", lower_layer);
     rv = amxd_trans_apply(&trans, dm);
 
     if(rv != amxd_status_ok) {
-        SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayer, returned %d", rv);
+        SAH_TRACEZ_WARNING(ME, "Failed to set LowerLayers, returned %d", rv);
     }
-    amxd_trans_clean(&trans);
 
 exit:
+    amxd_trans_clean(&trans);
     return;
 }
 
@@ -103,13 +106,13 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     bridge_info_t* bridge = NULL;
     const char* lower_layer = "";
 
-    SAH_TRACEZ_INFO(ME, "setting LowerLayer");
-    when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayer not set");
-    management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
-    when_null_trace(management_port, exit, WARNING, "no management port could be found");
-
     amxc_string_init(&lower_layer_string, 0);
     amxc_llist_init(&paths);
+
+    SAH_TRACEZ_INFO(ME, "setting LowerLayers");
+    when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayers not set");
+    management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
+    when_null_trace(management_port, exit, WARNING, "no management port could be found");
 
     amxd_object_resolve_pathf(bridge_obj, &paths, ".Port.[ManagementPort == false]");
 
@@ -126,11 +129,64 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     free(bridge->bridge_name);
     bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
 
+exit:
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxc_string_clean(&lower_layer_string);
+    return;
+}
+
+static int _port_vlanport_remove(UNUSED amxd_object_t* templ,
+                                 amxd_object_t* instance,
+                                 UNUSED void* priv) {
+    int rv = -1;
+    vlanport_info_t* vlanport = NULL;
+    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+    when_null(instance, exit);
+    when_null(instance->priv, exit);
+    vlanport = (vlanport_info_t*) instance->priv;
+
+    // If the vlanport is enabled, the current config should be removed first
+    if(enabled) {
+        mod_bridge_vlanport_remove(vlanport);
+    }
+    vlanport->port_obj = NULL;
 
 exit:
-    return;
+    return rv;
+}
+
+static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
+                                  amxd_object_t* instance,
+                                  UNUSED void* priv) {
+    int rv = -1;
+    when_null(instance, exit);
+
+    rv = amxd_object_set_value(bool, instance, "Enable", false);
+    rv |= amxd_object_set_value(cstring_t, instance, "Port", "");
+
+exit:
+    return rv;
+}
+
+static int _port_vlanport_priority_reset(UNUSED amxd_object_t* templ,
+                                         amxd_object_t* instance,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_unknown_error;
+    vlanport_info_t* vlanport = NULL;
+    bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
+
+    when_null(instance, exit);
+    when_null(instance->priv, exit);
+    vlanport = (vlanport_info_t*) instance->priv;
+
+    // If the vlanport is enabled, the current config should recreated
+    if(enabled) {
+        mod_vlan_execute_function("set-vlan-priority", vlanport);
+    }
+
+    rv = amxd_status_ok;
+exit:
+    return rv;
 }
 
 void _bridging_port_added(UNUSED const char* const sig_name,
@@ -152,10 +208,8 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     port_obj = amxd_object_get_instance(port_templ_obj, NULL, GET_UINT32(data, "index"));
     when_null_trace(port_obj, exit, ERROR, "could not get port with index %d", GET_UINT32(data, "index"));
 
-    if(port_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "private data already filled for port: %s", port_obj->name);
-        goto exit;
-    }
+    when_not_null(port_obj->priv, exit);
+
     SAH_TRACEZ_INFO(ME, "a port was added to the datamodel");
     intf_name = GETP_CHAR(data, "parameters.Name");
     if(!intf_name || !*intf_name) {
@@ -164,20 +218,18 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     }
 
     rv = port_info_new(&port, bridge_obj, intf_name);
-    if(rv != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "Failed to create port_info return value: %d", rv);
-        goto exit;
-    }
+    when_failed(rv, exit);
 
     port->port_obj = port_obj;
     port->port_obj->priv = port;
+    port_type(port, GETP_CHAR(data, "parameters.Type"));
     netdev_new_link_added_subscription(port);
 
     set_lower_layer(bridge_obj);
 
     if(GETP_BOOL(data, "parameters.Enable") &&
        (bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED)) {
-        add_port(port);
+        mod_bridge_port_add(port);
     }
 
 exit:
@@ -192,7 +244,11 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
                                      UNUSED void* priv) {
     port_info_t* port = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxc_string_t spath;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
+    char* port_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+
+    amxc_string_init(&spath, 0);
 
     if(reason != action_object_destroy) {
         SAH_TRACEZ_NOTICE(ME, "Wrong reason, expected action_object_destroy(%d) got %d", action_object_destroy, reason);
@@ -201,6 +257,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     }
 
     when_null_trace(object, exit, ERROR, "object can not be null, invalid argument");
+    when_str_empty(port_path, exit);
 
     SAH_TRACEZ_INFO(ME, "Removing port: %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
@@ -208,20 +265,26 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "Skipping port template, only remove instances of port");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
+    amxc_string_setf(&spath, ".^.^.VLANPort.[Port == 'Device.%s']", port_path);
+    amxd_object_for_all(object, amxc_string_get(&spath, 0), _port_vlanport_remove, NULL);
+
     if(enabled) {
         // no need to use remove_port, the whole port will be cleaned up
         SAH_TRACEZ_INFO(ME, "Remove port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-        port_execute_function("remove-port", port);
+        mod_bridging_execute_port_function("remove-port", port);
     }
 
     rv = port_info_clean(&port);
 exit:
+    free(port_path);
+    amxc_string_clean(&spath);
     return rv;
 }
 
@@ -271,29 +334,81 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
 
     bridge_status = bridge_check_and_apply_config(port->bridge_obj);
     if(GETP_BOOL(data, "parameters.Enable.to") && (bridge_status == BRIDGE_ENABLED)) {
-        add_port(port);
+        mod_bridge_port_add(port);
     } else if(!GETP_BOOL(data, "parameters.Enable.to")) {
-        remove_port(port);
+        mod_bridge_port_remove(port);
     }
 
 exit:
     return;
 }
 
+void _bridging_port_type_changed(UNUSED const char* const sig_name,
+                                 const amxc_var_t* const data,
+                                 UNUSED void* const priv) {
+    amxd_object_t* port_obj = NULL;
+    port_info_t* port = NULL;
+
+    port_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+    when_null_trace(port_obj, exit, ERROR, "could not get port object");
+    when_null_trace(port_obj->priv, exit, ERROR, "object has no private data");
+
+    port = (port_info_t*) port_obj->priv;
+    when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
+
+    port_type(port, GETP_CHAR(data, "parameters.Type.to"));
+    if(port->port_type == VLAN_UNAWARE_PORT) {
+        mod_bridge_port_add(port);
+    } else {
+        mod_bridge_port_remove(port);
+    }
+
+exit:
+    return;
+}
+
+void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
+                                             const amxc_var_t* const data,
+                                             UNUSED void* const priv) {
+    amxc_string_t spath;
+    amxd_object_t* port_templ_obj = amxd_object_get_parent(amxd_dm_signal_get_object(bridge_get_dm(), data));
+
+    amxc_string_init(&spath, 0);
+
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s']", GETP_CHAR(data, "path"));
+    amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
+
+    amxc_string_clean(&spath);
+}
+
+void _bridging_port_not_implemented(UNUSED const char* const sig_name,
+                                    const amxc_var_t* const data,
+                                    UNUSED void* const priv) {
+    SAH_TRACEZ_ERROR(ME, "%s has no functionality implemented",
+                     amxc_var_key(GETP_ARG(data, "parameters.0")));
+}
+
 void _bridging_port_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_object_t* bridge_obj = NULL;
+    amxc_string_t spath;
+    amxd_object_t* port_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+    amxd_object_t* bridge_obj = amxd_object_get_parent(port_templ_obj);
+
+    amxc_string_init(&spath, 0);
 
     SAH_TRACEZ_INFO(ME, "Port deleted from the datamodel");
-
-    bridge_obj = amxd_object_get_parent(amxd_dm_signal_get_object(dm, data));
+    when_null_trace(port_templ_obj, exit, ERROR, "could not get port template object");
     when_null_trace(bridge_obj, exit, ERROR, "could not get bridge object");
 
     set_lower_layer(bridge_obj);
 
     bridge_check_and_apply_config(bridge_obj);
+
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s%d.']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
+    amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_disable, NULL);
+
+    amxc_string_clean(&spath);
 
 exit:
     return;

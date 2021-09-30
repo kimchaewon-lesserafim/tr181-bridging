@@ -265,7 +265,7 @@ int get_network_config(amxc_var_t* ret) {
     rv = uci_get(&uci_args, &uci_ret);
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    amxc_var_for_each(var, GETP_ARG(GETI_ARG(&uci_ret, 0), "values")) {
+    amxc_var_for_each(var, GETP_ARG(&uci_ret, "0.values")) {
         // Add bridge
         bridge_name = amxc_var_key(var);
         bridge = amxc_var_add_key(amxc_htable_t, ret, bridge_name, NULL);

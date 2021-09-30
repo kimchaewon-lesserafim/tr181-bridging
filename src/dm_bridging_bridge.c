@@ -72,6 +72,38 @@
 
 #define ME "br_events"
 
+#define STD_802_1D_2004         "802.1D-2004"
+#define STD_802_1Q_2005         "802.1Q-2005"
+#define STD_802_1Q_2011         "802.1Q-2011"
+
+static amxd_object_t* bridging_get_instance(amxd_object_t* const object,
+                                            amxc_var_t* data) {
+    amxd_object_t* instance = NULL;
+
+    when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
+    when_null(GET_ARG(data, "index"), exit);
+    instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
+
+exit:
+    return instance;
+}
+
+static const amxc_var_t* bridging_get_max(const char* param) {
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_object_t* bridging = amxd_dm_findf(dm, "Bridging.");
+    const amxc_var_t* var = amxd_object_get_param_value(bridging, param);
+    return var;
+}
+
+static const char* bridging_get_std(amxd_object_t* instance) {
+    const amxc_var_t* var = amxd_object_get_param_value(instance, "Standard");
+    return GET_CHAR(var, NULL);
+}
+
+static bool bridging_is_std(const char* std, const char* value) {
+    return (strcmp(std, value) == 0);
+}
+
 amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     amxd_param_t* param,
                                     amxd_action_t reason,
@@ -80,8 +112,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     void* priv) {
     amxd_status_t rv = amxd_status_unknown_error;
 
-    rv = amxd_action_param_check_is_in(object, param, reason,
-                                       args, retval, priv);
+    rv = amxd_action_param_check_is_in(object, param, reason, args, retval, priv);
 
     if(rv != amxd_status_ok) {
         char* input = amxc_var_dyncast(cstring_t, args);
@@ -91,6 +122,136 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
         free(input);
     }
 
+    return rv;
+}
+
+amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
+                                        amxd_param_t* param,
+                                        amxd_action_t reason,
+                                        const amxc_var_t* const args,
+                                        amxc_var_t* const retval,
+                                        UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    const amxc_var_t* max = bridging_get_max("MaxBridgeEntries");
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, (void*) max);
+    if(rv != amxd_status_ok) {
+        SAH_TRACEZ_ERROR(ME, "Failed to create bridge");
+    }
+
+    return rv;
+}
+
+amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
+                                         amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxd_object_t* instance = NULL;
+    const char* std = NULL;
+    amxc_llist_t entries;
+    const amxc_var_t* max = bridging_get_max("MaxQBridgeEntries");
+
+    amxc_llist_init(&entries);
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
+    when_failed(rv, exit);
+
+    instance = bridging_get_instance(object, retval);
+    std = bridging_get_std(instance);
+
+    when_false(bridging_is_std(STD_802_1Q_2005, std) ||
+               bridging_is_std(STD_802_1Q_2011, std), exit);
+
+    amxd_object_resolve_pathf(object, &entries,
+                              ".[Standard == '%s' || Standard == '%s'].",
+                              STD_802_1Q_2005, STD_802_1Q_2011);
+
+    if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of Q bridges exceeded");
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
+    return rv;
+}
+
+amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
+                                         amxd_param_t* param,
+                                         amxd_action_t reason,
+                                         const amxc_var_t* const args,
+                                         amxc_var_t* const retval,
+                                         UNUSED void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxd_object_t* instance = NULL;
+    const char* std = NULL;
+    amxc_llist_t entries;
+    const amxc_var_t* max = bridging_get_max("MaxDBridgeEntries");
+
+    amxc_llist_init(&entries);
+
+    rv = amxd_action_object_add_inst(object, param, reason, args, retval, NULL);
+    when_failed(rv, exit);
+
+    instance = bridging_get_instance(object, retval);
+    std = bridging_get_std(instance);
+
+    when_false(bridging_is_std(STD_802_1D_2004, std), exit);
+
+    amxd_object_resolve_pathf(object, &entries,
+                              ".[Standard == '%s'].",
+                              STD_802_1D_2004);
+
+    if(amxc_llist_size(&entries) > GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of D bridges exceeded");
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
+    return rv;
+}
+
+amxd_status_t _check_max_std_entries(amxd_object_t* object,
+                                     amxd_param_t* param,
+                                     amxd_action_t reason,
+                                     const amxc_var_t* const args,
+                                     amxc_var_t* const retval,
+                                     void* priv) {
+    amxd_status_t rv = amxd_status_ok;
+    amxc_llist_t entries;
+    const amxc_var_t* max = NULL;
+    const char* name = amxd_object_get_name(object, AMXD_OBJECT_NAMED);
+
+    amxc_llist_init(&entries);
+
+    when_true(amxd_object_get_type(object) == amxd_object_template, exit);
+
+    rv = amxd_action_param_validate(object, param, reason, args, retval, priv);
+    when_failed(rv, exit);
+
+    if(bridging_is_std(GET_CHAR(args, NULL), STD_802_1D_2004)) {
+        max = bridging_get_max("MaxDBridgeEntries");
+        amxd_object_resolve_pathf(amxd_object_get_parent(object), &entries,
+                                  ".[Standard == '%s' && Alias != '%s'].",
+                                  STD_802_1D_2004, name);
+    } else {
+        max = bridging_get_max("MaxQBridgeEntries");
+        amxd_object_resolve_pathf(amxd_object_get_parent(object), &entries,
+                                  ".[(Standard == '%s' || Standard == '%s') && Alias != '%s'].",
+                                  STD_802_1Q_2005, STD_802_1Q_2011, name);
+    }
+
+    if(amxc_llist_size(&entries) >= GET_UINT32(max, NULL)) {
+        SAH_TRACEZ_ERROR(ME, "Bridge not created, max number of entries for this type exceeded");
+        rv = amxd_status_invalid_value;
+    }
+
+exit:
+    amxc_llist_clean(&entries, amxc_string_list_it_free);
     return rv;
 }
 
@@ -110,11 +271,7 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     when_null_trace(bridge_obj, exit, ERROR,
                     "could not get bridge with index %d", GET_UINT32(data, "index"));
 
-    if(bridge_obj->priv) {
-        SAH_TRACEZ_INFO(ME, "private data already filled for bridge: %s",
-                        amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
-        goto exit;
-    }
+    when_not_null(bridge_obj->priv, exit);
 
     rv = bridge_info_new(&bridge);
     when_failed(rv, exit);
@@ -122,8 +279,8 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     bridge->bridge_obj = bridge_obj;
     // Save bridge in the bridge instance priv so we can use it later
     bridge->bridge_obj->priv = bridge;
-    SAH_TRACEZ_WARNING(ME, "new bridge %s added",
-                       amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
+    SAH_TRACEZ_INFO(ME, "new bridge %s added",
+                    amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
 
 exit:
     return;
@@ -153,12 +310,12 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
     // the instances
     if(object->type != amxd_object_instance) {
         SAH_TRACEZ_INFO(ME, "skipping bridge template, only remove instances of bridge");
-        return amxd_status_ok;
+        rv = amxd_status_ok;
+        goto exit;
     }
 
-
     SAH_TRACEZ_INFO(ME, "removing bridge %s from config", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
-    bridge_remove(object);
+    mod_bridge_remove(object);
 
     when_null_trace(object->priv, exit, WARNING, "object has no private data, can't destroy bridge");
 

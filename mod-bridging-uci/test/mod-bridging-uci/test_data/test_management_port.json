@@ -1,14 +1,23 @@
 {
     "bridge_name" : "br-lan",
     "netdev_index" : 1,
+    "port_name" : "br-lan",
     "parameters" : {
+        "AcceptableFrameTypes" : "AdmitAll",
         "Alias" : "bridge",
+        "DefaultUserPriority" : 0,
         "Enable" : true,
+        "IngressFiltering" : false,
         "IsWireless" : false,
         "LastChange" : 0,
-        "LowerLayer" : "Bridging.Bridge.1.Port.2.,Bridging.Bridge.1.Port.3.",
+        "LowerLayers" : "Bridging.Bridge.1.Port.2.,Bridging.Bridge.1.Port.3.",
         "ManagementPort" : true,
-        "Name" : "br-lan", 
-        "Status" : "Down"
+        "Name" : "br-lan",
+        "PVID" : 1,
+        "PortState" : "Disabled",
+        "PriorityRegeneration" : "0,1,2,3,4,5,6,7",
+        "PriorityTagging" : false,
+        "Status" : "Down",
+        "Type" : "VLANUnawarePort"
     }
 }
