@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.2 - 2021-10-06(07:43:39 +0000)
+
+### Fixes
+
+- Add mod-dmstats as a runtime dependency
+
 ## Release v1.5.1 - 2021-10-01(07:38:43 +0000)
 
 ### Other
