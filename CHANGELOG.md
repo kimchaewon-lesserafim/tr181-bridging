@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.5.3 - 2021-10-14(12:12:29 +0000)
+
+### Fixes
+
+- set start up order to 22
+
 ## Release v1.5.2 - 2021-10-06(07:43:39 +0000)
 
 ### Fixes
