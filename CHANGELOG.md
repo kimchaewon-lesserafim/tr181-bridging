@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.6.0 - 2021-10-26(13:25:34 +0000)
+
+### New
+
+- Add a new protected parameter containing the wifi-iface section name
+
 ## Release v1.5.3 - 2021-10-14(12:12:29 +0000)
 
 ### Fixes
