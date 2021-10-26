@@ -65,6 +65,7 @@
 #include <ctype.h>
 
 #include <debug/sahtrace.h>
+#include <debug/sahtrace_macros.h>
 
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
@@ -165,24 +166,50 @@ exit:
     return rv;
 }
 
-int add_wireless_port(const char* port_name, const char* bridge_name, amxc_var_t* ret) {
+int add_wireless_port(amxc_var_t* args, const char* bridge_name, amxc_var_t* ret) {
     int rv = 1;
-    amxc_var_t args;
-    amxc_var_init(&args);
-    amxc_var_t* match = NULL;
+    amxc_var_t uci_args;
+    amxc_var_init(&uci_args);
     amxc_var_t* values = NULL;
+    const char* section_name = GETP_CHAR(args, "parameters.WirelessSectionName");
+    when_str_empty_trace(section_name, exit, ERROR, "no wireless section name provided");
 
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(cstring_t, &args, "config", WIRELESS_CONFIG);
-    amxc_var_add_key(cstring_t, &args, "type", "wifi-iface");
-    match = amxc_var_add_key(amxc_htable_t, &args, "match", NULL);
-    amxc_var_add_key(cstring_t, match, "device", port_name);
-    values = amxc_var_add_key(amxc_htable_t, &args, "values", NULL);
+    amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &uci_args, "config", WIRELESS_CONFIG);
+    amxc_var_add_key(cstring_t, &uci_args, "type", "wifi-iface");
+    amxc_var_add_key(cstring_t, &uci_args, "section", section_name);
+    values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
     amxc_var_add_key(cstring_t, values, "network", bridge_name);
+    amxc_var_add_key(bool, values, "disabled", !GETP_BOOL(args, "parameters.Enable"));
 
-    rv = uci_call("set", &args, ret);
+    rv = uci_call("set", &uci_args, ret);
 
-    amxc_var_clean(&args);
+exit:
+    amxc_var_clean(&uci_args);
+    return rv;
+}
+
+int remove_wireless_port(amxc_var_t* args, amxc_var_t* ret) {
+    int rv = 1;
+    amxc_var_t* values = NULL;
+    amxc_var_t uci_args;
+    const char* section_name = GETP_CHAR(args, "parameters.WirelessSectionName");
+
+    amxc_var_init(&uci_args);
+    amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
+
+    when_str_empty_trace(section_name, exit, ERROR, "no wireless section name provided");
+
+    amxc_var_add_key(cstring_t, &uci_args, "config", WIRELESS_CONFIG);
+    amxc_var_add_key(cstring_t, &uci_args, "type", "wifi-iface");
+    amxc_var_add_key(cstring_t, &uci_args, "section", section_name);
+    values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
+    amxc_var_add_key(bool, values, "disabled", true);
+
+    rv = uci_call("set", &uci_args, ret);
+
+exit:
+    amxc_var_clean(&uci_args);
     return rv;
 }
 

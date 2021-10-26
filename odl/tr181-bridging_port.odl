@@ -291,6 +291,15 @@
                 * @version 1.0
                 */
                 %protected %persistent bool IsWireless = false;
+
+                /**
+                * Indicates the wifi-ifaces section name
+                * Needed for uci implementation since ifname does not consistently
+                * match with the NetDev name provided to the Bridging manager.
+                *
+                * @version 1.0
+                */
+                %protected %persistent %read-only string WirelessSectionName;
             }
         }
     }

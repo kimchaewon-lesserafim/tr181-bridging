@@ -9,6 +9,7 @@
         "Enable" : true,
         "IngressFiltering" : false,
         "IsWireless" : true,
+        "WirelessSectionName" : "default_wl0",
         "LastChange" : 0,
         "LowerLayers" : "",
         "ManagementPort" : false,

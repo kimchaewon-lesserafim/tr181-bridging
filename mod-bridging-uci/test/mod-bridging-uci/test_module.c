@@ -157,7 +157,8 @@ int test_setup(UNUSED void** state) {
     dummy_set_file(UCI_GET, "../common/data/uci_get_network_interface.json", "network_interface");
     dummy_set_file(UCI_GET, "../common/data/uci_get_wireless_wifi-iface.json", "wireless_wifi-iface");
     dummy_set_file(UCI_SET, "../common/data/uci_set_network_lan.json", "network_lan");
-    dummy_set_file(UCI_SET, "../common/data/uci_set_wireless_wifi-iface_wl0.json", "wireless_wifi-iface_wl0");
+    dummy_set_file(UCI_SET, "../common/data/uci_set_wireless_wifi-iface_default_wl0.json", "wireless_wifi-iface_default_wl0");
+    dummy_set_file(UCI_SET, "../common/data/uci_set_wireless_wifi-iface_default_wl1.json", "wireless_wifi-iface_default_wl1");
     dummy_set_file(UCI_SET, "../common/data/uci_set_network_guest.json", "network_guest");
 
     return 0;
@@ -325,7 +326,7 @@ void test_remove_port(UNUSED void** state) {
     amxc_var_delete(&data);
 
     // try to remove wireless port config, should return ok without doing anything
-    data = dummy_read_json_from_file("test_data/test_wireless_port.json");
+    data = dummy_read_json_from_file("test_data/test_remove_wireless_port.json");
     assert_non_null(data);
     assert_int_equal(amxm_execute_function("target_module", "bridge-ctrl", "remove-port", data, &ret), 0);
     amxc_var_delete(&data);

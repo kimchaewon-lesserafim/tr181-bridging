@@ -7,7 +7,8 @@
         uci_get_network_lan = "",
         uci_get_wireless_wifi-iface = "",
         uci_set_network_lan = "",
-        uci_set_wireless_wifi-iface_wl0 = "",
+        uci_set_wireless_wifi-iface_default_wl0 = "",
+        uci_set_wireless_wifi-iface_default_wl1 = "",
         uci_set_network_guest = ""
     };
 }

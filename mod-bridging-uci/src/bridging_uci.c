@@ -182,11 +182,11 @@ static int add_port(UNUSED const char* function_name,
     }
 
     when_str_empty_trace(bridge_name, exit, ERROR, "no bridge name provided");
-    when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
-        rv = add_wireless_port(port_name, bridge_name, ret);
+        rv = add_wireless_port(args, bridge_name, ret);
     } else {
+        when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
         rv = uci_ifname_set(true, port_name, bridge_name, ret);
     }
 
@@ -206,14 +206,11 @@ static int remove_port(UNUSED const char* function_name,
     when_str_empty_trace(port_name, exit, ERROR, "no port name provided");
 
     if(GETP_BOOL(args, "parameters.IsWireless")) {
-        // wireless ports should not be removed, can cause stabillity issues
-        // they should be reassigned instead
-        SAH_TRACEZ_WARNING(ME, "not removing wireless interface from bridge, reassign it instead");
-        rv = 0;
-        goto exit;
+        rv = remove_wireless_port(args, ret);
+    } else {
+        rv = uci_ifname_set(false, port_name, bridge_name, ret);
     }
 
-    rv = uci_ifname_set(false, port_name, bridge_name, ret);
 exit:
     free(bridge_name);
     return rv;

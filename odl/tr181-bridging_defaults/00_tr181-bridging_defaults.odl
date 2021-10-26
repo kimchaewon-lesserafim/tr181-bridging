@@ -24,11 +24,13 @@
                     parameter Enable = true;
                     parameter Name = "wl0";
                     parameter IsWireless = true;
+                    parameter WirelessSectionName = "default_wl0";
                 }
                 instance add("default_wl1") {
                     parameter Enable = true;
                     parameter Name = "wl1";
                     parameter IsWireless = true;
+                    parameter WirelessSectionName = "default_wl1";
                 }
             }
         }

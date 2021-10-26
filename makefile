@@ -67,6 +67,17 @@ changelog:
 doc:
 	$(MAKE) -C doc doc
 
+	$(eval ODLFILES += odl/$(COMPONENT).odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_port.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_vlan.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_vlanport.odl)
+
+	mkdir -p output/xml
+	mkdir -p output/html
+	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
+	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
+
 test:
 	$(MAKE) -C mod-bridging-uci/test run
 	$(MAKE) -C mod-bridging-uci/test coverage

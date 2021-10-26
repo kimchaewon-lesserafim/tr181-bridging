@@ -210,14 +210,14 @@ amxd_status_t dummy_function_set(UNUSED amxd_object_t* object,
     amxc_string_push_buffer(&path, obj_path, strlen(obj_path) + 1);
     amxc_string_replace(&path, ".", "_", UINT32_MAX);
 
-    if(section != NULL) {
+    if(type == NULL) {
         file = amxc_var_get_pathf(&app.parser->config, AMXC_VAR_FLAG_DEFAULT,
                                   "func-return.%s_%s_%s_%s", amxc_string_get(&path, 0),
                                   uci_function, config, section);
     } else {
         file = amxc_var_get_pathf(&app.parser->config, AMXC_VAR_FLAG_DEFAULT,
                                   "func-return.%s_%s_%s_%s_%s", amxc_string_get(&path, 0),
-                                  uci_function, config, type, GETP_CHAR(args, "match.device"));
+                                  uci_function, config, type, section);
     }
     filename = amxc_var_constcast(cstring_t, file);
 
