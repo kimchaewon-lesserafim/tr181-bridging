@@ -1,5 +1,6 @@
 %config {
     name = "tr181-bridging";
+    mod_name = "mod_nm";
     import-dbg = true;
     dm-eventing-enabled = true;
 
@@ -26,17 +27,42 @@
     };
     trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200,
                    uci-bridging = 200, soc_utils = 200, ioctl-bridging = 200,
-                   subscriptions = 200, vlan-bridging = 200};
+                   subscriptions = 200, vlan-bridging = 200, nm_populate = 200};
+
+    NetModel = "nm_bridge,nm_port,nm_vlanport";
+    nm_bridge = {
+        InstancePath = "Bridging.Bridge.*.Port.",
+        FilterParam = "ManagementPort",
+        FilterValue = "true",
+        Tags = "bridge",
+        Prefix = "bridge-"
+    };
+
+    nm_port = {
+        InstancePath = "Bridging.Bridge.*.Port.",
+        FilterParam = "ManagementPort",
+        FilterValue = "false",
+        Tags = "port",
+        Prefix = "port-"
+    };
+
+    nm_vlanport = {
+        InstancePath = "Bridging.Bridge.*.VLANPort.",
+        Tags = "vlanport",
+        Prefix = "vlanport-"
+    };
 }
 
 requires "NetDev.";
 import "mod-dmext.so";
 import "mod-dmstats.so";
+import "mod-netmodel.so" as "${mod_name}";
 import "${name}.so" as "${name}";
 
 #include "mod_sahtrace.odl";
 include "${definition_file}";
 
 %define {
+    entry-point mod_nm.mod_netmodel_main;
     entry-point tr181-bridging.bridge_main;
 }
