@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.7.0 - 2021-11-04(14:44:56 +0000)
+
+### New
+
+- [tr181-bridging] add guest config to bridging manager
+
 ## Release v1.6.0 - 2021-10-26(13:25:34 +0000)
 
 ### New
