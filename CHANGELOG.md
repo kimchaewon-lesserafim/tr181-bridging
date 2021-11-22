@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.8.0 - 2021-11-22(09:04:14 +0000)
+
+### New
+
+- Use mod_netmodel to populate NetModel with the Port instances
+
 ## Release v1.7.1 - 2021-11-17(10:08:38 +0000)
 
 ### Fixes

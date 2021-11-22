@@ -1,3 +1,9 @@
+tr181-bridging (1.8.0) unstable; urgency=medium
+
+  * Use mod_netmodel to populate NetModel with the Port instances
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 22 Nov 2021 09:04:14 +0000
+
 tr181-bridging (1.7.1) unstable; urgency=medium
 
   * fix filename typo guest default odl
