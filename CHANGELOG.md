@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.8.1 - 2021-11-23(17:16:21 +0000)
+
+### Other
+
+- [ACL] The TR-181 bridging manager must have default acl files configured
+
 ## Release v1.8.0 - 2021-11-22(09:04:14 +0000)
 
 ### New

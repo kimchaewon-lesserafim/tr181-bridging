@@ -1,3 +1,9 @@
+tr181-bridging (1.8.1) unstable; urgency=medium
+
+  * [ACL] The TR-181 bridging manager must have default acl files configured
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 23 Nov 2021 17:16:21 +0000
+
 tr181-bridging (1.8.0) unstable; urgency=medium
 
   * Use mod_netmodel to populate NetModel with the Port instances
