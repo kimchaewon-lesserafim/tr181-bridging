@@ -20,6 +20,7 @@ define install_to
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(1)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
+	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
 endef
 
