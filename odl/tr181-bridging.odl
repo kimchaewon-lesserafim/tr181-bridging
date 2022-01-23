@@ -42,8 +42,8 @@
         InstancePath = "Bridging.Bridge.*.Port.",
         FilterParam = "ManagementPort",
         FilterValue = "false",
-        Tags = "port",
-        Prefix = "port-"
+        Tags = "inbridge",
+        Prefix = "bridgeport-"
     };
 
     nm_vlanport = {
