@@ -1,3 +1,9 @@
+tr181-bridging (1.8.2) unstable; urgency=medium
+
+  * Integrate support for bridging in NetModel
+
+ -- SAH bot <sahbot@softathome.com>  Sun, 23 Jan 2022 20:42:30 +0000
+
 tr181-bridging (1.8.1) unstable; urgency=medium
 
   * [ACL] The TR-181 bridging manager must have default acl files configured
