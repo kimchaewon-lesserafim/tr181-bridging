@@ -29,27 +29,16 @@
                    uci-bridging = 200, soc_utils = 200, ioctl-bridging = 200,
                    subscriptions = 200, vlan-bridging = 200, nm_populate = 200};
 
-    NetModel = "nm_bridge,nm_port,nm_vlanport";
-    nm_bridge = {
-        InstancePath = "Bridging.Bridge.*.Port.",
-        FilterParam = "ManagementPort",
-        FilterValue = "true",
-        Tags = "bridge",
+    NetModel = "nm_bridgeport,nm_vlan";
+    nm_bridgeport = {
+        InstancePath = "Bridging\.Bridge\..*\.Port\.",
+        Tags = "bridgeport",
         Prefix = "bridge-"
     };
-
-    nm_port = {
-        InstancePath = "Bridging.Bridge.*.Port.",
-        FilterParam = "ManagementPort",
-        FilterValue = "false",
-        Tags = "inbridge",
-        Prefix = "bridgeport-"
-    };
-
-    nm_vlanport = {
-        InstancePath = "Bridging.Bridge.*.VLANPort.",
-        Tags = "vlanport",
-        Prefix = "vlanport-"
+    nm_vlan = {
+        InstancePath = "Bridging\.Bridge\..*\.VLANPort\.",
+        Tags = "vlan inbridge netdev",
+        Prefix = "bridgevlan-"
     };
 }
 
