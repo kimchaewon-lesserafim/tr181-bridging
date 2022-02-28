@@ -3,30 +3,33 @@
         instance add ("lan") {
             parameter Enable = true;
             object Port {
-                instance add("bridge") {
+                instance add("lan_bridge") {
                     parameter ManagementPort = true;
                     parameter Enable = true;
                     parameter Name = "br-lan";
                 }
-                instance add("ETH1") {
+                instance add("eth_port0") {
                     parameter Enable = true;
                     parameter Name = "eth1";
+                    parameter LowerLayers = "Device.Ethernet.Interface.2.";
                 }
-                instance add("ETH2") {
+                instance add("eth_port1") {
                     parameter Enable = true;
                     parameter Name = "eth2";
+                    parameter LowerLayers = "Device.Ethernet.Interface.3.";
                 }
-                instance add("ETH3") {
+                instance add("eth_port2") {
                     parameter Enable = true;
                     parameter Name = "eth3";
+                    parameter LowerLayers = "Device.Ethernet.Interface.4.";
                 }
-                instance add("default_wl0") {
+                instance add("wlan_port0") {
                     parameter Enable = true;
                     parameter Name = "wl0";
                     parameter IsWireless = true;
                     parameter WirelessSectionName = "default_wl0";
                 }
-                instance add("default_wl1") {
+                instance add("wlan_port1") {
                     parameter Enable = true;
                     parameter Name = "wl1";
                     parameter IsWireless = true;

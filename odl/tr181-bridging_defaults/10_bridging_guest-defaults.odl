@@ -3,7 +3,7 @@
         instance add ("guest") {
             parameter Enable = true;
             object Port {
-                instance add("GUEST") {
+                instance add("guest_bridge") {
                     parameter ManagementPort = true;
                     parameter Enable = true;
                     parameter Name = "br-guest";
