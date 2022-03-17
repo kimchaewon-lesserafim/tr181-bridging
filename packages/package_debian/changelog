@@ -1,3 +1,9 @@
+tr181-bridging (1.9.2) unstable; urgency=medium
+
+  * Change NetDev subscription from Name to Alias based
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 10:57:23 +0000
+
 tr181-bridging (1.9.1) unstable; urgency=medium
 
   * Disable lcm bridge

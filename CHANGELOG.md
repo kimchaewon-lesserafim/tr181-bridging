@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.9.2 - 2022-03-17(10:57:22 +0000)
+
+### Fixes
+
+- Change NetDev subscription from Name to Alias based
+
 ## Release v1.9.1 - 2022-03-08(13:07:25 +0000)
 
 ### Fixes
