@@ -103,7 +103,7 @@ static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx
     amxc_var_init(&data);
 
     if(ctx != NULL) {
-        amxc_string_setf(&rel_path, "NetDev.Link.[Name==\"%s\"].State", port->netdev_intf);
+        amxc_string_setf(&rel_path, "NetDev.Link.[%s].State", port->netdev_intf);
         rv = amxb_get(ctx, amxc_string_get(&rel_path, 0), 0, &data, 1);
         if(rv != AMXB_STATUS_OK) {
             SAH_TRACEZ_ERROR(ME, "NetDev link[%s] not found", port->netdev_intf);
@@ -158,7 +158,7 @@ void netdev_link_state_subscription_new(port_info_t* port) {
     ctx = amxb_be_who_has("NetDev.Link.");
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "path in search_path('NetDev.Link.[Name==\"%s\"].') && "
+    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
                      "contains('parameters.State')", port->netdev_intf);
     if(port->netdev_status_subscription != NULL) {
         amxb_subscription_delete(&(port->netdev_status_subscription));
@@ -197,7 +197,8 @@ void netdev_new_link_added_subscription(port_info_t* port) {
     ctx = amxb_be_who_has("NetDev.Link.");
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "notification in ['dm:instance-added'] && parameters.Name == '%s'",
+    amxc_string_setf(&expr, "notification == 'dm:instance-added' && path == 'NetDev.Link.' "
+                     "&& parameters.Alias == '%s'",
                      port->netdev_intf);
     amxb_subscription_new(&(port->netdev_new_link_subscription), ctx, "NetDev.Link.",
                           amxc_string_get(&expr, 0), _netdev_new_link_added_cb, port);
