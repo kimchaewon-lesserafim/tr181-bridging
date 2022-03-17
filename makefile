@@ -22,6 +22,7 @@ define install_to
 	$(INSTALL) -d -m 0755 $(1)$(BINDIR)
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(1)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(1)$(INITDIR)/$(COMPONENT)
+	$(INSTALL) -D -p -m 0755 scripts/debug_bridge.sh $(1)/usr/lib/debuginfo/debug_bridge.sh
 endef
 
 define create_changelog
