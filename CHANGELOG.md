@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.0 - 2022-03-17(11:54:23 +0000)
+
+### New
+
+- [getDebugInformation] Install a getdebug information script in the prplOS
+
 ## Release v1.9.2 - 2022-03-17(10:57:22 +0000)
 
 ### Fixes
