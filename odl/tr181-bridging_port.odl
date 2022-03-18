@@ -133,7 +133,7 @@
                 *
                 * @version 1.0
                 */
-                %read-only csv_string LowerLayers {
+                %persistent %read-only csv_string LowerLayers {
                     on action validate call check_maximum_length 1024;
                 }
 
