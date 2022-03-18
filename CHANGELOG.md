@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.1 - 2022-03-18(07:33:31 +0000)
+
+### Fixes
+
+- Make LowerLayers persistent
+
 ## Release v1.10.0 - 2022-03-17(11:54:23 +0000)
 
 ### New
