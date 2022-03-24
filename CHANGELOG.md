@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.2 - 2022-03-24(10:54:38 +0000)
+
+### Changes
+
+- [GetDebugInformation] Add data model debuginfo in component services
+
 ## Release v1.10.1 - 2022-03-18(07:33:31 +0000)
 
 ### Fixes
