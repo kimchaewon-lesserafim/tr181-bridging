@@ -85,6 +85,7 @@ int main(void) {
         cmocka_unit_test(test_add_port),
         cmocka_unit_test(test_remove_port),
         cmocka_unit_test(test_disable_bridge),
+        cmocka_unit_test(test_enable_bridge),
         cmocka_unit_test(test_remove_bridge),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

@@ -352,6 +352,22 @@ void test_disable_bridge(UNUSED void** state) {
     amxc_var_clean(&ret);
 }
 
+void test_enable_bridge(UNUSED void** state) {
+    amxc_var_t ret;
+    amxc_var_t* data;
+
+    amxc_var_init(&ret);
+    dummy_set_file(UCI_SET, "../common/data/uci_set_network_guest_enabled.json", "network_guest");
+    data = dummy_read_json_from_file("test_data/test_guest_bridge.json");
+    assert_non_null(data);
+
+    assert_int_equal(amxm_execute_function("target_module", "bridge-ctrl", "enable-bridge", data, &ret), 0);
+
+    read_sig_alarm();
+    amxc_var_delete(&data);
+    amxc_var_clean(&ret);
+}
+
 void test_remove_bridge(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* data;

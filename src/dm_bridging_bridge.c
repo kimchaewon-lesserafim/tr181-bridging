@@ -279,6 +279,7 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
     bridge->bridge_obj = bridge_obj;
     // Save bridge in the bridge instance priv so we can use it later
     bridge->bridge_obj->priv = bridge;
+
     SAH_TRACEZ_INFO(ME, "new bridge %s added",
                     amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
 

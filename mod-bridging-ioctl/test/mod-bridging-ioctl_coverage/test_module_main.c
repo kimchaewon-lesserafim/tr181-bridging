@@ -84,6 +84,7 @@ int main(void) {
         cmocka_unit_test(test_get_config),
         cmocka_unit_test(test_add_bridge),
         cmocka_unit_test(test_disable_bridge),
+        cmocka_unit_test(test_enable_bridge),
         cmocka_unit_test(test_remove_bridge),
         cmocka_unit_test(test_add_port),
         cmocka_unit_test(test_remove_port),

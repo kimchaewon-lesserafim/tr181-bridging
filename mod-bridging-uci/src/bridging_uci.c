@@ -121,9 +121,9 @@ exit:
     return rv;
 }
 
-static int disable_bridge(UNUSED const char* function_name,
-                          amxc_var_t* args,
-                          amxc_var_t* ret) {
+static int set_bridge_disabled(amxc_var_t* args,
+                               amxc_var_t* ret,
+                               bool disabled) {
     int rv = -1;
     amxc_var_t uci_args;
     amxc_var_t* values = NULL;
@@ -136,7 +136,7 @@ static int disable_bridge(UNUSED const char* function_name,
     amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &uci_args, "section", bridge_name);
     values = amxc_var_add_key(amxc_htable_t, &uci_args, "values", NULL);
-    amxc_var_add_key(bool, values, "disabled", true);
+    amxc_var_add_key(bool, values, "disabled", disabled);
 
     rv = uci_call("set", &uci_args, ret);
 
@@ -144,6 +144,18 @@ exit:
     amxc_var_clean(&uci_args);
     free(bridge_name);
     return rv;
+}
+
+static int enable_bridge(UNUSED const char* function_name,
+                         amxc_var_t* args,
+                         amxc_var_t* ret) {
+    return set_bridge_disabled(args, ret, false);
+}
+
+static int disable_bridge(UNUSED const char* function_name,
+                          amxc_var_t* args,
+                          amxc_var_t* ret) {
+    return set_bridge_disabled(args, ret, true);
 }
 
 static int remove_bridge(UNUSED const char* function_name,
@@ -223,6 +235,7 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
     amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
+    amxm_module_add_function(mod, "enable-bridge", enable_bridge);
     amxm_module_add_function(mod, "disable-bridge", disable_bridge);
     amxm_module_add_function(mod, "remove-bridge", remove_bridge);
     amxm_module_add_function(mod, "add-port", add_port);

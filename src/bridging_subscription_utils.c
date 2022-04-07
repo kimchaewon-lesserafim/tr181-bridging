@@ -142,6 +142,10 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
         }
     }
 
+    if(amxd_object_get_value(bool, port->port_obj, "Enable", NULL)) {
+        mod_bridge_port_add(port);
+    }
+
 exit:
     return;
 }

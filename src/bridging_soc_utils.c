@@ -115,17 +115,14 @@ static const char* bridging_get_vlan_ctrl(amxd_object_t* bridge) {
 
 static void mod_bridging_build_port_data_struct(port_info_t* port, amxc_var_t* data) {
     amxc_var_t* params = NULL;
-    int netdev_index = -1;
     bridge_info_t* bridge = (bridge_info_t*) port->bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
     when_str_empty(bridge->bridge_name, exit);
     when_str_empty(port->netdev_intf, exit);
 
-    netdev_index = if_nametoindex(port->netdev_intf);
 
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
-    amxc_var_add_key(int32_t, data, "netdev_index", netdev_index);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(port->port_obj, params, amxd_dm_access_protected);
     amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(params, "Name"));
@@ -136,17 +133,13 @@ exit:
 
 static void mod_bridging_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_var_t* data) {
     amxc_var_t* params = NULL;
-    int netdev_index = -1;
     bridge_info_t* bridge = (bridge_info_t*) vlanport->bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
     when_str_empty(bridge->bridge_name, exit);
     when_str_empty(vlanport->vlanport_name, exit);
 
-    netdev_index = if_nametoindex(vlanport->vlanport_name);
-
     amxc_var_set_type(data, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
-    amxc_var_add_key(int32_t, data, "netdev_index", netdev_index);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(vlanport->port_obj, params, amxd_dm_access_protected);
     amxc_var_add_key(cstring_t, data, "port_name", vlanport->vlanport_name);

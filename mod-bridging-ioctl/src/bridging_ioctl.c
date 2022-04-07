@@ -82,16 +82,14 @@ static int port_ioctl(amxc_var_t* args, unsigned long command) {
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
     const cstring_t port_name = GETP_CHAR(args, "parameters.Name");
-    int netdev_index = GETP_INT32(args, "netdev_index");
 
     when_str_empty_trace(bridge_name, exit, ERROR, "port not added/removed, no bridge name given");
     when_str_empty_trace(port_name, exit, ERROR, "port not added/removed, no port name given");
-    when_false_trace((netdev_index > 0), exit, ERROR, "port not added/removed, interface index unknown");
 
     struct ifreq ifreq;
     strncpy(ifreq.ifr_name, bridge_name, IF_NAMESIZE);
     ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
-    ifreq.ifr_ifindex = netdev_index;
+    ifreq.ifr_ifindex = if_nametoindex(port_name);
 
     switch(command) {
     case BRCTL_ADD_IF:
@@ -118,18 +116,24 @@ exit:
     return rv;
 }
 
-static int bridge_setDown(const cstring_t bridge_name) {
+static int bridge_set_status(const cstring_t bridge_name, bool up) {
     int rv = -1;
     struct ifreq ifreq;
     strncpy(ifreq.ifr_name, bridge_name, IF_NAMESIZE);
     ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
-    SAH_TRACEZ_INFO(ME, "Set bridge \"%s\" down", bridge_name);
+    SAH_TRACEZ_INFO(ME, "Set bridge \"%s\" %s", bridge_name, up ? "up" : "down");
     if(ioctl(bridgefd, SIOCGIFFLAGS, &ifreq) == -1) {
         SAH_TRACEZ_ERROR(ME, "Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
         rv = 2;
         goto exit;
     }
-    ifreq.ifr_flags &= ~IFF_UP;
+
+    if(up) {
+        ifreq.ifr_flags |= IFF_UP;
+    } else {
+        ifreq.ifr_flags &= ~IFF_UP;
+    }
+
     if(ioctl(bridgefd, SIOCSIFFLAGS, &ifreq) == -1) {
         SAH_TRACEZ_ERROR(ME, "Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
         rv = 3;
@@ -138,6 +142,14 @@ static int bridge_setDown(const cstring_t bridge_name) {
     rv = 0;
 exit:
     return rv;
+}
+
+static int bridge_setDown(const cstring_t bridge_name) {
+    return bridge_set_status(bridge_name, false);
+}
+
+static int bridge_setUp(const cstring_t bridge_name) {
+    return bridge_set_status(bridge_name, true);
 }
 
 static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
@@ -156,8 +168,6 @@ static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
         break;
     case BRCTL_DEL_BRIDGE:
         SAH_TRACEZ_INFO(ME, "Destroy bridge \"%s\"", bridge_name);
-        rv = bridge_setDown(bridge_name);
-        when_failed_trace(rv, exit, ERROR, "failed to bring bridge down before removing");
         rv = ioctl(bridgefd, SIOCBRDELBR, bridge_name);
         if(rv < 0) {
             SAH_TRACEZ_ERROR(ME, "Destroy bridge \"%s\" failed: %d (%s)",
@@ -192,13 +202,29 @@ exit:
     return rv;
 }
 
+static int enable_bridge(UNUSED const char* function_name,
+                         amxc_var_t* args,
+                         UNUSED amxc_var_t* ret) {
+    int rv = -1;
+    const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
+    when_str_empty_trace(bridge_name, exit, ERROR, "bridge not enabled, no name given");
+    when_null_trace(args, exit, ERROR, "can not enable bridge, no information provided");
+
+    rv = bridge_setUp(bridge_name);
+
+exit:
+    return rv;
+}
+
 static int disable_bridge(UNUSED const char* function_name,
                           amxc_var_t* args,
                           UNUSED amxc_var_t* ret) {
     int rv = -1;
-
+    const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
+    when_str_empty_trace(bridge_name, exit, ERROR, "bridge not disabled, no name given");
     when_null_trace(args, exit, ERROR, "can not disable bridge, no information provided");
-    rv = bridge_brioctl(args, BRCTL_DEL_BRIDGE);
+
+    rv = bridge_setDown(bridge_name);
 
 exit:
     return rv;
@@ -222,7 +248,6 @@ static int add_port(UNUSED const char* function_name,
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not add port, no information provided");
-    when_false_trace(GETP_INT32(args, "netdev_index") > 0, exit, ERROR, "no netdev index provided");
     if(GETP_BOOL(args, "parameters.ManagementPort")) {
         SAH_TRACEZ_INFO(ME, "not adding management port as bridge interface");
         rv = 0;
@@ -240,7 +265,6 @@ static int remove_port(UNUSED const char* function_name,
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not remove port, no information provided");
-    when_false_trace(GETP_INT32(args, "netdev_index") > 0, exit, ERROR, "no netdev index provided");
     rv = port_ioctl(args, BRCTL_DEL_IF);
 
 exit:
@@ -256,6 +280,7 @@ static AMXM_CONSTRUCTOR bridging_ioctl_start(void) {
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
     amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
+    amxm_module_add_function(mod, "enable-bridge", enable_bridge);
     amxm_module_add_function(mod, "disable-bridge", disable_bridge);
     amxm_module_add_function(mod, "remove-bridge", remove_bridge);
     amxm_module_add_function(mod, "add-port", add_port);

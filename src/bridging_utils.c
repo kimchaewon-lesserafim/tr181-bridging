@@ -80,10 +80,11 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
     port_info_t* port = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get port object");
-    when_null_trace(instance->priv, exit, INFO, "object %s has no private data", instance->name);
+    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
 
     port = (port_info_t*) instance->priv;
     mod_bridge_port_add(port);
+    netdev_link_state_subscription_new(port);
 
 exit:
     return 0;
@@ -113,6 +114,24 @@ static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
 
     port = (port_info_t*) instance->priv;
     netdev_link_state_subscription_delete(port);
+
+exit:
+    return 0;
+}
+
+static int _port_subscription_start_cb(UNUSED amxd_object_t* templ,
+                                       amxd_object_t* instance,
+                                       UNUSED void* priv) {
+    port_info_t* port = NULL;
+    bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
+    when_null_trace(instance, exit, ERROR, "could not get port object");
+    when_null_trace(instance->priv, exit, ERROR, "object has no private data");
+
+    port = (port_info_t*) instance->priv;
+    if(enabled && (port->netdev_status_subscription == NULL)) {
+        SAH_TRACEZ_INFO(ME, "creating a new subscription on the NetDev status");
+        netdev_link_state_subscription_new(port);
+    }
 
 exit:
     return 0;
@@ -270,7 +289,6 @@ void mod_bridge_port_add(port_info_t* port) {
         bridging_update_port_status(port, PORT_STATUS_ERROR);
         goto exit;
     }
-    netdev_link_state_subscription_new(port);
 
 exit:
     return;
@@ -328,6 +346,11 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
     bridge_status_t bridge_status = BRIDGE_ERROR;
+    bridge_info_t* bridge = NULL;
+
+    when_null_trace(bridge_obj, exit, ERROR, "bridge object is NULL");
+    when_null_trace(bridge_obj->priv, exit, ERROR, "bridge private data is NULL");
+    bridge = (bridge_info_t*) bridge_obj->priv;
 
     if(bridge_enabled) {
         if(bridge_has_valid_mp(bridge_obj)) {
@@ -344,7 +367,15 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     switch(bridge_status) {
     case BRIDGE_ENABLED:
         if(!was_enabled) {
-            rv = mod_bridge_add_full(bridge_obj);
+            if(!bridge->added) {
+                rv = mod_bridge_add(bridge_obj);
+                if(rv != 0) {
+                    SAH_TRACEZ_ERROR(ME, "Failed to add bridge, rv = %d", rv);
+                    break;
+                }
+                bridge->added = true;
+            }
+            rv = mod_bridge_enable(bridge_obj);
             break;
         }
         rv = 0;
@@ -370,6 +401,8 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     }
 
     bridging_update_bridge_status(bridge_obj, bridge_status);
+
+exit:
     return bridge_status;
 }
 
@@ -516,10 +549,10 @@ exit:
 }
 
 /**
- * @brief Call the bridging module to add a bridge and all of its the ports
+ * @brief Call the bridging module to add a bridge and all of its ports
  * @param bridge_obj the bridge object pointer
  */
-int mod_bridge_add_full(amxd_object_t* bridge_obj) {
+int mod_bridge_add(amxd_object_t* bridge_obj) {
     int rv = -1;
     amxd_object_t* port_obj = NULL;
     amxd_object_t* vlanport_obj = NULL;
@@ -533,6 +566,19 @@ int mod_bridge_add_full(amxd_object_t* bridge_obj) {
     amxd_object_for_all(vlanport_obj, "[Enable == true]", _vlanport_add_cb, NULL);
 
 exit:
+    return rv;
+}
+
+/**
+ * @brief Call the bridging module to enable a bridge
+ * @param bridge_obj the bridge object pointer
+ */
+int mod_bridge_enable(amxd_object_t* bridge_obj) {
+    int rv = -1;
+    amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
+    amxd_object_for_all(port_templ_obj, "*", _port_subscription_start_cb, NULL);
+
+    rv = mod_bridging_execute_bridge_function("enable-bridge", bridge_obj);
     return rv;
 }
 
@@ -554,7 +600,16 @@ int mod_bridge_disable(amxd_object_t* bridge_obj) {
  * @param bridge_obj the bridge object pointer
  */
 void mod_bridge_remove(amxd_object_t* bridge_obj) {
+    bridge_info_t* bridge = NULL;
     mod_bridging_execute_bridge_function("remove-bridge", bridge_obj);
+    when_null(bridge_obj, exit);
+    when_null(bridge_obj->priv, exit);
+
+    bridge = (bridge_info_t*) bridge_obj->priv;
+    bridge->added = false;
+
+exit:
+    return;
 }
 
 /**

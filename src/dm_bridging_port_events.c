@@ -227,8 +227,10 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     set_lower_layer(bridge_obj);
 
-    if(GETP_BOOL(data, "parameters.Enable") &&
-       (bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED)) {
+    if(GETP_BOOL(data, "parameters.Enable")) {
+        if(bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED) {
+            netdev_link_state_subscription_new(port);
+        }
         mod_bridge_port_add(port);
     }
 
@@ -333,9 +335,12 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
 
     bridge_status = bridge_check_and_apply_config(port->bridge_obj);
-    if(GETP_BOOL(data, "parameters.Enable.to") && (bridge_status == BRIDGE_ENABLED)) {
+    if(GETP_BOOL(data, "parameters.Enable.to")) {
         mod_bridge_port_add(port);
-    } else if(!GETP_BOOL(data, "parameters.Enable.to")) {
+        if(bridge_status == BRIDGE_ENABLED) {
+            netdev_link_state_subscription_new(port);
+        }
+    } else {
         mod_bridge_port_remove(port);
     }
 
