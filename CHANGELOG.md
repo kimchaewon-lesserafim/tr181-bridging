@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.4 - 2022-04-19(12:03:17 +0000)
+
+### Changes
+
+- [Ethernet Manager] Vlan Interfaces are not up after creation
+
 ## Release v1.10.3 - 2022-04-07(05:26:42 +0000)
 
 ### Changes
