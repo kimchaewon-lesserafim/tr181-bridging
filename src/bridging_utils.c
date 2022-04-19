@@ -73,6 +73,7 @@
 #include "bridging_subscription_utils.h"
 
 #define ME "bridging"
+#define str_empty(x) ((x == NULL) || (*x == '\0'))
 
 static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
@@ -203,6 +204,89 @@ exit:
     return config_is_valid;
 }
 
+static void vlan_port_netdevname_updated(const char* sig,
+                                         const amxc_var_t* data,
+                                         void* priv) {
+    vlanport_info_t* vlanport = (vlanport_info_t*) priv;
+    const char* new_name = NULL;
+    when_null_trace(vlanport, exit, ERROR, "Private data is NULL");
+
+    // Check if query is opened correctly
+    if(amxc_var_is_null(data)) {
+        if(strcmp(sig, "Resolver") == 0) {
+            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
+            netmodel_closeQuery(vlanport->query);
+            vlanport->query = NULL;
+        }
+        goto exit;
+    }
+
+    new_name = amxc_var_constcast(cstring_t, data);
+    when_null_trace(new_name, exit, ERROR, "Received NULL instead of a string");
+    SAH_TRACEZ_INFO(ME, "VLAN Port netdev name changing from %s to %s",
+                    vlanport->port_name != NULL ? vlanport->port_name : "", new_name);
+
+    if(!str_empty(vlanport->port_name)) {
+        // We have a port name
+        if(str_empty(new_name) || (strcmp(vlanport->port_name, new_name) != 0)) {
+            // The new name is empty or different than the current one -> remove current vlan
+            mod_vlan_execute_function("destroy-vlan", vlanport);
+            free(vlanport->port_name);
+            vlanport->port_name = NULL;
+        } else {
+            // The new name is identical to the current one -> do nothing
+            goto exit;
+        }
+    }
+
+    // The current name will always be empty at this point (was empty or we just cleared it)
+    // If the new name is not empty -> set it and create the vlan
+    if(!str_empty(new_name)) {
+        vlanport->port_name = strdup(new_name);
+        mod_vlan_execute_function("create-vlan", vlanport);
+        mod_bridging_execute_vlanport_function("add-port", vlanport);
+    }
+
+exit:
+    return;
+}
+
+static int vlan_create_nm_query(vlanport_info_t* vlanport) {
+    int rv = -1;
+    char* port = amxd_object_get_value(cstring_t, vlanport->vlanport_obj, "Port", NULL);
+    when_null_trace(port, exit, ERROR, "Failed to get Port parameter for %s", vlanport->port_name);
+
+    if(vlanport->query != NULL) {
+        netmodel_closeQuery(vlanport->query);
+        vlanport->query = NULL;
+    }
+
+    vlanport->query = netmodel_openQuery_getFirstParameter(port,
+                                                           "bridging-manager",
+                                                           "NetDevName",
+                                                           "netdev-bound",
+                                                           "down",
+                                                           vlan_port_netdevname_updated,
+                                                           vlanport);
+
+    when_null_trace(vlanport->query, exit, ERROR,
+                    "Failed to create netmodel query for NetDevName on intf %s", port);
+    rv = 0;
+
+exit:
+    free(port);
+    return rv;
+}
+
+static void vlan_close_nm_query(vlanport_info_t* vlanport) {
+    netmodel_closeQuery(vlanport->query);
+    vlanport->query = NULL;
+    free(vlanport->port_name);
+    vlanport->port_name = NULL;
+}
+
 bool vlanport_config_valid(vlanport_info_t* vlanport) {
     bool config_is_valid = false;
     amxc_var_t bridge_params;
@@ -316,8 +400,7 @@ exit:
 void mod_bridge_vlanport_add(vlanport_info_t* vlanport) {
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     if(vlanport_config_valid(vlanport)) {
-        when_failed(mod_vlan_execute_function("create-vlan", vlanport), exit);
-        mod_bridging_execute_vlanport_function("add-port", vlanport);
+        vlan_create_nm_query(vlanport);
     }
 
 exit:
@@ -332,6 +415,7 @@ void mod_bridge_vlanport_remove(vlanport_info_t* vlanport) {
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     mod_bridging_execute_vlanport_function("remove-port", vlanport);
     mod_vlan_execute_function("destroy-vlan", vlanport);
+    vlan_close_nm_query(vlanport);
 
 exit:
     return;
@@ -541,6 +625,7 @@ amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
     }
 
     free((*vlanport)->vlanport_name);
+    free((*vlanport)->port_name);
     free(*vlanport);
     *vlanport = NULL;
 

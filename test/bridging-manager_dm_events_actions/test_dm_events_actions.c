@@ -94,6 +94,7 @@ static amxb_bus_ctx_t* bus_ctx = NULL;
 static const char* odl_config = "mock.odl";
 static const char* odl_defs = "../../odl/tr181-bridging_definition.odl";
 static const char* odl_mock_netdev = "mock_netdev_dm.odl";
+static const char* odl_mock_netmodel = "../common/mock_netmodel.odl";
 
 #define STD_802_1D_2004         "802.1D-2004"
 #define STD_802_1Q_2005         "802.1Q-2005"
@@ -124,6 +125,7 @@ int test_dm_setup(UNUSED void** state) {
     amxb_register(bus_ctx, &dm);
 
     assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netdev, root_obj), 0);
+    assert_int_equal(amxo_parser_parse_file(&parser, odl_mock_netmodel, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_config, root_obj), 0);
     assert_int_equal(amxo_parser_parse_file(&parser, odl_defs, root_obj), 0);
 

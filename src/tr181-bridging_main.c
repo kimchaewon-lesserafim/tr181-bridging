@@ -196,6 +196,8 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     bridging.parser = parser;
     const char* mod_preload = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-preload");
 
+    when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel");
+
     // Defaults or saved odl will be loaded here instead of in de tr181-bridging odl
     // This makes sure that the events for the defaults are only called when the plugin is started
     // and not while it is waiting on a required object from an other plugin (NetDev.)
@@ -216,6 +218,7 @@ static int bridging_clean(void) {
     bridging.parser = NULL;
 
     amxm_close_all();
+    netmodel_cleanup();
 
     SAH_TRACEZ_INFO(ME, "Bridging manager stop");
 

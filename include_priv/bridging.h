@@ -84,6 +84,8 @@ extern "C"
 
 #include <amxm/amxm.h>
 
+#include <netmodel/client.h>
+
 // Defines for port status' manually used in this code
 #define PORT_STATUS_DOWN "down"
 #define PORT_STATUS_ERROR "Error"
@@ -140,6 +142,8 @@ typedef struct _vlanport_info {
     amxd_object_t* vlan_obj;                            // pointer to Bridging.Bridge.{i}.VLAN.{j}
     amxd_object_t* vlanport_obj;                        // pointer to Bridging.Bridge.{i}.VLANPort.{j}
     char* vlanport_name;                                // user friendly name for the vlan
+    netmodel_query_t* query;                            // netmodel query for the Port netdev name
+    char* port_name;                                    // netdev name of the Port used for this VLAN
 } vlanport_info_t;
 
 typedef enum _bridge_status {
