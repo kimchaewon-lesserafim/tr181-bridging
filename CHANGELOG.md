@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.5 - 2022-04-21(12:31:33 +0000)
+
+### Changes
+
+- Use netmodel Query to listen on LowerLayer updates
+
 ## Release v1.10.4 - 2022-04-19(12:03:17 +0000)
 
 ### Changes
