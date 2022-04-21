@@ -68,6 +68,8 @@ extern "C"
 {
 #endif
 
+#define str_empty(x) ((x == NULL) || (*x == '\0'))
+
 bool vlanport_config_valid(vlanport_info_t* vlanport);
 bool bridge_is_enabled(amxd_object_t* bridge_obj);
 amxd_object_t* get_object_from_device_path(const char* device_path);

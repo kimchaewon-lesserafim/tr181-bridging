@@ -171,24 +171,26 @@ void test_port_create(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port");
-    amxd_trans_add_inst(&trans, 0, "ETH0");
-    amxd_trans_set_cstring_t(&trans, "Name", "eth0");
-    amxd_trans_set_bool(&trans, "Enable", true);
-    amxd_trans_set_bool(&trans, "ManagementPort", true);
-    amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "bridge");
     amxd_trans_set_cstring_t(&trans, "Name", "br-lan");
+    amxd_trans_set_bool(&trans, "ManagementPort", true);
+    amxd_trans_set_bool(&trans, "Enable", true);
+    amxd_trans_select_pathf(&trans, ".^");
+    amxd_trans_add_inst(&trans, 0, "ETH0");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.something.");
     amxd_trans_set_bool(&trans, "Enable", true);
     amxd_trans_select_pathf(&trans, ".^");
     amxd_trans_add_inst(&trans, 0, "NO_NETDEV_LINK");
     amxd_trans_set_cstring_t(&trans, "Name", "no_netdev_link");
     amxd_trans_select_pathf(&trans, ".^");
-    amxd_trans_add_inst(&trans, 0, "test_no_name");
+    set_query_getResult_value("eth0");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 }
 
+#if 0
+// This scenario is not supported using netmodel queries for lowerlayers
 void test_managementport(UNUSED void** state) {
     amxd_trans_t trans;
 
@@ -218,6 +220,7 @@ void test_managementport(UNUSED void** state) {
     amxd_trans_clean(&trans);
     handle_events();
 }
+#endif
 
 void test_bridge_change(UNUSED void** state) {
     amxd_trans_t trans;
@@ -445,6 +448,9 @@ void test_port_status(UNUSED void** state) {
     assert_string_equal(intf_status, "Down");
     free(intf_status);
 
+    // Check port Enable parameter
+    assert_true(amxd_object_get_value(bool, obj, "Enable", NULL));
+
     // Set netdev status to up, this will be the initial state
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "NetDev.Link.1.");
@@ -469,7 +475,7 @@ void test_port_status(UNUSED void** state) {
     handle_events();
 
     // make sure the bridge status is enabled or else the port status will remain down
-    assert_int_equal(amxd_object_get_value(bool, bridge_obj, "Enable", NULL), 1);
+    assert_true(amxd_object_get_value(bool, bridge_obj, "Enable", NULL));
     bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
     assert_string_equal(bridge_status, "Enabled");
     free(bridge_status);
@@ -499,7 +505,7 @@ void test_port_add_enabled(UNUSED void** state) {
     char* bridge_status = NULL;
 
     bridge_obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge.");
-    assert_int_equal(amxd_object_get_value(bool, bridge_obj, "Enable", NULL), 1);
+    assert_true(amxd_object_get_value(bool, bridge_obj, "Enable", NULL));
     bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
     assert_string_equal(bridge_status, "Enabled");
     free(bridge_status);
@@ -509,43 +515,12 @@ void test_port_add_enabled(UNUSED void** state) {
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.");
     amxd_trans_add_inst(&trans, 0, "ETH1");
     amxd_trans_set_cstring_t(&trans, "Name", "eth1");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.test_intf.eth1.");
     amxd_trans_set_bool(&trans, "Enable", true);
+    set_query_getResult_value("");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
-}
-
-void test_new_netdev_link_added(UNUSED void** state) {
-    amxd_trans_t trans;
-    amxd_object_t* link_obj = NULL;
-    amxd_object_t* obj = NULL;
-
-    link_obj = amxd_dm_findf(&dm, "NetDev.Link.[Name == 'eth1']");
-    assert_null(link_obj);
-
-    obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge.Port.ETH1");
-    assert_non_null(obj);
-    char* port_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_non_null(port_status);
-    assert_string_equal(port_status, "Error");
-    free(port_status);
-
-    // This interface should not yet exist in netdev
-    amxd_trans_init(&trans);
-    amxd_trans_select_pathf(&trans, "NetDev.Link.");
-    amxd_trans_add_inst(&trans, 0, "eth1");
-    amxd_trans_set_cstring_t(&trans, "Name", "eth1");
-    amxd_trans_set_cstring_t(&trans, "State", "up");
-    amxd_trans_set_int32_t(&trans, "Index", 2);
-    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
-    amxd_trans_clean(&trans);
-    handle_events();
-
-    port_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_non_null(port_status);
-    assert_string_equal(port_status, "Up");
-    free(port_status);
-
 }
 
 void test_invalid_bridge(UNUSED void** state) {

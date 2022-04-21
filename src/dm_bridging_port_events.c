@@ -118,6 +118,8 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
 
     if(!amxc_llist_is_empty(&paths)) {
         amxc_string_join_llist(&lower_layer_string, &paths, ',');
+        // Make sure that paths are prepended with "Device."
+        amxc_string_replace(&lower_layer_string, "Bridging", "Device.Bridging", UINT32_MAX);
         lower_layer = amxc_string_get(&lower_layer_string, 0);
     }
 
@@ -199,6 +201,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     amxd_object_t* bridge_obj = NULL;
     amxd_object_t* port_obj = NULL;
     const char* intf_name = NULL;
+    bool is_mgmt_port = false;
 
     port_templ_obj = amxd_dm_signal_get_object(dm, data);
     when_null_trace(port_templ_obj, exit, ERROR, "could not get port template object");
@@ -212,26 +215,24 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     SAH_TRACEZ_INFO(ME, "a port was added to the datamodel");
     intf_name = GETP_CHAR(data, "parameters.Name");
-    if(!intf_name || !*intf_name) {
-        SAH_TRACEZ_ERROR(ME, "interface name can not be null or empty");
-        goto exit;
-    }
+    is_mgmt_port = GETP_BOOL(data, "parameters.ManagementPort");
 
-    rv = port_info_new(&port, bridge_obj, intf_name);
+    rv = port_info_new(&port, bridge_obj, is_mgmt_port ? intf_name : NULL);
     when_failed(rv, exit);
 
     port->port_obj = port_obj;
     port->port_obj->priv = port;
     port_type(port, GETP_CHAR(data, "parameters.Type"));
-    netdev_new_link_added_subscription(port);
 
     set_lower_layer(bridge_obj);
 
     if(GETP_BOOL(data, "parameters.Enable")) {
-        if(bridge_check_and_apply_config(bridge_obj) == BRIDGE_ENABLED) {
-            netdev_link_state_subscription_new(port);
+        if(is_mgmt_port) {
+            netdev_new_link_added_subscription(port);
+            bridge_check_and_apply_config(bridge_obj);
+        } else {
+            mod_bridge_port_add(port);
         }
-        mod_bridge_port_add(port);
     }
 
 exit:
@@ -325,7 +326,6 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
-    bridge_status_t bridge_status = BRIDGE_ERROR;
 
     port_obj = amxd_dm_signal_get_object(dm, data);
     when_null_trace(port_obj, exit, ERROR, "could not get port object");
@@ -334,12 +334,11 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     port = (port_info_t*) port_obj->priv;
     when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
 
-    bridge_status = bridge_check_and_apply_config(port->bridge_obj);
+    bridge_check_and_apply_config(port->bridge_obj);
+
+    when_true(amxd_object_get_value(bool, port_obj, "ManagementPort", NULL), exit);
     if(GETP_BOOL(data, "parameters.Enable.to")) {
         mod_bridge_port_add(port);
-        if(bridge_status == BRIDGE_ENABLED) {
-            netdev_link_state_subscription_new(port);
-        }
     } else {
         mod_bridge_port_remove(port);
     }
@@ -361,6 +360,7 @@ void _bridging_port_type_changed(UNUSED const char* const sig_name,
     port = (port_info_t*) port_obj->priv;
     when_null_trace(port->bridge_obj, exit, ERROR, "bridge object is NULL");
 
+    when_true(amxd_object_get_value(bool, port_obj, "ManagementPort", NULL), exit);
     port_type(port, GETP_CHAR(data, "parameters.Type.to"));
     if(port->port_type == VLAN_UNAWARE_PORT) {
         mod_bridge_port_add(port);
@@ -384,6 +384,26 @@ void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
     amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
 
     amxc_string_clean(&spath);
+}
+
+void _bridging_port_lower_layers_changed(UNUSED const char* const sig_name,
+                                         const amxc_var_t* const data,
+                                         UNUSED void* const priv) {
+    amxd_object_t* port_obj = NULL;
+    port_info_t* port = NULL;
+
+    port_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+    when_null_trace(port_obj, exit, ERROR, "could not get port object");
+    when_null_trace(port_obj->priv, exit, ERROR, "object has no private data");
+
+    when_true(amxd_object_get_value(bool, port_obj, "ManagementPort", NULL), exit);
+
+    port = (port_info_t*) port_obj->priv;
+    mod_bridge_port_remove(port);
+    mod_bridge_port_add(port);
+
+exit:
+    return;
 }
 
 void _bridging_port_not_implemented(UNUSED const char* const sig_name,

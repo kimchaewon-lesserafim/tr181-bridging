@@ -73,7 +73,6 @@
 #include "bridging_subscription_utils.h"
 
 #define ME "bridging"
-#define str_empty(x) ((x == NULL) || (*x == '\0'))
 
 static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
@@ -204,6 +203,37 @@ exit:
     return config_is_valid;
 }
 
+static int create_nm_query(netmodel_query_t** query, const char* intf, netmodel_callback_t fn, void* priv) {
+    int rv = -1;
+
+    if(*query != NULL) {
+        netmodel_closeQuery(*query);
+        *query = NULL;
+    }
+
+    *query = netmodel_openQuery_getFirstParameter(intf,
+                                                  "bridging-manager",
+                                                  "NetDevName",
+                                                  "netdev-bound",
+                                                  netmodel_traverse_down,
+                                                  fn,
+                                                  priv);
+
+    when_null_trace(*query, exit, ERROR,
+                    "Failed to create netmodel query for NetDevName on intf %s", intf);
+    rv = 0;
+
+exit:
+    return rv;
+}
+
+static void close_nm_query(netmodel_query_t** query, char** intf_name) {
+    netmodel_closeQuery(*query);
+    *query = NULL;
+    free(*intf_name);
+    *intf_name = NULL;
+}
+
 static void vlan_port_netdevname_updated(const char* sig,
                                          const amxc_var_t* data,
                                          void* priv) {
@@ -258,22 +288,7 @@ static int vlan_create_nm_query(vlanport_info_t* vlanport) {
     char* port = amxd_object_get_value(cstring_t, vlanport->vlanport_obj, "Port", NULL);
     when_null_trace(port, exit, ERROR, "Failed to get Port parameter for %s", vlanport->port_name);
 
-    if(vlanport->query != NULL) {
-        netmodel_closeQuery(vlanport->query);
-        vlanport->query = NULL;
-    }
-
-    vlanport->query = netmodel_openQuery_getFirstParameter(port,
-                                                           "bridging-manager",
-                                                           "NetDevName",
-                                                           "netdev-bound",
-                                                           "down",
-                                                           vlan_port_netdevname_updated,
-                                                           vlanport);
-
-    when_null_trace(vlanport->query, exit, ERROR,
-                    "Failed to create netmodel query for NetDevName on intf %s", port);
-    rv = 0;
+    rv = create_nm_query(&(vlanport->query), port, vlan_port_netdevname_updated, vlanport);
 
 exit:
     free(port);
@@ -281,10 +296,82 @@ exit:
 }
 
 static void vlan_close_nm_query(vlanport_info_t* vlanport) {
-    netmodel_closeQuery(vlanport->query);
-    vlanport->query = NULL;
-    free(vlanport->port_name);
-    vlanport->port_name = NULL;
+    close_nm_query(&(vlanport->query), &(vlanport->port_name));
+}
+
+static void port_netdevname_updated(const char* sig,
+                                    const amxc_var_t* data,
+                                    void* priv) {
+    port_info_t* port = (port_info_t*) priv;
+    const char* new_name = NULL;
+    when_null_trace(port, exit, ERROR, "Private data is NULL");
+
+    // Check if query is opened correctly
+    if(amxc_var_is_null(data)) {
+        if(strcmp(sig, "Resolver") == 0) {
+            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
+            netmodel_closeQuery(port->query);
+            port->query = NULL;
+        }
+        bridging_update_port_status(port, PORT_STATUS_ERROR);
+        goto exit;
+    }
+
+    new_name = amxc_var_constcast(cstring_t, data);
+    when_null_trace(new_name, exit, ERROR, "Received NULL instead of a string");
+    SAH_TRACEZ_INFO(ME, "Port interface netdev name changing from %s to %s",
+                    port->netdev_intf != NULL ? port->netdev_intf : "", new_name);
+
+    if(!str_empty(port->netdev_intf)) {
+        // We have an intf name
+        if(str_empty(new_name) || (strcmp(port->netdev_intf, new_name) != 0)) {
+            // The new name is empty or different than the current one -> remove port
+            mod_bridging_execute_port_function("remove-port", port);
+            netdev_link_state_subscription_delete(port);
+            free(port->netdev_intf);
+            port->netdev_intf = NULL;
+        } else {
+            // The new name is identical to the current one -> do nothing
+            goto exit;
+        }
+    }
+
+    bridging_update_port_name(port, new_name);
+    // The current name will always be empty at this point (was empty or we just cleared it)
+    // If the new name is not empty -> set it and add the port
+    if(!str_empty(new_name)) {
+        port->netdev_intf = strdup(new_name);
+        if(mod_bridging_execute_port_function("add-port", port) != 0) {
+            bridging_update_port_status(port, PORT_STATUS_ERROR);
+            goto exit;
+        }
+        if(bridge_is_enabled(port->bridge_obj)) {
+            netdev_link_state_subscription_new(port);
+        }
+    } else {
+        bridging_update_port_status(port, PORT_STATUS_ERROR);
+    }
+
+exit:
+    return;
+}
+
+static int port_create_nm_query(port_info_t* port) {
+    int rv = -1;
+    char* intf = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
+    when_null_trace(intf, exit, ERROR, "Failed to get LowerLayers parameter for %s", port->port_obj->name);
+
+    rv = create_nm_query(&(port->query), intf, port_netdevname_updated, port);
+
+exit:
+    free(intf);
+    return rv;
+}
+
+static void port_close_nm_query(port_info_t* port) {
+    close_nm_query(&(port->query), &(port->netdev_intf));
 }
 
 bool vlanport_config_valid(vlanport_info_t* vlanport) {
@@ -366,15 +453,23 @@ exit:
  * @param port the port info structure that should be added
  */
 void mod_bridge_port_add(port_info_t* port) {
+    char* ll = NULL;
     when_null(port, exit);
     when_false(port->port_type == VLAN_UNAWARE_PORT, exit);
-    SAH_TRACEZ_INFO(ME, "adding port %s to the config", port->netdev_intf);
-    if(mod_bridging_execute_port_function("add-port", port) != 0) {
+    when_true(amxd_object_get_value(bool, port->port_obj, "ManagementPort", NULL), exit);
+
+    ll = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
+    if(str_empty(ll)) {
+        SAH_TRACEZ_WARNING(ME, "LowerLayers is empty, not adding port %s", port->port_obj->name);
         bridging_update_port_status(port, PORT_STATUS_ERROR);
         goto exit;
     }
 
+    SAH_TRACEZ_INFO(ME, "adding port %s to the config", port->port_obj->name);
+    port_create_nm_query(port);
+
 exit:
+    free(ll);
     return;
 }
 
@@ -384,9 +479,10 @@ exit:
  */
 void mod_bridge_port_remove(port_info_t* port) {
     when_null(port, exit);
-    SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->netdev_intf);
+    SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->port_obj->name);
 
     mod_bridging_execute_port_function("remove-port", port);
+    port_close_nm_query(port);
     netdev_link_state_subscription_delete(port);
 
 exit:
@@ -536,17 +632,20 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(port, exit, ERROR, "port can not be null, invalid argument");
-    when_str_empty(netdev_intf, exit);
+    when_null_trace(bridge, exit, ERROR, "bridge can not be null, invalid argument");
 
     *port = (port_info_t*) calloc(1, sizeof(port_info_t));
     when_null_status(*port, exit, rv = amxd_status_out_of_mem);
 
     (*port)->bridge_obj = bridge;
-    (*port)->netdev_intf = strndup(netdev_intf, 64);
-    when_null_status((*port)->netdev_intf, exit, rv = amxd_status_unknown_error);
+    if(!str_empty(netdev_intf)) {
+        (*port)->netdev_intf = strndup(netdev_intf, 64);
+        when_null_status((*port)->netdev_intf, exit, rv = amxd_status_unknown_error);
+    }
 
     (*port)->netdev_status_subscription = NULL;
     (*port)->netdev_new_link_subscription = NULL;
+    (*port)->query = NULL;
     amxc_ts_now(&(*port)->last_change);
 
     rv = amxd_status_ok;
@@ -567,6 +666,7 @@ amxd_status_t port_info_clean(port_info_t** port) {
     free((*port)->netdev_intf);
     amxb_subscription_delete(&(*port)->netdev_status_subscription);
     amxb_subscription_delete(&(*port)->netdev_new_link_subscription);
+    netmodel_closeQuery((*port)->query);
     free(*port);
     *port = NULL;
 
@@ -603,6 +703,7 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport,
     (*vlanport)->bridge_obj = bridge_obj;
     (*vlanport)->port_obj = port_obj;
     (*vlanport)->vlan_obj = vlan_obj;
+    (*vlanport)->query = NULL;
     if((vlanport_name == NULL) || (*vlanport_name == 0)) {
         (*vlanport)->vlanport_name = NULL;
     } else {
@@ -624,6 +725,7 @@ amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
         goto exit;
     }
 
+    netmodel_closeQuery((*vlanport)->query);
     free((*vlanport)->vlanport_name);
     free((*vlanport)->port_name);
     free(*vlanport);

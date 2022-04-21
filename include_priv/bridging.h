@@ -134,6 +134,7 @@ typedef struct _port_info {
     amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of port new port added
     amxc_ts_t last_change;                              // timestamp structure for time of last status change
     port_type_t port_type;                              // The type of bridge port as defined in 802.1Q
+    netmodel_query_t* query;                            // netmodel query for the LowerLayers netdev name
 } port_info_t;
 
 typedef struct _vlanport_info {

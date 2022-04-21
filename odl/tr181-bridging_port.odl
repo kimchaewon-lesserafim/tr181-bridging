@@ -135,6 +135,7 @@
                 */
                 %persistent %read-only csv_string LowerLayers {
                     on action validate call check_maximum_length 1024;
+                    on action validate call matches_regexp "^Device\.";
                 }
 
                 /**

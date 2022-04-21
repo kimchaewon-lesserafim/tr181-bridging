@@ -72,6 +72,9 @@
 #include "dm_bridging_vlan.h"
 
 #include "../common/common_functions.h"
+#include "../common/mock.h"
+
+static const char* value = "";
 
 static amxd_status_t _dummy_resolvePath(UNUSED amxd_object_t* object,
                                         UNUSED amxd_function_t* func,
@@ -87,7 +90,7 @@ static amxd_status_t _dummy_getResult(UNUSED amxd_object_t* object,
                                       UNUSED amxd_function_t* func,
                                       UNUSED amxc_var_t* args,
                                       amxc_var_t* ret) {
-    amxc_var_set(cstring_t, ret, "");
+    amxc_var_set(cstring_t, ret, value);
 
     return amxd_status_ok;
 }
@@ -154,6 +157,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_bridging_port_type_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_port_default_priority_changed",
                                             AMXO_FUNC(_bridging_port_default_priority_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_port_lower_layers_changed",
+                                            AMXO_FUNC(_bridging_port_lower_layers_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_port_not_implemented",
                                             AMXO_FUNC(_bridging_port_not_implemented)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlanport_added",
@@ -174,4 +179,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_bridging_vlan_removed)), 0);
 
     dummy_resolve_netmodel_functions(parser);
+}
+
+void set_query_getResult_value(const char* result) {
+    value = result;
 }

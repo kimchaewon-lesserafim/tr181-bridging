@@ -171,6 +171,7 @@ void test_bridge_info_new(UNUSED void** state) {
 void test_port_info_new(UNUSED void** state) {
     amxd_status_t rv = -1;
     port_info_t* port = NULL;
+    amxd_object_t bridge;
 
     rv = port_info_clean(&port);
     assert_int_equal(rv, amxd_status_ok);
@@ -181,7 +182,15 @@ void test_port_info_new(UNUSED void** state) {
     rv = port_info_new(&port, NULL, NULL);
     assert_int_equal(rv, amxd_status_invalid_function_argument);
 
-    rv = port_info_new(&port, NULL, "test");
+    rv = port_info_new(&port, &bridge, NULL);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_non_null(port);
+
+    rv = port_info_clean(&port);
+    assert_int_equal(rv, amxd_status_ok);
+    assert_null(port);
+
+    rv = port_info_new(&port, &bridge, "test");
     assert_int_equal(rv, amxd_status_ok);
     assert_non_null(port);
 
@@ -338,6 +347,7 @@ void test_dm_add_config(UNUSED void** state) {
 void test_bridging_update_port_status_invalid_arg(UNUSED void** state) {
     amxd_status_t rv = amxd_status_unknown_error;
     port_info_t* port = NULL;
+    amxd_object_t bridge;
 
     // port can not be NULL
     rv = bridging_update_port_status(NULL, "Error");
@@ -348,7 +358,7 @@ void test_bridging_update_port_status_invalid_arg(UNUSED void** state) {
     assert_int_equal(rv, amxd_status_invalid_function_argument);
 
     // create a valid port
-    rv = port_info_new(&port, NULL, "eth0");
+    rv = port_info_new(&port, &bridge, "eth0");
     assert_int_equal(rv, amxd_status_ok);
     assert_non_null(port);
     port->port_obj = amxd_dm_findf(&dm, "Bridging.Bridge.lan.Port.ETH0.");
@@ -404,13 +414,14 @@ void test_bridging_update_bridge_status(UNUSED void** state) {
 void test_bridging_update_port_status(UNUSED void** state) {
     amxd_status_t rv = -1;
     port_info_t* port;
+    amxd_object_t bridge;
     char* intf_status = NULL;
     char input_states[8][20] = {"notpresent", "down", "lowerlayerdown", "dormant", "up", "Error",
         "unknown", "invalid_state"};
     char output_states[8][20] = {"NotPresent", "Down", "LowerLayerDown", "Dormant", "Up", "Error",
         "Unknown", "Unknown"};
 
-    rv = port_info_new(&port, NULL, "test");
+    rv = port_info_new(&port, &bridge, "test");
     assert_int_equal(rv, amxd_status_ok);
     assert_non_null(port);
     port->port_obj = amxd_dm_findf(&dm, "Bridging.Bridge.lan.Port.ETH0.");
@@ -432,8 +443,9 @@ void test_bridging_update_port_status(UNUSED void** state) {
 void test_port_type(UNUSED void** state) {
     amxd_status_t rv = -1;
     port_info_t* port;
+    amxd_object_t bridge;
 
-    rv = port_info_new(&port, NULL, "test");
+    rv = port_info_new(&port, &bridge, "test");
     assert_int_equal(rv, amxd_status_ok);
     assert_non_null(port);
 

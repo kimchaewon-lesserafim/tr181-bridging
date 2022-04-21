@@ -70,6 +70,7 @@ extern "C"
 
 amxd_status_t bridging_update_bridge_status(amxd_object_t* obj, bridge_status_t bridge_status);
 amxd_status_t bridging_update_port_status(port_info_t* port, const char* new_status);
+amxd_status_t bridging_update_port_name(port_info_t* port, const char* name);
 
 void dm_add_config(amxc_var_t* config);
 

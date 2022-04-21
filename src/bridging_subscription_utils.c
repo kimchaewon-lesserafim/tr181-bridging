@@ -142,10 +142,6 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
         }
     }
 
-    if(amxd_object_get_value(bool, port->port_obj, "Enable", NULL)) {
-        mod_bridge_port_add(port);
-    }
-
 exit:
     return;
 }
@@ -157,7 +153,7 @@ void netdev_link_state_subscription_new(port_info_t* port) {
     amxc_string_init(&expr, 0);
 
     when_null_trace(port, exit, ERROR, "not a valid port");
-    when_null_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
+    when_str_empty_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
     ctx = amxb_be_who_has("NetDev.Link.");
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
@@ -196,7 +192,7 @@ void netdev_new_link_added_subscription(port_info_t* port) {
     amxc_string_init(&expr, 0);
 
     when_null_trace(port, exit, ERROR, "not a valid port");
-    when_null_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
+    when_str_empty_trace(port->netdev_intf, exit, ERROR, "not a valid netdev interface");
 
     ctx = amxb_be_who_has("NetDev.Link.");
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");

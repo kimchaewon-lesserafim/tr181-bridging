@@ -127,6 +127,32 @@ exit:
 }
 
 /**
+ * @brief Changes the port name in the datamodel
+ * @param obj the object pointer
+ * @param new_name char* value containing the new name
+ * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
+ */
+static amxd_status_t dm_bridging_update_name(amxd_object_t* obj, const char* new_name) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_trans_t trans;
+
+    when_null_trace(obj, exit, ERROR, "object should not be NULL, can not change state");
+    when_null(new_name, exit);
+
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, obj);
+    amxd_trans_set_value(cstring_t, &trans, "Name", new_name);
+    rv = amxd_trans_apply(&trans, dm);
+
+    amxd_trans_clean(&trans);
+
+exit:
+    return rv;
+}
+
+/**
  * @brief Updates bridge status
  * @param bridge_obj the bridge object pointer
  * @param bridge_status the next bridge status enum value
@@ -197,6 +223,27 @@ amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_st
     }
 
     SAH_TRACEZ_INFO(ME, "status for port: %s set to %s", port->port_obj->name, new_status);
+
+exit:
+    return rv;
+}
+
+/**
+ * @brief Updates port name
+ * @param port the port info structure that should be added
+ * @param name char* value containing the next port name
+ */
+amxd_status_t bridging_update_port_name(port_info_t* port, const char* name) {
+    amxd_status_t rv = amxd_status_invalid_function_argument;
+
+    when_null_trace(port, exit, ERROR, "port should not be NULL, can not change name");
+    when_null_trace(port->port_obj, exit, ERROR, "port object should not be NULL, can not change name");
+    when_null(name, exit);
+
+    rv = dm_bridging_update_name(port->port_obj, name);
+    when_failed(rv, exit);
+
+    SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port->port_obj->name, name);
 
 exit:
     return rv;

@@ -198,6 +198,8 @@ include "tr181-bridging_vlanport.odl";
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.Type")';
     on event "dm:object-changed" call bridging_port_default_priority_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.DefaultUserPriority")';
+    on event "dm:object-changed" call bridging_port_lower_layers_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" && contains("parameters.LowerLayers")';
     on event "dm:object-changed" call bridging_port_not_implemented
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+" &&
         (contains("parameters.PriorityTagging") || contains("parameters.IngressFiltering") || contains("parameters.PriorityRegeneration"))';

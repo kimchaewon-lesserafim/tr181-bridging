@@ -81,7 +81,7 @@ int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_bridge_create),
         cmocka_unit_test(test_port_create),
-        cmocka_unit_test(test_managementport),
+//        cmocka_unit_test(test_managementport),
         cmocka_unit_test(test_bridge_change),
         cmocka_unit_test(test_bridge_standard_change),
         cmocka_unit_test(test_max_dentries),
@@ -89,7 +89,6 @@ int main(void) {
         cmocka_unit_test(test_bridge_status),
         cmocka_unit_test(test_port_status),
         cmocka_unit_test(test_port_add_enabled),
-        cmocka_unit_test(test_new_netdev_link_added),
         cmocka_unit_test(test_invalid_bridge),
         cmocka_unit_test(test_port_remove),
         cmocka_unit_test(test_bridge_remove),
