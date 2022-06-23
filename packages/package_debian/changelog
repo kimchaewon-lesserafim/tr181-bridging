@@ -1,3 +1,9 @@
+tr181-bridging (1.10.7) unstable; urgency=medium
+
+  * [amxrt] All amx plugins should start with the -D option
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 23 Jun 2022 17:29:58 +0000
+
 tr181-bridging (1.10.6) unstable; urgency=medium
 
   * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
