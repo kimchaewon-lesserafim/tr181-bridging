@@ -90,6 +90,7 @@ int main(void) {
         cmocka_unit_test(test_port_status),
         cmocka_unit_test(test_port_add_enabled),
         cmocka_unit_test(test_invalid_bridge),
+        cmocka_unit_test(test_lowerlayers_edit),
         cmocka_unit_test(test_port_remove),
         cmocka_unit_test(test_bridge_remove),
         cmocka_unit_test(test_wrong_reasons),

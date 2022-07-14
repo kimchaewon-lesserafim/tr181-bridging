@@ -77,6 +77,7 @@ void test_bridge_status(void** state);
 void test_port_status(void** state);
 void test_port_add_enabled(void** state);
 void test_invalid_bridge(void** state);
+void test_lowerlayers_edit(void** state);
 void test_port_remove(void** state);
 void test_bridge_remove(void** state);
 

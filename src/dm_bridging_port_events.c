@@ -202,6 +202,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     amxd_object_t* port_obj = NULL;
     const char* intf_name = NULL;
     bool is_mgmt_port = false;
+    amxd_param_t* lowerlayers = NULL;
 
     port_templ_obj = amxd_dm_signal_get_object(dm, data);
     when_null_trace(port_templ_obj, exit, ERROR, "could not get port template object");
@@ -234,6 +235,10 @@ void _bridging_port_added(UNUSED const char* const sig_name,
             mod_bridge_port_add(port);
         }
     }
+
+    lowerlayers = amxd_object_get_param_def(port_obj, "LowerLayers");
+    rv = amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, is_mgmt_port);
+    when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add":"remove");
 
 exit:
     return;
@@ -298,6 +303,7 @@ void _bridging_managementport_changed(UNUSED const char* const sig_name,
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
     bool management_port;
+    amxd_param_t* lowerlayers = NULL;
 
     management_port = GETP_BOOL(data, "parameters.ManagementPort.to");
 
@@ -315,6 +321,9 @@ void _bridging_managementport_changed(UNUSED const char* const sig_name,
     }
 
     bridge_check_and_apply_config(port->bridge_obj);
+
+    lowerlayers = amxd_object_get_param_def(port_obj, "LowerLayers");
+    amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, management_port);
 
 exit:
     return;

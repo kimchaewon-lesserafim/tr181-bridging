@@ -592,6 +592,57 @@ void test_invalid_bridge(UNUSED void** state) {
     free(bridge_status);
 }
 
+void test_lowerlayers_edit(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_trans_init(&trans);
+
+    // Select the management port and try to mod LowerLayer, should return amxd_status_read_only
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.something.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_read_only);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    //Change management port to false, should return amxd_status_ok
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
+    amxd_trans_set_bool(&trans, "ManagementPort", false);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    //Change LowerLayers with management port to false, should return amxd_status_ok
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.somethingSomething.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // Putting back the port to the management state, should return amxd_status_ok
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
+    amxd_trans_set_bool(&trans, "ManagementPort", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    // Making sure that the LowerLayers is back to read-only, should return amxd_status_read_only
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.bridge");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.something.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_read_only);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    //Change LowerLayers on a non managementPort (ETH0), should return amxd_status_ok
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.Port.ETH0");
+    amxd_trans_set_cstring_t(&trans, "LowerLayers", "Device.somethingSomething.");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+}
+
 void test_port_remove(UNUSED void** state) {
     amxd_trans_t trans;
 
