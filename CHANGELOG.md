@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.10.8 - 2022-07-14(09:01:46 +0000)
+
+### Fixes
+
+- Make lowerlayers parameter writable
+
 ## Release v1.10.7 - 2022-06-23(17:29:58 +0000)
 
 ### Other

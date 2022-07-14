@@ -1,3 +1,9 @@
+tr181-bridging (1.10.8) unstable; urgency=medium
+
+  * Make lowerlayers parameter writable
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 14 Jul 2022 09:01:46 +0000
+
 tr181-bridging (1.10.7) unstable; urgency=medium
 
   * [amxrt] All amx plugins should start with the -D option
