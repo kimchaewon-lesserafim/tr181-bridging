@@ -221,12 +221,14 @@ int uci_ifname_set(bool to_add, const cstring_t port_name,
     amxc_string_t ifname_new;
     amxc_var_t* values = NULL;
     amxc_var_t args;
+    amxc_var_t set_args;
     amxc_var_init(&args);
+    amxc_var_init(&set_args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    amxc_var_set_type(&set_args, AMXC_VAR_ID_HTABLE);
 
     amxc_var_add_key(cstring_t, &args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &args, "section", bridge_name);
-
     uci_get(&args, ret);
     ifname = GETP_CHAR(GETI_ARG(ret, 0), "values.ifname");
 
@@ -255,14 +257,17 @@ int uci_ifname_set(bool to_add, const cstring_t port_name,
     }
     amxc_string_trim(&ifname_new, NULL);
 
-    values = amxc_var_add_key(amxc_htable_t, &args, "values", NULL);
+    amxc_var_add_key(cstring_t, &set_args, "config", NETWORK_CONFIG);
+    amxc_var_add_key(cstring_t, &set_args, "section", bridge_name);
+    values = amxc_var_add_key(amxc_htable_t, &set_args, "values", NULL);
     amxc_var_add_key(cstring_t, values, "ifname", amxc_string_get(&ifname_new, 0));
 
-    rv = uci_call("set", &args, ret);
+    rv = uci_call("set", &set_args, ret);
 
 exit:
     amxc_string_clean(&ifname_new);
     amxc_var_clean(&args);
+    amxc_var_clean(&set_args);
     return rv;
 }
 
