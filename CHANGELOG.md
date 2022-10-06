@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.0 - 2022-10-06(08:32:08 +0000)
+
+### New
+
+- [tr181-bridgemanager] Fill in LowerLayers parameter for wifi interfaces
+
 ## Release v1.10.8 - 2022-07-14(09:01:46 +0000)
 
 ### Fixes
