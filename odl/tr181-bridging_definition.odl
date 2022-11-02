@@ -95,7 +95,7 @@
             *
             * @version 1.0
             */
-            %persistent %protected string BridgeController = "mod-bridging-uci" {
+            %persistent %protected string BridgeController = "mod-bridging-ioctl" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedBridgeControllers";
             }
 
