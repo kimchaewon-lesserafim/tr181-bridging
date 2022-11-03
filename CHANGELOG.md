@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.1 - 2022-11-03(08:27:44 +0000)
+
+### Other
+
+- [TR181][Bridging] use ioctl instead of uci [config]
+
 ## Release v1.11.0 - 2022-10-06(08:32:08 +0000)
 
 ### New

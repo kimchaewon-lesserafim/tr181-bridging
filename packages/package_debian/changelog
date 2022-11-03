@@ -1,3 +1,9 @@
+tr181-bridging (1.11.1) unstable; urgency=medium
+
+  * [TR181][Bridging] use ioctl instead of uci [config]
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 03 Nov 2022 08:27:45 +0000
+
 tr181-bridging (1.11.0) unstable; urgency=medium
 
   * [tr181-bridgemanager] Fill in LowerLayers parameter for wifi interfaces
