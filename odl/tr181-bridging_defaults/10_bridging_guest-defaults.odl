@@ -13,12 +13,14 @@
                     parameter Name = "wl0.1";
                     parameter Enable = true;
                     parameter IsWireless = true;
+                    parameter LowerLayers = "Device.WiFi.SSID.3.";
                 }
                 instance add("guest_wl1") {
                     parameter WirelessSectionName = "guest_wl1";
                     parameter Name = "wl1.1";
                     parameter Enable = true;
                     parameter IsWireless = true;
+                    parameter LowerLayers = "Device.WiFi.SSID.4.";
                 }
             }
         }
