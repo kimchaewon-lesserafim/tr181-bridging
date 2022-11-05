@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.11.2 - 2022-11-05(07:58:11 +0000)
+
+### Fixes
+
+- Bridges need to be disabled before being removed by the IOCTL module
+
 ## Release v1.11.1 - 2022-11-03(08:27:44 +0000)
 
 ### Other
