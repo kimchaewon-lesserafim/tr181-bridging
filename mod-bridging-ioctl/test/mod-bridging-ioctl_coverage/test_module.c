@@ -229,10 +229,10 @@ void test_remove_bridge(UNUSED void** state) {
     amxc_var_add_key(cstring_t, &var, "bridge_name", "br-lan");
 
     ioctl_should_fail_on(SIOCGIFFLAGS);
-    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge", &var, &ret), 0);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge", &var, &ret), 2);
 
     ioctl_should_fail_on(SIOCSIFFLAGS);
-    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge", &var, &ret), 0);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge", &var, &ret), 3);
 
     ioctl_should_fail_on(SIOCBRDELBR);
     assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge", &var, &ret), 4);

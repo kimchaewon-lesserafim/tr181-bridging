@@ -168,6 +168,8 @@ static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
         break;
     case BRCTL_DEL_BRIDGE:
         SAH_TRACEZ_INFO(ME, "Destroy bridge \"%s\"", bridge_name);
+        rv = bridge_setDown(bridge_name);
+        when_failed_trace(rv, exit, ERROR, "Failed to disable the bridge '%s' before removing it", bridge_name);
         rv = ioctl(bridgefd, SIOCBRDELBR, bridge_name);
         if(rv < 0) {
             SAH_TRACEZ_ERROR(ME, "Destroy bridge \"%s\" failed: %d (%s)",
