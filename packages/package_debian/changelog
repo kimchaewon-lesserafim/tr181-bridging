@@ -1,3 +1,9 @@
+tr181-bridging (1.12.0) unstable; urgency=medium
+
+  * [tr181][Bridging] add wifi ssid to the guest interfaces
+
+ -- SAH bot <sahbot@softathome.com>  Sat, 05 Nov 2022 08:04:45 +0000
+
 tr181-bridging (1.11.2) unstable; urgency=medium
 
   * Bridges need to be disabled before being removed by the IOCTL module
