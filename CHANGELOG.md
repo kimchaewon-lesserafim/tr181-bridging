@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.2 - 2022-11-17(07:16:33 +0000)
+
+### Fixes
+
+- Remove wireless parameters from wifi interfaces in the defaults
+
 ## Release v1.12.1 - 2022-11-07(09:40:28 +0000)
 
 ### Other
