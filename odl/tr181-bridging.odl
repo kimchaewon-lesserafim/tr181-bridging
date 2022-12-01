@@ -1,7 +1,7 @@
 %config {
     name = "tr181-bridging";
     mod_name = "mod_nm";
-    import-dbg = true;
+    import-dbg = false;
     dm-eventing-enabled = true;
 
     definition_file = "${name}_definition.odl";
