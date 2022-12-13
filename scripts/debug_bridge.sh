@@ -20,7 +20,7 @@ dump_bridge_full()
 }
 
 
-#detect if we have limited busybox brctl or bridge-utils brctl. crietria is showstp function
+#detect if we have limited busybox brctl or bridge-utils brctl. criteria is showstp function
 if [ -z "$(brctl | grep showstp)" ] ; then
 	
 	#busybox brct is rather limited
