@@ -272,6 +272,7 @@ void test_add_port(UNUSED void** state) {
     amxc_var_init(&var);
     amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(uint32_t, &var, "netdev_index", 5);
+    amxc_var_add_key(cstring_t, &var, "port_name", "vlan20");
     params = amxc_var_add_key(amxc_htable_t, &var, "parameters", NULL);
     amxc_var_add_key(bool, params, "ManagementPort", false);
 
@@ -313,6 +314,7 @@ void test_remove_port(UNUSED void** state) {
     assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-port", &var, &ret), -1);
 
     amxc_var_add_key(cstring_t, &var, "bridge_name", "br-lan");
+    amxc_var_add_key(cstring_t, &var, "port_name", "vlan20");
     params = amxc_var_add_key(amxc_htable_t, &var, "parameters", NULL);
     amxc_var_add_key(cstring_t, params, "Name", "eth0");
 

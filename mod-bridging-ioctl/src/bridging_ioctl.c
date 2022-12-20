@@ -81,7 +81,7 @@ static int bridgefd = -1;
 static int port_ioctl(amxc_var_t* args, unsigned long command) {
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
-    const cstring_t port_name = GETP_CHAR(args, "parameters.Name");
+    const cstring_t port_name = GETP_CHAR(args, "port_name");
 
     when_str_empty_trace(bridge_name, exit, ERROR, "port not added/removed, no bridge name given");
     when_str_empty_trace(port_name, exit, ERROR, "port not added/removed, no port name given");

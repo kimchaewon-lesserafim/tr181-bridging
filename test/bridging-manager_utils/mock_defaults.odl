@@ -1,7 +1,7 @@
 %populate {
     object Bridging {
         parameter SupportedBridgeControllers = "dummy_module";
-        parameter SupportedVLANControllers = "mod-vlan-dummy"; 
+        parameter SupportedVLANControllers = "mod-vlan-dummy";
         object Bridge {
             instance add ("lan") {
                 parameter Enable = true;
