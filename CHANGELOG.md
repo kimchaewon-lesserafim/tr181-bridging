@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.5 - 2022-12-20(11:57:01 +0000)
+
+### Fixes
+
+- Vlans are not added correctly to the bridge
+
 ## Release v1.12.4 - 2022-12-09(09:15:35 +0000)
 
 ### Fixes
