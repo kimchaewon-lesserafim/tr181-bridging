@@ -97,10 +97,10 @@ static void var_add_ports(amxc_var_t* bridge, amxc_var_t* var) {
     amxc_var_t* var_ports = NULL;
     amxc_var_t* var_port = NULL;
     amxc_var_t* management_port = NULL;
+    amxc_var_t* tmp = NULL;
     const char* bridge_name = NULL;
     const char* port_name = NULL;
     char* port_alias = NULL;
-
     amxc_string_t sports;
     amxc_llist_t llports;
 
@@ -113,7 +113,8 @@ static void var_add_ports(amxc_var_t* bridge, amxc_var_t* var) {
 
     // Management port
     amxc_string_setf(&sports, "br-%s", bridge_name);
-    amxc_var_add_key(cstring_t, management_port, "Name", amxc_string_get(&sports, 0));
+    tmp = amxc_var_add_new_key(management_port, "Name");
+    amxc_var_push(cstring_t, tmp, amxc_string_take_buffer(&sports));
     port_alias = str_to_upper(bridge_name);
     amxc_var_add_key(cstring_t, management_port, "Alias", port_alias);
     free(port_alias);
@@ -220,8 +221,10 @@ int uci_ifname_set(bool to_add, const cstring_t port_name,
     const cstring_t ifname = NULL;
     amxc_string_t ifname_new;
     amxc_var_t* values = NULL;
+    amxc_var_t* tmp = NULL;
     amxc_var_t args;
     amxc_var_t set_args;
+
     amxc_var_init(&args);
     amxc_var_init(&set_args);
     amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
@@ -260,7 +263,8 @@ int uci_ifname_set(bool to_add, const cstring_t port_name,
     amxc_var_add_key(cstring_t, &set_args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &set_args, "section", bridge_name);
     values = amxc_var_add_key(amxc_htable_t, &set_args, "values", NULL);
-    amxc_var_add_key(cstring_t, values, "ifname", amxc_string_get(&ifname_new, 0));
+    tmp = amxc_var_add_new_key(values, "ifname");
+    amxc_var_push(cstring_t, tmp, amxc_string_take_buffer(&ifname_new));
 
     rv = uci_call("set", &set_args, ret);
 
