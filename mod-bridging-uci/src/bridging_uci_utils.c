@@ -279,15 +279,9 @@ int get_network_config(amxc_var_t* ret) {
     amxc_var_t* bridge = NULL;
     const char* bridge_name = NULL;
 
-    amxc_string_t sports;
-    amxc_llist_t llports;
-
     amxc_var_init(&uci_args);
     amxc_var_set_type(&uci_args, AMXC_VAR_ID_HTABLE);
     amxc_var_init(&uci_ret);
-    amxc_string_init(&sports, 0);
-
-    amxc_llist_init(&llports);
 
     amxc_var_add_key(cstring_t, &uci_args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &uci_args, "type", "interface");

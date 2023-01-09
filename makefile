@@ -47,10 +47,10 @@ install: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
+	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/debug_bridge.sh $(DEST)/usr/lib/debuginfo/debug_bridge.sh
-	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
@@ -66,6 +66,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
+	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/debug_bridge.sh $(PKGDIR)/usr/lib/debuginfo/debug_bridge.sh
