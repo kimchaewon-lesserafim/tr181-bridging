@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v1.12.6 - 2023-01-09(09:29:27 +0000)
+
+### Fixes
+
+- init without clean on local variables
+
 ## Release v1.12.5 - 2022-12-20(11:57:01 +0000)
 
 ### Fixes
