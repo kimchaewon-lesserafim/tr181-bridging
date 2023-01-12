@@ -1,3 +1,8 @@
+tr181-bridging (1.12.8) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 12 Jan 2023 10:28:47 +0000
+
 tr181-bridging (1.12.7) unstable; urgency=medium
 
   * avoidable copies of strings, htables and lists
