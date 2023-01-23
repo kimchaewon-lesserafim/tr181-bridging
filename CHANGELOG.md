@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.1 - 2023-01-23(16:16:20 +0000)
+
+### Fixes
+
+- Remove comma preventing bridging manager to start
+
 ## Release v2.0.0 - 2023-01-23(08:40:12 +0000)
 
 ### Removed
