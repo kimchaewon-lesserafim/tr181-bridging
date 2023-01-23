@@ -80,7 +80,6 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_can_load_module),
-        cmocka_unit_test(test_get_config),
         cmocka_unit_test(test_add_bridge),
         cmocka_unit_test(test_add_port),
         cmocka_unit_test(test_remove_port),

@@ -183,14 +183,6 @@ exit:
     return rv;
 }
 
-static int get_config(UNUSED const char* function_name,
-                      UNUSED amxc_var_t* args,
-                      UNUSED amxc_var_t* ret) {
-    int rv = 0;
-
-    return rv;
-}
-
 static int add_bridge(UNUSED const char* function_name,
                       amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
@@ -280,7 +272,6 @@ static AMXM_CONSTRUCTOR bridging_ioctl_start(void) {
     bridgefd = socket(AF_INET, SOCK_STREAM, 0);
 
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
-    amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
     amxm_module_add_function(mod, "enable-bridge", enable_bridge);
     amxm_module_add_function(mod, "disable-bridge", disable_bridge);

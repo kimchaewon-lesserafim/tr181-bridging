@@ -67,7 +67,6 @@ int test_setup(void** state);
 int test_teardown(void** state);
 
 void test_can_load_module(void** state);
-void test_get_config(void** state);
 void test_add_bridge(void** state);
 void test_add_port(void** state);
 void test_remove_port(void** state);

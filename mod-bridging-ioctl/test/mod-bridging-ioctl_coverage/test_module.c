@@ -121,25 +121,11 @@ void test_can_load_module(UNUSED void** state) {
 }
 
 void test_has_functions(UNUSED void** state) {
-    assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "get-config"));
     assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "add-bridge"));
     assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "disable-bridge"));
     assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-bridge"));
     assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "add-port"));
     assert_true(amxm_has_function(MOD_NAME, MOD_BRIDGE_CTRL, "remove-port"));
-}
-
-void test_get_config(UNUSED void** state) {
-    amxc_var_t var;
-    amxc_var_t ret;
-
-    amxc_var_init(&var);
-    amxc_var_init(&ret);
-
-    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_BRIDGE_CTRL, "get-config", &var, &ret), 0);
-
-    amxc_var_clean(&var);
-    amxc_var_clean(&ret);
 }
 
 void test_add_bridge(UNUSED void** state) {

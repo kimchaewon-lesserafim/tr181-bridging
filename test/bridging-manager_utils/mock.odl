@@ -4,7 +4,6 @@
     };
     tr181-bridging = {
         mod-dir = "../common/modules",
-        external-mod-dir = "../common/modules",
-        mod-preload = "mod-dummy"
+        external-mod-dir = "../common/modules"
     };
 }

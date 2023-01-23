@@ -77,20 +77,6 @@
 #include "bridging_uci_utils.h"
 #include "bridging_uci_commit.h"
 
-
-static int get_config(UNUSED const char* function_name,
-                      UNUSED amxc_var_t* args,
-                      amxc_var_t* ret) {
-    int rv = -1;
-
-    rv = get_network_config(ret);
-    when_failed(rv, exit);
-    rv = get_wireless_config(ret);
-
-exit:
-    return rv;
-}
-
 static int add_bridge(UNUSED const char* function_name,
                       amxc_var_t* args,
                       amxc_var_t* ret) {
@@ -233,7 +219,6 @@ static AMXM_CONSTRUCTOR bridging_uci_start(void) {
     amxm_module_t* mod = NULL;
 
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
-    amxm_module_add_function(mod, "get-config", get_config);
     amxm_module_add_function(mod, "add-bridge", add_bridge);
     amxm_module_add_function(mod, "enable-bridge", enable_bridge);
     amxm_module_add_function(mod, "disable-bridge", disable_bridge);

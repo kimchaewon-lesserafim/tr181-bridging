@@ -181,19 +181,6 @@ void test_can_load_module(UNUSED void** state) {
     assert_int_equal(amxm_so_open(&so, "target_module", "../modules_under_test/target_module.so"), 0);
 }
 
-void test_get_config(UNUSED void** state) {
-    amxc_var_t var;
-    amxc_var_t ret;
-
-    amxc_var_init(&var);
-    amxc_var_init(&ret);
-
-    assert_int_equal(amxm_execute_function("target_module", "bridge-ctrl", "get-config", &var, &ret), 0);
-
-    amxc_var_clean(&var);
-    amxc_var_clean(&ret);
-}
-
 void test_add_bridge(UNUSED void** state) {
     amxc_var_t ret;
     amxc_var_t* data;

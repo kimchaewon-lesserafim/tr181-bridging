@@ -81,7 +81,6 @@ static AMXM_CONSTRUCTOR dummy_module_start(void) {
     (void) test;
 
     amxm_module_register(&mod, so, MOD_BRIDGE_CTRL);
-    amxm_module_add_function(mod, "get-config", dummy_func);
     amxm_module_add_function(mod, "add-bridge", dummy_func);
     amxm_module_add_function(mod, "enable-bridge", dummy_func);
     amxm_module_add_function(mod, "disable-bridge", dummy_func);

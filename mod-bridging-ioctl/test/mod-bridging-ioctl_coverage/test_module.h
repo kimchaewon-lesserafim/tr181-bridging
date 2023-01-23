@@ -68,7 +68,6 @@ int test_teardown(void** state);
 
 void test_can_load_module(void** state);
 void test_has_functions(void** state);
-void test_get_config(void** state);
 void test_add_bridge(void** state);
 void test_disable_bridge(void** state);
 void test_enable_bridge(void** state);

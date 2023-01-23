@@ -70,7 +70,6 @@ void test_bridge_info_new(void** state);
 void test_port_info_new(void** state);
 void test_vlanport_info_new(void** state);
 void test_port_type(void** state);
-void test_dm_add_config(void** state);
 void test_bridging_update_port_status_invalid_arg(void** state);
 void test_bridging_update_bridge_status(void** state);
 void test_bridging_update_port_status(void** state);

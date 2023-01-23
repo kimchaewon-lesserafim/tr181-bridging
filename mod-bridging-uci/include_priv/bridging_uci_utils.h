@@ -74,8 +74,6 @@ int add_wireless_port(amxc_var_t* args, const char* bridge_name, amxc_var_t* ret
 int remove_wireless_port(amxc_var_t* args, amxc_var_t* ret);
 int uci_ifname_set(bool to_add, const cstring_t port_name,
                    const cstring_t bridge_name, amxc_var_t* ret);
-int get_network_config(amxc_var_t* ret);
-int get_wireless_config(amxc_var_t* ret);
 char* get_bridge_name(const char* bridge_name);
 
 #ifdef __cplusplus

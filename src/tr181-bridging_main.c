@@ -172,29 +172,12 @@ exit:
     return rv;
 }
 
-static void load_config(const char* module_name) {
-    int rv = -1;
-    amxc_var_t var;
-    amxc_var_t config;
-
-    amxc_var_init(&config);
-
-    rv = amxm_execute_function(module_name, MOD_BRIDGE_CTRL, "get-config", &var, &config);
-    when_failed_trace(rv, exit, ERROR, "could not load the config, using defaults");
-
-    dm_add_config(&config);
-
-exit:
-    amxc_var_clean(&config);
-}
-
 static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     int rv = -1;
 
     SAH_TRACEZ_INFO(ME, "Bridging manager start");
     bridging.dm = dm;
     bridging.parser = parser;
-    const char* mod_preload = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-preload");
 
     when_false_trace(netmodel_initialize(), exit, ERROR, "Failed to initialize libnetmodel");
 
@@ -206,8 +189,6 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
 
     rv = dm_mngr_load_controllers();
     when_failed(rv, exit);
-
-    load_config(mod_preload);
 
 exit:
     return rv;
