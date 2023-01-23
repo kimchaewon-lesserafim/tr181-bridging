@@ -17,7 +17,7 @@
 
     tr181-bridging = {
         mod-dir = "/usr/lib/amx/bridging/modules",
-        external-mod-dir = "/usr/lib/amx/modules",
+        external-mod-dir = "/usr/lib/amx/modules"
     };
 
     sahtrace = {
