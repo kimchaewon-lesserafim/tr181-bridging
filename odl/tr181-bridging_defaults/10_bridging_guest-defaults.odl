@@ -11,12 +11,12 @@
                 instance add("guest_wl0") {
                     parameter Name = "wl0.1";
                     parameter Enable = true;
-                    parameter LowerLayers = "Device.WiFi.SSID.3.";
+                    parameter LowerLayers = "Device.WiFi.SSID.4.";
                 }
                 instance add("guest_wl1") {
                     parameter Name = "wl1.1";
                     parameter Enable = true;
-                    parameter LowerLayers = "Device.WiFi.SSID.4.";
+                    parameter LowerLayers = "Device.WiFi.SSID.3.";
                 }
             }
         }

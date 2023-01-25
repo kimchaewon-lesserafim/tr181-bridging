@@ -26,12 +26,12 @@
                 instance add("wlan_port0") {
                     parameter Enable = true;
                     parameter Name = "wl0";
-                    parameter LowerLayers = "Device.WiFi.SSID.1.";
+                    parameter LowerLayers = "Device.WiFi.SSID.2.";
                 }
                 instance add("wlan_port1") {
                     parameter Enable = true;
                     parameter Name = "wl1";
-                    parameter LowerLayers = "Device.WiFi.SSID.2.";
+                    parameter LowerLayers = "Device.WiFi.SSID.1.";
                 }
             }
         }
