@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.2 - 2023-01-26(14:14:58 +0000)
+
+### Changes
+
+- Adapt odl defaults to match for wnc
+
 ## Release v2.0.1 - 2023-01-23(16:16:20 +0000)
 
 ### Fixes
