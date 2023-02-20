@@ -99,7 +99,7 @@ exit:
     return;
 }
 
-static void set_lower_layer(amxd_object_t* bridge_obj) {
+void set_lower_layer(amxd_object_t* bridge_obj) {
     amxd_object_t* management_port = NULL;
     amxc_llist_t paths;
     amxc_string_t lower_layer_string;
@@ -109,10 +109,23 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     amxc_string_init(&lower_layer_string, 0);
     amxc_llist_init(&paths);
 
+    bridge = (bridge_info_t*) bridge_obj->priv;
+
     SAH_TRACEZ_INFO(ME, "setting LowerLayers");
     when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayers not set");
     management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
     when_null_trace(management_port, exit, WARNING, "no management port could be found");
+
+    when_null_trace(bridge, exit, ERROR, "no bridge found");
+    // make sure to clean before re-assigning the name
+    free(bridge->bridge_name);
+    bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
+
+    if(!(bridge->br_intf_find)) {
+        // If the bridge interface is not found in linux, clear the lower layers
+        set_lower_layer_to(management_port, "");
+        goto exit;
+    }
 
     amxd_object_resolve_pathf(bridge_obj, &paths, ".Port.[ManagementPort == false]");
 
@@ -124,12 +137,6 @@ static void set_lower_layer(amxd_object_t* bridge_obj) {
     }
 
     set_lower_layer_to(management_port, lower_layer);
-
-    bridge = (bridge_info_t*) bridge_obj->priv;
-    when_null_trace(bridge, exit, ERROR, "no bridge found");
-    // make sure to clean before re-assigning the name
-    free(bridge->bridge_name);
-    bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
 
 exit:
     amxc_llist_clean(&paths, amxc_string_list_it_free);
@@ -227,16 +234,20 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     set_lower_layer(bridge_obj);
 
+    lowerlayers = amxd_object_get_param_def(port_obj, "LowerLayers");
+
     if(GETP_BOOL(data, "parameters.Enable")) {
         if(is_mgmt_port) {
             netdev_new_link_added_subscription(port);
+            mngmnt_port_create_flag_query(port);
             bridge_check_and_apply_config(bridge_obj);
+            rv = amxd_param_set_attr(lowerlayers, amxd_pattr_persistent, false);
+            when_failed_trace(rv, exit, ERROR, "Failed to remove the persistency flag");
         } else {
             mod_bridge_port_add(port);
         }
     }
 
-    lowerlayers = amxd_object_get_param_def(port_obj, "LowerLayers");
     rv = amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, is_mgmt_port);
     when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add":"remove");
 

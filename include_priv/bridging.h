@@ -115,6 +115,8 @@ typedef struct _bridge_info {
     amxd_object_t* bridge_obj;                  // pointer to Bridging.Bridge.{i}
     char* bridge_name;                          // name of the bridge (Management port name)
     bool added;                                 // keeps track if the bridge was already added or not
+    bool br_intf_find;                          // Keeps track of the presence of the interface in linux
+    netmodel_query_t* query;                    // Query that monitors the netdev-bound flag on the mngmnt port interface in netmodel
 } bridge_info_t;
 
 typedef enum _port_type {

@@ -234,6 +234,11 @@ static void close_nm_query(netmodel_query_t** query, char** intf_name) {
     *intf_name = NULL;
 }
 
+static void close_nm_flag_query(netmodel_query_t** query) {
+    netmodel_closeQuery(*query);
+    *query = NULL;
+}
+
 static void vlan_port_netdevname_updated(const char* sig,
                                          const amxc_var_t* data,
                                          void* priv) {
@@ -372,6 +377,71 @@ exit:
 
 static void port_close_nm_query(port_info_t* port) {
     close_nm_query(&(port->query), &(port->netdev_intf));
+}
+
+static void bridge_close_flag_query(bridge_info_t* bridge) {
+    close_nm_flag_query(&(bridge->query));
+}
+
+static void toggle_bridge_intf_find(const char* sig,
+                                    const amxc_var_t* data,
+                                    void* priv) {
+    bridge_info_t* bridge = (bridge_info_t*) priv;
+    when_null_trace(bridge, exit, ERROR, "Private data is NULL");
+
+    // Check if query is opened correctly
+    if(amxc_var_is_null(data)) {
+        if(strcmp(sig, "Resolver") == 0) {
+            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
+        } else {
+            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
+            netmodel_closeQuery(bridge->query);
+            bridge->query = NULL;
+        }
+        goto exit;
+    }
+
+    bridge->br_intf_find = true;
+    set_lower_layer(bridge->bridge_obj);
+exit:
+    return;
+}
+
+static int create_nm_hasflag_query(netmodel_query_t** query, const char* intf, netmodel_callback_t fn, void* priv) {
+    int rv = -1;
+
+    if(*query != NULL) {
+        netmodel_closeQuery(*query);
+        *query = NULL;
+    }
+
+    *query = netmodel_openQuery_hasFlag(intf,
+                                        "bridging-manager",
+                                        "netdev-bound",
+                                        NULL,
+                                        netmodel_traverse_this,
+                                        fn,
+                                        priv);
+
+    when_null_trace(*query, exit, ERROR,
+                    "Failed to create netmodel query for the netdev-bound flag on intf %s", intf);
+    rv = 0;
+
+exit:
+    return rv;
+}
+
+int mngmnt_port_create_flag_query(port_info_t* port) {
+    int rv = -1;
+    bridge_info_t* bridge = NULL;
+    char* intf = amxd_object_get_path(port->port_obj, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    when_null_trace(intf, exit, ERROR, "Failed to get the intf path for %s", port->port_obj->name);
+
+    bridge = (bridge_info_t*) port->bridge_obj->priv;
+    rv = create_nm_hasflag_query(&(bridge->query), intf, toggle_bridge_intf_find, bridge);
+exit:
+    free(intf);
+    return rv;
 }
 
 bool vlanport_config_valid(vlanport_info_t* vlanport) {
@@ -793,6 +863,7 @@ void mod_bridge_remove(amxd_object_t* bridge_obj) {
     when_null(bridge_obj->priv, exit);
 
     bridge = (bridge_info_t*) bridge_obj->priv;
+    bridge_close_flag_query(bridge);
     bridge->added = false;
 
 exit:
