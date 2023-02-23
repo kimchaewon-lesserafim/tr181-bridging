@@ -401,7 +401,7 @@ static void toggle_bridge_intf_find(const char* sig,
         goto exit;
     }
 
-    bridge->br_intf_find = true;
+    bridge->br_intf_find = GET_BOOL(data, NULL);
     set_lower_layer(bridge->bridge_obj);
 exit:
     return;
