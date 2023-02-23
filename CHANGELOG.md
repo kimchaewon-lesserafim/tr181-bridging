@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.4 - 2023-02-23(09:45:43 +0000)
+
+### Fixes
+
+- When booting, the lan ip configuration will first appear on the eth1 interface instead of the bridge
+
 ## Release v2.0.3 - 2023-02-20(14:23:28 +0000)
 
 ### Fixes
