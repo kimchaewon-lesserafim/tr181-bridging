@@ -78,8 +78,6 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(MAKE) -C doc doc
-
 	$(eval ODLFILES += odl/$(COMPONENT).odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_definition.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_port.odl)
