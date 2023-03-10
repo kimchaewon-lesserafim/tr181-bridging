@@ -1,7 +1,7 @@
 %populate {
     object Bridging.Bridge {
         instance add ("lcm") {
-            parameter Enable = false;
+            parameter Enable = true;
             object Port {
                 instance add("lcm_bridge") {
                     parameter ManagementPort = true;
