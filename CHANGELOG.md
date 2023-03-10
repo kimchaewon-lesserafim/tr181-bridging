@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.7 - 2023-03-10(10:51:39 +0000)
+
+### Changes
+
+- Enable LCM bridge by default
+
 ## Release v2.0.6 - 2023-03-09(09:19:11 +0000)
 
 ### Other
