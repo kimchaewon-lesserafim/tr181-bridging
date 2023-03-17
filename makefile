@@ -45,7 +45,7 @@ ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-gw/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw/
 endif
-ifeq ($(CONFIG_ACCESPOINT),y)
+ifeq ($(CONFIG_ACCESSPOINT),y)
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-ap/* $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap/
 endif
@@ -53,7 +53,7 @@ ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
 	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 endif
-ifeq ($(CONFIG_ACCESPOINT),y)
+ifeq ($(CONFIG_ACCESSPOINT),y)
 ifneq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
 	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
@@ -80,7 +80,7 @@ ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-gw/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw/
 endif
-ifeq ($(CONFIG_ACCESPOINT),y)
+ifeq ($(CONFIG_ACCESSPOINT),y)
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_defaults-ap/* $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap/
 endif
@@ -88,7 +88,7 @@ ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
 	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-gw $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
 endif
-ifeq ($(CONFIG_ACCESPOINT),y)
+ifeq ($(CONFIG_ACCESSPOINT),y)
 ifneq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
 	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults-ap $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults
