@@ -76,6 +76,7 @@
 #define ME "port_events"
 
 static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* lower_layer) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_arg;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
@@ -96,10 +97,12 @@ static void set_lower_layer_to(amxd_object_t* management_port_obj, const char* l
 
 exit:
     amxd_trans_clean(&trans);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void set_lower_layer(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* management_port = NULL;
     amxc_llist_t paths;
     amxc_string_t lower_layer_string;
@@ -141,12 +144,14 @@ void set_lower_layer(amxd_object_t* bridge_obj) {
 exit:
     amxc_llist_clean(&paths, amxc_string_list_it_free);
     amxc_string_clean(&lower_layer_string);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int _port_vlanport_remove(UNUSED amxd_object_t* templ,
                                  amxd_object_t* instance,
                                  UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
@@ -161,12 +166,14 @@ static int _port_vlanport_remove(UNUSED amxd_object_t* templ,
     vlanport->port_obj = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
                                   amxd_object_t* instance,
                                   UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     when_null(instance, exit);
 
@@ -174,12 +181,14 @@ static int _port_vlanport_disable(UNUSED amxd_object_t* templ,
     rv |= amxd_object_set_value(cstring_t, instance, "Port", "");
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int _port_vlanport_priority_reset(UNUSED amxd_object_t* templ,
                                          amxd_object_t* instance,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_bool(instance, "Enable", NULL);
@@ -195,12 +204,14 @@ static int _port_vlanport_priority_reset(UNUSED amxd_object_t* templ,
 
     rv = amxd_status_ok;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void _bridging_port_added(UNUSED const char* const sig_name,
                           const amxc_var_t* const data,
                           UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
@@ -252,6 +263,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add":"remove");
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -261,6 +273,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
                                      UNUSED const amxc_var_t* const args,
                                      UNUSED amxc_var_t* const retval,
                                      UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxc_string_t spath;
@@ -304,12 +317,14 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
 exit:
     free(port_path);
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void _bridging_managementport_changed(UNUSED const char* const sig_name,
                                       const amxc_var_t* const data,
                                       UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
@@ -337,12 +352,14 @@ void _bridging_managementport_changed(UNUSED const char* const sig_name,
     amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, management_port);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_port_changed(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = bridge_get_dm();
     port_info_t* port = NULL;
     amxd_object_t* port_obj = NULL;
@@ -364,12 +381,14 @@ void _bridging_port_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_port_type_changed(UNUSED const char* const sig_name,
                                  const amxc_var_t* const data,
                                  UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* port_obj = NULL;
     port_info_t* port = NULL;
 
@@ -389,12 +408,14 @@ void _bridging_port_type_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
                                              const amxc_var_t* const data,
                                              UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
     amxd_object_t* port_templ_obj = amxd_object_get_parent(amxd_dm_signal_get_object(bridge_get_dm(), data));
 
@@ -404,11 +425,13 @@ void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
     amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
 
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _bridging_port_lower_layers_changed(UNUSED const char* const sig_name,
                                          const amxc_var_t* const data,
                                          UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* port_obj = NULL;
     port_info_t* port = NULL;
 
@@ -423,19 +446,23 @@ void _bridging_port_lower_layers_changed(UNUSED const char* const sig_name,
     mod_bridge_port_add(port);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_port_not_implemented(UNUSED const char* const sig_name,
                                     const amxc_var_t* const data,
                                     UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_ERROR(ME, "%s has no functionality implemented",
                      amxc_var_key(GETP_ARG(data, "parameters.0")));
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _bridging_port_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
     amxd_object_t* port_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     amxd_object_t* bridge_obj = amxd_object_get_parent(port_templ_obj);
@@ -456,5 +483,6 @@ void _bridging_port_deleted(UNUSED const char* const sig_name,
     amxc_string_clean(&spath);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }

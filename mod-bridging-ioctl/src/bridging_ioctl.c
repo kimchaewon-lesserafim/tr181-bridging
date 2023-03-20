@@ -74,11 +74,12 @@
 
 #include "bridging_ioctl.h"
 
-#define ME "ioctl-bridge"
+#define ME "mod-bridging"
 
 static int bridgefd = -1;
 
 static int port_ioctl(amxc_var_t* args, unsigned long command) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
     const cstring_t port_name = GETP_CHAR(args, "port_name");
@@ -113,10 +114,12 @@ static int port_ioctl(amxc_var_t* args, unsigned long command) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int bridge_set_status(const cstring_t bridge_name, bool up) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     struct ifreq ifreq;
     strncpy(ifreq.ifr_name, bridge_name, IF_NAMESIZE);
@@ -141,18 +144,28 @@ static int bridge_set_status(const cstring_t bridge_name, bool up) {
     }
     rv = 0;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int bridge_setDown(const cstring_t bridge_name) {
-    return bridge_set_status(bridge_name, false);
+    SAH_TRACEZ_IN(ME);
+    int rv = bridge_set_status(bridge_name, false);
+
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 static int bridge_setUp(const cstring_t bridge_name) {
-    return bridge_set_status(bridge_name, true);
+    SAH_TRACEZ_IN(ME);
+    int rv = bridge_set_status(bridge_name, true);
+
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
     when_str_empty_trace(bridge_name, exit, ERROR, "bridge not added, no name given");
@@ -180,12 +193,14 @@ static int bridge_brioctl(amxc_var_t* args, unsigned long command) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int add_bridge(UNUSED const char* function_name,
                       amxc_var_t* args,
                       UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not add bridge, no information provided");
@@ -193,12 +208,14 @@ static int add_bridge(UNUSED const char* function_name,
 
     rv = 0;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int enable_bridge(UNUSED const char* function_name,
                          amxc_var_t* args,
                          UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
     when_str_empty_trace(bridge_name, exit, ERROR, "bridge not enabled, no name given");
@@ -207,12 +224,14 @@ static int enable_bridge(UNUSED const char* function_name,
     rv = bridge_setUp(bridge_name);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int disable_bridge(UNUSED const char* function_name,
                           amxc_var_t* args,
                           UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     const cstring_t bridge_name = GETP_CHAR(args, "bridge_name");
     when_str_empty_trace(bridge_name, exit, ERROR, "bridge not disabled, no name given");
@@ -221,24 +240,28 @@ static int disable_bridge(UNUSED const char* function_name,
     rv = bridge_setDown(bridge_name);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int remove_bridge(UNUSED const char* function_name,
                          amxc_var_t* args,
                          UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not remove bridge, no information provided");
     rv = bridge_brioctl(args, BRCTL_DEL_BRIDGE);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int add_port(UNUSED const char* function_name,
                     amxc_var_t* args,
                     UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not add port, no information provided");
@@ -250,18 +273,21 @@ static int add_port(UNUSED const char* function_name,
     rv = port_ioctl(args, BRCTL_ADD_IF);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int remove_port(UNUSED const char* function_name,
                        amxc_var_t* args,
                        UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     when_null_trace(args, exit, ERROR, "can not remove port, no information provided");
     rv = port_ioctl(args, BRCTL_DEL_IF);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -283,7 +309,6 @@ static AMXM_CONSTRUCTOR bridging_ioctl_start(void) {
 }
 
 static AMXM_DESTRUCTOR bridging_ioctl_stop(void) {
-
     close(bridgefd);
     return 0;
 }

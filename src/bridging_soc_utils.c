@@ -73,6 +73,7 @@
 #define ME "soc_utils"
 
 static const char* port_get_bridge_ctrl(amxd_object_t* port) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* port_templ = amxd_object_get_parent(port);
     amxd_object_t* bridge = amxd_object_get_parent(port_templ);
     const amxc_var_t* bridge_ctrl = amxd_object_get_param_value(bridge, BRIDGE_CTRL);
@@ -84,10 +85,12 @@ static const char* port_get_bridge_ctrl(amxd_object_t* port) {
         bridge_ctrl_name = DUMMY_MOD_NAME;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return bridge_ctrl_name;
 }
 
 static const char* bridging_get_bridge_ctrl(amxd_object_t* bridge) {
+    SAH_TRACEZ_IN(ME);
     const amxc_var_t* bridge_ctrl = amxd_object_get_param_value(bridge, BRIDGE_CTRL);
     const char* bridge_ctrl_name = NULL;
 
@@ -97,10 +100,12 @@ static const char* bridging_get_bridge_ctrl(amxd_object_t* bridge) {
         bridge_ctrl_name = DUMMY_MOD_NAME;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return bridge_ctrl_name;
 }
 
 static const char* bridging_get_vlan_ctrl(amxd_object_t* bridge) {
+    SAH_TRACEZ_IN(ME);
     const amxc_var_t* vlan_ctrl = amxd_object_get_param_value(bridge, VLAN_CTRL);
     const char* vlan_ctrl_name = NULL;
 
@@ -110,10 +115,12 @@ static const char* bridging_get_vlan_ctrl(amxd_object_t* bridge) {
         vlan_ctrl_name = DUMMY_VLAN_MOD_NAME;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return vlan_ctrl_name;
 }
 
 static void mod_bridging_build_port_data_struct(port_info_t* port, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t* params = NULL;
     bridge_info_t* bridge = (bridge_info_t*) port->bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
@@ -128,10 +135,12 @@ static void mod_bridging_build_port_data_struct(port_info_t* port, amxc_var_t* d
     amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(params, "Name"));
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static void mod_bridging_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t* params = NULL;
     bridge_info_t* bridge = (bridge_info_t*) vlanport->bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
@@ -145,10 +154,12 @@ static void mod_bridging_build_vlanport_data_struct(vlanport_info_t* vlanport, a
     amxc_var_add_key(cstring_t, data, "port_name", vlanport->vlanport_name);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static void mod_bridging_build_bridge_data_struct(amxd_object_t* bridge_obj, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t* params = NULL;
     bridge_info_t* bridge = (bridge_info_t*) bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
@@ -160,10 +171,12 @@ static void mod_bridging_build_bridge_data_struct(amxd_object_t* bridge_obj, amx
     amxd_object_get_params(bridge_obj, params, amxd_dm_access_protected);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxc_var_t* extra_params = NULL;
     amxc_var_t* port_params = NULL;
@@ -189,10 +202,12 @@ static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_v
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mod_bridging_execute_port_function(const char* function, port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
     const char* bridge_ctrl = NULL;
@@ -214,10 +229,12 @@ int mod_bridging_execute_port_function(const char* function, port_info_t* port) 
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mod_bridging_execute_vlanport_function(const char* function, vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
     const char* bridge_ctrl = NULL;
@@ -239,10 +256,12 @@ int mod_bridging_execute_vlanport_function(const char* function, vlanport_info_t
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mod_bridging_execute_bridge_function(const char* function, amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
     const char* bridge_ctrl = NULL;
@@ -264,10 +283,12 @@ int mod_bridging_execute_bridge_function(const char* function, amxd_object_t* br
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     amxc_var_t data;
     amxc_var_t ret;
     const char* vlanport_name = NULL;
@@ -295,5 +316,6 @@ int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport) {
 exit:
     amxc_var_clean(&data);
     amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

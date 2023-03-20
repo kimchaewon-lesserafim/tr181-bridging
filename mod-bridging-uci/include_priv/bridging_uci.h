@@ -72,7 +72,7 @@ extern "C"
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
 
 // module trace zone
-#define ME "uci-bridging"
+#define ME "mod-bridging"
 
 // other defines
 #define NETWORK_CONFIG "network"

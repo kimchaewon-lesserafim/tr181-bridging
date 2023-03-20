@@ -84,6 +84,7 @@ bool PRIVATE bridge_vlan_mods_are_loaded(void) {
 }
 
 static int dm_mngr_load_bridging_controllers(amxd_object_t* bridging_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = 0;
     const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedBridgeControllers");
     amxc_var_t lcontrollers;
@@ -116,10 +117,12 @@ static int dm_mngr_load_bridging_controllers(amxd_object_t* bridging_obj) {
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int dm_mngr_load_vlan_controllers(amxd_object_t* bridging_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = 0;
     const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedVLANControllers");
     amxc_var_t lcontrollers;
@@ -153,10 +156,12 @@ static int dm_mngr_load_vlan_controllers(amxd_object_t* bridging_obj) {
 exit:
     amxc_string_clean(&mod_path);
     amxc_var_clean(&lcontrollers);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int dm_mngr_load_controllers(void) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_object_t* bridging_obj = amxd_dm_findf(dm, "Bridging");
@@ -169,10 +174,12 @@ static int dm_mngr_load_controllers(void) {
     rv = dm_mngr_load_vlan_controllers(bridging_obj);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     SAH_TRACEZ_INFO(ME, "Bridging manager start");
@@ -191,10 +198,12 @@ static int bridging_init(amxd_dm_t* dm, amxo_parser_t* parser) {
     when_failed(rv, exit);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int bridging_clean(void) {
+    SAH_TRACEZ_IN(ME);
     bridging.dm = NULL;
     bridging.parser = NULL;
 
@@ -203,10 +212,12 @@ static int bridging_clean(void) {
 
     SAH_TRACEZ_INFO(ME, "Bridging manager stop");
 
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 int _bridge_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
+    SAH_TRACEZ_IN(ME);
     int rv = 0;
     SAH_TRACEZ_INFO(ME, "entry point %s, reason: %d", __func__, reason);
 
@@ -219,5 +230,6 @@ int _bridge_main(int reason, amxd_dm_t* dm, amxo_parser_t* parser) {
         break;
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

@@ -75,6 +75,7 @@
 static int _vlan_vlanport_remove(UNUSED amxd_object_t* templ,
                                  amxd_object_t* instance,
                                  UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
@@ -89,12 +90,14 @@ static int _vlan_vlanport_remove(UNUSED amxd_object_t* templ,
     vlanport->vlan_obj = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
                                   amxd_object_t* instance,
                                   UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     when_null(instance, exit);
 
@@ -102,12 +105,14 @@ static int _vlan_vlanport_disable(UNUSED amxd_object_t* templ,
     rv |= amxd_object_set_value(cstring_t, instance, "VLAN", "");
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
                                    amxd_object_t* instance,
                                    UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
@@ -124,6 +129,7 @@ static int _vlan_vlanport_recreate(UNUSED amxd_object_t* templ,
 
     rv = amxd_status_ok;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -133,6 +139,7 @@ amxd_status_t _bridging_vlan_removed(amxd_object_t* object,
                                      UNUSED const amxc_var_t* const args,
                                      UNUSED amxc_var_t* const retval,
                                      UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxc_string_t spath;
     char* vlan_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
@@ -165,6 +172,7 @@ amxd_status_t _bridging_vlan_removed(amxd_object_t* object,
 exit:
     free(vlan_path);
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -174,6 +182,7 @@ amxd_status_t _bridging_vlanport_removed(amxd_object_t* object,
                                          UNUSED const amxc_var_t* const args,
                                          UNUSED amxc_var_t* const retval,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
@@ -206,12 +215,14 @@ amxd_status_t _bridging_vlanport_removed(amxd_object_t* object,
 
     rv = vlanport_info_clean(&vlanport);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void _bridging_vlan_deleted(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
     amxd_object_t* vlan_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
 
@@ -221,11 +232,13 @@ void _bridging_vlan_deleted(UNUSED const char* const sig_name,
     amxd_object_for_all(vlan_templ_obj, amxc_string_get(&spath, 0), _vlan_vlanport_disable, NULL);
 
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _bridging_vlan_id_changed(UNUSED const char* const sig_name,
                                const amxc_var_t* const data,
                                UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
     amxd_object_t* vlan_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
 
@@ -235,11 +248,13 @@ void _bridging_vlan_id_changed(UNUSED const char* const sig_name,
     amxd_object_for_all(amxd_object_get_parent(vlan_obj), amxc_string_get(&spath, 0), _vlan_vlanport_recreate, NULL);
 
     amxc_string_clean(&spath);
+    SAH_TRACEZ_OUT(ME);
 }
 
 void _bridging_vlanport_added(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     vlanport_info_t* vlanport = NULL;
     amxd_object_t* vlanport_templ_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
@@ -259,12 +274,14 @@ void _bridging_vlanport_added(UNUSED const char* const sig_name,
     }
 exit:
     free(vlanport_name);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_vlanport_enable_changed(UNUSED const char* const sig_name,
                                        const amxc_var_t* const data,
                                        UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = NULL;
     amxd_object_t* vlanport_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
 
@@ -279,12 +296,14 @@ void _bridging_vlanport_enable_changed(UNUSED const char* const sig_name,
         mod_bridge_vlanport_remove(vlanport);
     }
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_vlanport_changed(UNUSED const char* const sig_name,
                                 const amxc_var_t* const data,
                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = NULL;
     amxd_object_t* vlanport_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     bool enabled = amxd_object_get_bool(vlanport_obj, "Enable", NULL);
@@ -310,12 +329,14 @@ void _bridging_vlanport_changed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
                                 const amxc_var_t* const data,
                                 UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = NULL;
     amxd_object_t* vlanport_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     bool enabled = amxd_object_get_bool(vlanport_obj, "Enable", NULL);
@@ -340,5 +361,6 @@ void _bridging_vlanport_renamed(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }

@@ -76,6 +76,7 @@
 static void _netdev_link_state_cb(UNUSED const char* const sig_name,
                                   const amxc_var_t* const data,
                                   void* const priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
     const char* new_state = NULL;
     const char* old_state = NULL;
@@ -90,10 +91,12 @@ static void _netdev_link_state_cb(UNUSED const char* const sig_name,
     bridging_update_port_status(port, new_state);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx) {
+    SAH_TRACEZ_IN(ME);
     int rv = AMXB_ERROR_UNKNOWN;
     amxc_var_t data;
     const char* new_state = NULL;
@@ -119,11 +122,13 @@ static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx
     bridging_update_port_status(port, new_state);
     amxc_string_clean(&rel_path);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
                                       UNUSED const amxc_var_t* const data,
                                       void* const priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
 
     when_null_trace(priv, exit, ERROR, "private data should contain port");
@@ -143,10 +148,12 @@ static void _netdev_new_link_added_cb(UNUSED const char* const sig_name,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void netdev_link_state_subscription_new(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
 
@@ -170,14 +177,17 @@ void netdev_link_state_subscription_new(port_info_t* port) {
 
 exit:
     amxc_string_clean(&expr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 void netdev_link_state_subscription_delete(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     when_null(port, exit);
     amxb_subscription_delete(&(port->netdev_status_subscription));
     bridging_update_port_status(port, PORT_STATUS_DOWN);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -186,6 +196,7 @@ exit:
  * @param port pointer to port info structure
  */
 void netdev_new_link_added_subscription(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     amxb_bus_ctx_t* ctx = NULL;
     amxc_string_t expr;
 
@@ -206,5 +217,6 @@ void netdev_new_link_added_subscription(port_info_t* port) {
 
 exit:
     amxc_string_clean(&expr);
+    SAH_TRACEZ_OUT(ME);
     return;
 }

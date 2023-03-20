@@ -78,6 +78,7 @@
  * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
  */
 static amxd_status_t dm_bridging_update_status(amxd_object_t* obj, const char* new_status) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
@@ -94,6 +95,7 @@ static amxd_status_t dm_bridging_update_status(amxd_object_t* obj, const char* n
     amxd_trans_clean(&trans);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -104,6 +106,7 @@ exit:
  * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
  */
 static amxd_status_t dm_bridging_update_name(amxd_object_t* obj, const char* new_name) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxd_dm_t* dm = bridge_get_dm();
     amxd_trans_t trans;
@@ -120,6 +123,7 @@ static amxd_status_t dm_bridging_update_name(amxd_object_t* obj, const char* new
     amxd_trans_clean(&trans);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -129,6 +133,7 @@ exit:
  * @param bridge_status the next bridge status enum value
  */
 amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_status_t bridge_status) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     const char* new_status = BRIDGE_STATUS_ERROR;
 
@@ -154,6 +159,7 @@ amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_st
         SAH_TRACEZ_ERROR(ME, "%s status could not be set to %s, because error %d",
                          bridge_obj->name, new_status, rv);
     }
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -163,6 +169,7 @@ amxd_status_t bridging_update_bridge_status(amxd_object_t* bridge_obj, bridge_st
  * @param port_status char* value containing the next port status
  */
 amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_status) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
     const char* new_status = NULL;
 
@@ -196,6 +203,7 @@ amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_st
     SAH_TRACEZ_INFO(ME, "status for port: %s set to %s", port->port_obj->name, new_status);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -205,6 +213,7 @@ exit:
  * @param name char* value containing the next port name
  */
 amxd_status_t bridging_update_port_name(port_info_t* port, const char* name) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(port, exit, ERROR, "port should not be NULL, can not change name");
@@ -217,5 +226,6 @@ amxd_status_t bridging_update_port_name(port_info_t* port, const char* name) {
     SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port->port_obj->name, name);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }

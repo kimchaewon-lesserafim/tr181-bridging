@@ -77,6 +77,7 @@
 static int _port_add_cb(UNUSED amxd_object_t* templ,
                         amxd_object_t* instance,
                         UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get port object");
@@ -87,12 +88,14 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
     netdev_link_state_subscription_new(port);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
                             amxd_object_t* instance,
                             UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get vlanport object");
@@ -102,12 +105,14 @@ static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
     mod_bridge_vlanport_add(vlanport);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
                                       amxd_object_t* instance,
                                       UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
     when_null_trace(instance, exit, ERROR, "could not get port object");
     when_null_trace(instance->priv, exit, ERROR, "object has no private data");
@@ -116,12 +121,14 @@ static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
     netdev_link_state_subscription_delete(port);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static int _port_subscription_start_cb(UNUSED amxd_object_t* templ,
                                        amxd_object_t* instance,
                                        UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = NULL;
     bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
     when_null_trace(instance, exit, ERROR, "could not get port object");
@@ -134,10 +141,12 @@ static int _port_subscription_start_cb(UNUSED amxd_object_t* templ,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return 0;
 }
 
 static bool bridge_has_valid_mp(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     bool mp_is_valid = false;
     amxd_object_t* management_port = NULL;
     management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
@@ -145,10 +154,12 @@ static bool bridge_has_valid_mp(amxd_object_t* bridge_obj) {
 
     mp_is_valid = amxd_object_get_value(bool, management_port, "Enable", NULL);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return mp_is_valid;
 }
 
 static int get_vlanport_info_parameters(vlanport_info_t* vlanport, amxc_var_t* bridge_params) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxc_var_t* port_params = NULL;
     amxc_var_t* vlan_params = NULL;
@@ -170,10 +181,12 @@ static int get_vlanport_info_parameters(vlanport_info_t* vlanport, amxc_var_t* b
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static bool validate_tagged_parameters(amxc_var_t* bridge_params) {
+    SAH_TRACEZ_IN(ME);
     bool config_is_valid = false;
     const char* port_type = NULL;
     const char* port_frame_types = NULL;
@@ -200,10 +213,12 @@ static bool validate_tagged_parameters(amxc_var_t* bridge_params) {
     config_is_valid = true;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return config_is_valid;
 }
 
 static int create_nm_query(netmodel_query_t** query, const char* intf, netmodel_callback_t fn, void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     if(*query != NULL) {
@@ -224,24 +239,30 @@ static int create_nm_query(netmodel_query_t** query, const char* intf, netmodel_
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void close_nm_query(netmodel_query_t** query, char** intf_name) {
+    SAH_TRACEZ_IN(ME);
     netmodel_closeQuery(*query);
     *query = NULL;
     free(*intf_name);
     *intf_name = NULL;
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void close_nm_flag_query(netmodel_query_t** query) {
+    SAH_TRACEZ_IN(ME);
     netmodel_closeQuery(*query);
     *query = NULL;
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void vlan_port_netdevname_updated(const char* sig,
                                          const amxc_var_t* data,
                                          void* priv) {
+    SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = (vlanport_info_t*) priv;
     const char* new_name = NULL;
     when_null_trace(vlanport, exit, ERROR, "Private data is NULL");
@@ -285,10 +306,12 @@ static void vlan_port_netdevname_updated(const char* sig,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int vlan_create_nm_query(vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     char* port = amxd_object_get_value(cstring_t, vlanport->vlanport_obj, "Port", NULL);
     when_null_trace(port, exit, ERROR, "Failed to get Port parameter for %s", vlanport->port_name);
@@ -297,16 +320,20 @@ static int vlan_create_nm_query(vlanport_info_t* vlanport) {
 
 exit:
     free(port);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void vlan_close_nm_query(vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     close_nm_query(&(vlanport->query), &(vlanport->port_name));
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void port_netdevname_updated(const char* sig,
                                     const amxc_var_t* data,
                                     void* priv) {
+    SAH_TRACEZ_IN(ME);
     port_info_t* port = (port_info_t*) priv;
     const char* new_name = NULL;
     when_null_trace(port, exit, ERROR, "Private data is NULL");
@@ -360,10 +387,12 @@ static void port_netdevname_updated(const char* sig,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int port_create_nm_query(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     char* intf = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
     when_null_trace(intf, exit, ERROR, "Failed to get LowerLayers parameter for %s", port->port_obj->name);
@@ -372,20 +401,26 @@ static int port_create_nm_query(port_info_t* port) {
 
 exit:
     free(intf);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 static void port_close_nm_query(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     close_nm_query(&(port->query), &(port->netdev_intf));
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void bridge_close_flag_query(bridge_info_t* bridge) {
+    SAH_TRACEZ_IN(ME);
     close_nm_flag_query(&(bridge->query));
+    SAH_TRACEZ_OUT(ME);
 }
 
 static void toggle_bridge_intf_find(const char* sig,
                                     const amxc_var_t* data,
                                     void* priv) {
+    SAH_TRACEZ_IN(ME);
     bridge_info_t* bridge = (bridge_info_t*) priv;
     when_null_trace(bridge, exit, ERROR, "Private data is NULL");
 
@@ -404,10 +439,12 @@ static void toggle_bridge_intf_find(const char* sig,
     bridge->br_intf_find = GET_BOOL(data, NULL);
     set_lower_layer(bridge->bridge_obj);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
 static int create_nm_hasflag_query(netmodel_query_t** query, const char* intf, netmodel_callback_t fn, void* priv) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
 
     if(*query != NULL) {
@@ -428,10 +465,12 @@ static int create_nm_hasflag_query(netmodel_query_t** query, const char* intf, n
     rv = 0;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 int mngmnt_port_create_flag_query(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     bridge_info_t* bridge = NULL;
     char* intf = amxd_object_get_path(port->port_obj, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
@@ -441,10 +480,12 @@ int mngmnt_port_create_flag_query(port_info_t* port) {
     rv = create_nm_hasflag_query(&(bridge->query), intf, toggle_bridge_intf_find, bridge);
 exit:
     free(intf);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 bool vlanport_config_valid(vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     bool config_is_valid = false;
     amxc_var_t bridge_params;
     const char* bridge_standard = NULL;
@@ -473,6 +514,7 @@ bool vlanport_config_valid(vlanport_info_t* vlanport) {
 
 exit:
     amxc_var_clean(&bridge_params);
+    SAH_TRACEZ_OUT(ME);
     return config_is_valid;
 }
 
@@ -482,6 +524,7 @@ exit:
  * @return true if the bridge status is enabled, false otherwise
  */
 bool bridge_is_enabled(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     bool bridge_enabled = false;
     cstring_t current_status = NULL;
 
@@ -492,6 +535,7 @@ bool bridge_is_enabled(amxd_object_t* bridge_obj) {
 
 exit:
     free(current_status);
+    SAH_TRACEZ_OUT(ME);
     return bridge_enabled;
 }
 
@@ -501,6 +545,7 @@ exit:
  * @return pointer to the object referenced by the path
  */
 amxd_object_t* get_object_from_device_path(const char* device_path) {
+    SAH_TRACEZ_IN(ME);
     amxc_string_t path;
     amxd_object_t* object = NULL;
     int start_pos = -1;
@@ -515,6 +560,7 @@ amxd_object_t* get_object_from_device_path(const char* device_path) {
     object = amxd_dm_findf(bridge_get_dm(), "%s", amxc_string_get(&path, start_pos + 1));
 exit:
     amxc_string_clean(&path);
+    SAH_TRACEZ_OUT(ME);
     return object;
 }
 
@@ -523,6 +569,7 @@ exit:
  * @param port the port info structure that should be added
  */
 void mod_bridge_port_add(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     char* ll = NULL;
     when_null(port, exit);
     when_false(port->port_type == VLAN_UNAWARE_PORT, exit);
@@ -540,6 +587,7 @@ void mod_bridge_port_add(port_info_t* port) {
 
 exit:
     free(ll);
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -548,6 +596,7 @@ exit:
  * @param port the port info structure that should be removed
  */
 void mod_bridge_port_remove(port_info_t* port) {
+    SAH_TRACEZ_IN(ME);
     when_null(port, exit);
     SAH_TRACEZ_INFO(ME, "removing port %s from the config", port->port_obj->name);
 
@@ -556,6 +605,7 @@ void mod_bridge_port_remove(port_info_t* port) {
     netdev_link_state_subscription_delete(port);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -564,12 +614,14 @@ exit:
  * @param vlanport The vlanport info structure that should be added
  */
 void mod_bridge_vlanport_add(vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     if(vlanport_config_valid(vlanport)) {
         vlan_create_nm_query(vlanport);
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -578,12 +630,14 @@ exit:
  * @param vlanport the vlanport info structure that should be removed
  */
 void mod_bridge_vlanport_remove(vlanport_info_t* vlanport) {
+    SAH_TRACEZ_IN(ME);
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be NULL");
     mod_bridging_execute_vlanport_function("remove-port", vlanport);
     mod_vlan_execute_function("destroy-vlan", vlanport);
     vlan_close_nm_query(vlanport);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -592,6 +646,7 @@ exit:
  * @param bridge_obj the bridge object pointer
  */
 bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
@@ -653,6 +708,7 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     bridging_update_bridge_status(bridge_obj, bridge_status);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return bridge_status;
 }
 
@@ -661,6 +717,7 @@ exit:
  * @param bridge pointer to bridge info structure
  */
 amxd_status_t bridge_info_new(bridge_info_t** bridge) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(bridge, exit, ERROR, "bridge can not be null, invalid argument");
@@ -672,6 +729,7 @@ amxd_status_t bridge_info_new(bridge_info_t** bridge) {
 
     rv = amxd_status_ok;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -680,7 +738,7 @@ exit:
  * @param bridge pointer to the bridge info structure
  */
 amxd_status_t bridge_info_clean(bridge_info_t** bridge) {
-
+    SAH_TRACEZ_IN(ME);
     if(!bridge || !(*bridge)) {
         goto exit;
     }
@@ -689,6 +747,7 @@ amxd_status_t bridge_info_clean(bridge_info_t** bridge) {
     *bridge = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
 
@@ -699,6 +758,7 @@ exit:
  * @param netdev_intf the name of this port as used by NetDev
  */
 amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const char* netdev_intf) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(port, exit, ERROR, "port can not be null, invalid argument");
@@ -720,6 +780,7 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
 
     rv = amxd_status_ok;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -728,7 +789,7 @@ exit:
  * @param port pointer to the port info structure
  */
 amxd_status_t port_info_clean(port_info_t** port) {
-
+    SAH_TRACEZ_IN(ME);
     if(!port || !(*port)) {
         goto exit;
     }
@@ -741,6 +802,7 @@ amxd_status_t port_info_clean(port_info_t** port) {
     *port = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
 
@@ -760,6 +822,7 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport,
                                 amxd_object_t* port_obj,
                                 amxd_object_t* vlan_obj,
                                 const char* vlanport_name) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
     when_null_trace(vlanport, exit, ERROR, "vlanport can not be null, invalid argument");
@@ -782,6 +845,7 @@ amxd_status_t vlanport_info_new(vlanport_info_t** vlanport,
 
     rv = amxd_status_ok;
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -790,7 +854,7 @@ exit:
  * @param vlanport pointer to the vlanport info structure
  */
 amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
-
+    SAH_TRACEZ_IN(ME);
     if(!vlanport || !(*vlanport)) {
         goto exit;
     }
@@ -802,6 +866,7 @@ amxd_status_t vlanport_info_clean(vlanport_info_t** vlanport) {
     *vlanport = NULL;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
 }
 
@@ -810,6 +875,7 @@ exit:
  * @param bridge_obj the bridge object pointer
  */
 int mod_bridge_add(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_object_t* port_obj = NULL;
     amxd_object_t* vlanport_obj = NULL;
@@ -823,6 +889,7 @@ int mod_bridge_add(amxd_object_t* bridge_obj) {
     amxd_object_for_all(vlanport_obj, "[Enable == true]", _vlanport_add_cb, NULL);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -831,11 +898,13 @@ exit:
  * @param bridge_obj the bridge object pointer
  */
 int mod_bridge_enable(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_start_cb, NULL);
 
     rv = mod_bridging_execute_bridge_function("enable-bridge", bridge_obj);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -844,11 +913,13 @@ int mod_bridge_enable(amxd_object_t* bridge_obj) {
  * @param bridge_obj the bridge object pointer
  */
 int mod_bridge_disable(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
 
     rv = mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -857,6 +928,7 @@ int mod_bridge_disable(amxd_object_t* bridge_obj) {
  * @param bridge_obj the bridge object pointer
  */
 void mod_bridge_remove(amxd_object_t* bridge_obj) {
+    SAH_TRACEZ_IN(ME);
     bridge_info_t* bridge = NULL;
     mod_bridging_execute_bridge_function("remove-bridge", bridge_obj);
     when_null(bridge_obj, exit);
@@ -867,6 +939,7 @@ void mod_bridge_remove(amxd_object_t* bridge_obj) {
     bridge->added = false;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -876,6 +949,7 @@ exit:
  * @param type_str char* value containing the port type from the datamodel
  */
 void port_type(port_info_t* port, const char* type_str) {
+    SAH_TRACEZ_IN(ME);
     when_null_trace(port, exit, ERROR, "port can not be NULL");
     when_str_empty(type_str, exit);
 
@@ -894,5 +968,6 @@ void port_type(port_info_t* port, const char* type_str) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }

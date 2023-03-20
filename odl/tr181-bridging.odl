@@ -25,8 +25,8 @@
         level = 200
     };
     trace-zones = {bridging = 200, br_events = 200, port_events = 200, actions = 200,
-                   uci-bridging = 200, soc_utils = 200, ioctl-bridging = 200,
-                   subscriptions = 200, vlan-bridging = 200, nm_populate = 200};
+                   mod-bridging = 200, soc_utils = 200, subscriptions = 200,
+                   vlan-bridging = 200, nm_populate = 200};
 
     NetModel = "nm_bridgeport,nm_vlan";
     nm_bridgeport = {

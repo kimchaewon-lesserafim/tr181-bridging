@@ -78,6 +78,7 @@
 
 static amxd_object_t* bridging_get_instance(amxd_object_t* const object,
                                             amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* instance = NULL;
 
     when_false(amxc_var_type_of(data) == AMXC_VAR_ID_HTABLE, exit);
@@ -85,23 +86,33 @@ static amxd_object_t* bridging_get_instance(amxd_object_t* const object,
     instance = amxd_object_get_instance(object, NULL, GET_UINT32(data, "index"));
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return instance;
 }
 
 static const amxc_var_t* bridging_get_max(const char* param) {
+    SAH_TRACEZ_IN(ME);
     amxd_dm_t* dm = bridge_get_dm();
     amxd_object_t* bridging = amxd_dm_findf(dm, "Bridging.");
     const amxc_var_t* var = amxd_object_get_param_value(bridging, param);
+
+    SAH_TRACEZ_OUT(ME);
     return var;
 }
 
 static const char* bridging_get_std(amxd_object_t* instance) {
+    SAH_TRACEZ_IN(ME);
     const amxc_var_t* var = amxd_object_get_param_value(instance, "Standard");
-    return GET_CHAR(var, NULL);
+    const char* std_string = GET_CHAR(var, NULL);
+    SAH_TRACEZ_OUT(ME);
+    return std_string;
 }
 
 static bool bridging_is_std(const char* std, const char* value) {
-    return (strcmp(std, value) == 0);
+    SAH_TRACEZ_IN(ME);
+    bool rv = (strcmp(std, value) == 0);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
@@ -110,6 +121,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
                                     const amxc_var_t* const args,
                                     amxc_var_t* const retval,
                                     void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
 
     rv = amxd_action_param_check_is_in(object, param, reason, args, retval, priv);
@@ -122,6 +134,7 @@ amxd_status_t _check_is_empty_or_in(amxd_object_t* object,
         free(input);
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -131,6 +144,7 @@ amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
                                         const amxc_var_t* const args,
                                         amxc_var_t* const retval,
                                         UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_ok;
     const amxc_var_t* max = bridging_get_max("MaxBridgeEntries");
 
@@ -139,6 +153,7 @@ amxd_status_t _check_max_bridge_entries(amxd_object_t* object,
         SAH_TRACEZ_ERROR(ME, "Failed to create bridge");
     }
 
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -148,6 +163,7 @@ amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
                                          const amxc_var_t* const args,
                                          amxc_var_t* const retval,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_ok;
     amxd_object_t* instance = NULL;
     const char* std = NULL;
@@ -176,6 +192,7 @@ amxd_status_t _check_max_qbridge_entries(amxd_object_t* object,
 
 exit:
     amxc_llist_clean(&entries, amxc_string_list_it_free);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -185,6 +202,7 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
                                          const amxc_var_t* const args,
                                          amxc_var_t* const retval,
                                          UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_ok;
     amxd_object_t* instance = NULL;
     const char* std = NULL;
@@ -212,6 +230,7 @@ amxd_status_t _check_max_dbridge_entries(amxd_object_t* object,
 
 exit:
     amxc_llist_clean(&entries, amxc_string_list_it_free);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -221,6 +240,7 @@ amxd_status_t _check_max_std_entries(amxd_object_t* object,
                                      const amxc_var_t* const args,
                                      amxc_var_t* const retval,
                                      void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_ok;
     amxc_llist_t entries;
     const amxc_var_t* max = NULL;
@@ -252,12 +272,14 @@ amxd_status_t _check_max_std_entries(amxd_object_t* object,
 
 exit:
     amxc_llist_clean(&entries, amxc_string_list_it_free);
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void _bridging_bridge_added(UNUSED const char* const sig_name,
                             const amxc_var_t* const data,
                             UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     bridge_info_t* bridge = NULL;
     amxd_object_t* bridge_templ_obj = NULL;
     amxd_object_t* bridge_obj = NULL;
@@ -284,6 +306,7 @@ void _bridging_bridge_added(UNUSED const char* const sig_name,
                     amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED));
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }
 
@@ -293,6 +316,7 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
                                        UNUSED const amxc_var_t* const args,
                                        UNUSED amxc_var_t* const retval,
                                        UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     bridge_info_t* bridge = NULL;
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
@@ -323,12 +347,14 @@ amxd_status_t _bridging_bridge_removed(amxd_object_t* object,
     bridge = (bridge_info_t*) object->priv;
     rv = bridge_info_clean(&bridge);
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
 void _bridging_bridge_changed(UNUSED const char* const sig_name,
                               const amxc_var_t* const data,
                               UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_object_t* bridge_obj = NULL;
     amxd_dm_t* dm = bridge_get_dm();
 
@@ -339,5 +365,6 @@ void _bridging_bridge_changed(UNUSED const char* const sig_name,
     bridge_check_and_apply_config(bridge_obj);
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return;
 }

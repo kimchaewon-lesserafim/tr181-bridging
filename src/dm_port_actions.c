@@ -74,6 +74,7 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
                                               const amxc_var_t* const args,
                                               amxc_var_t* const retval,
                                               void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     amxd_object_t* port = NULL;
     bool management_port_new;
@@ -105,6 +106,7 @@ amxd_status_t _bridging_check_management_port(amxd_object_t* object,
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
 
@@ -114,6 +116,7 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
                                   UNUSED const amxc_var_t* const args,
                                   amxc_var_t* const retval,
                                   UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_unknown_error;
     port_info_t* port = NULL;
     amxc_ts_t now;
@@ -148,5 +151,6 @@ amxd_status_t _lastchange_on_read(amxd_object_t* const object,
     rv = amxd_status_ok;
 
 exit:
+    SAH_TRACEZ_OUT(ME);
     return rv;
 }
