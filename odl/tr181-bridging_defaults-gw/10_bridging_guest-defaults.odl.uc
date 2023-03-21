@@ -12,11 +12,20 @@
                 instance add("{{Port.Alias}}") {
                     parameter Enable = true;
                     parameter Name = "{{Port.Name}}";
-                }
-{% if (BDfn.isInterfaceWireless(Port.Alias)) : %}
+{% if (BDfn.isInterfaceWireless(Port.Name)) : %}
+{% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "wireless");
+if (IntfIndex >= 0 ) : %}
+                    parameter LowerLayers = "Device.WiFi.SSID.{{IntfIndex+1}}.";
+{% endif %}
                     parameter IsWireless = true;
                     parameter WirelessSectionName = "{{Port.Alias}}";
+{% else %}
+{% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");
+if (IntfIndex >= 0 ) : %}
+                    parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex+1}}.";
+{% endif;%}
 {% endif %}
+		}
 {% endfor %}
             }
         }
