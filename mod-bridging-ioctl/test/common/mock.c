@@ -59,14 +59,24 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdlib.h>
 #include <stdio.h>
+#include <string.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_types.h>
+#include <amxb/amxb.h>
+#include <amxb/amxb_be_intf.h>
 
 #include "mock.h"
 
 unsigned long request_to_fail = DO_NOT_FAIL;
-
 int ioctl(int d, unsigned long request, char* argp);
-
 
 void ioctl_should_fail_on(unsigned long request) {
     request_to_fail = request;
@@ -80,4 +90,24 @@ int ioctl(int d, unsigned long request, char* argp) {
         return -1;
     }
     return 0;
+}
+
+int amxb_call(amxb_bus_ctx_t* ctx, const char* object, const char* method, amxc_var_t* args, amxc_var_t* ret, UNUSED int timeout) {
+    assert_non_null(ctx);
+    assert_non_null(object);
+    assert_non_null(method);
+    assert_non_null(args);
+    assert_non_null(ret);
+    assert_non_null(GET_ARG(args, "Enable"));
+
+    assert_string_equal(object, "Ethernet.");
+    assert_string_equal(method, "EnableLink");
+    assert_string_equal(GET_CHAR(args, "Name"), "br-lan");
+
+    return 0;
+}
+
+amxb_bus_ctx_t* amxb_be_who_has(const char* object_path) {
+    assert_string_equal(object_path, "Ethernet.");
+    return (amxb_bus_ctx_t*) 0x10;
 }

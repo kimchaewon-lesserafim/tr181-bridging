@@ -174,7 +174,7 @@ int uci_ifname_set(bool to_add, const cstring_t port_name,
     amxc_var_add_key(cstring_t, &args, "config", NETWORK_CONFIG);
     amxc_var_add_key(cstring_t, &args, "section", bridge_name);
     uci_get(&args, ret);
-    ifname = GETP_CHAR(GETI_ARG(ret, 0), "values.ifname");
+    ifname = GETP_CHAR(ret, "0.values.ifname");
 
     amxc_string_init(&ifname_new, 0);
     if(ifname == NULL) {

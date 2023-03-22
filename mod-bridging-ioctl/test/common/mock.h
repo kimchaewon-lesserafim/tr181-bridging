@@ -68,5 +68,3 @@
 void ioctl_should_fail_on(unsigned long request);
 
 #endif // __COMMON_MOCK_H__
-
-

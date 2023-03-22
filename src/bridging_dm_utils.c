@@ -221,7 +221,7 @@ amxd_status_t bridging_update_port_name(port_info_t* port, const char* name) {
     when_null(name, exit);
 
     rv = dm_bridging_update_name(port->port_obj, name);
-    when_failed(rv, exit);
+    when_failed_trace(rv, exit, ERROR, "Failed to set Name for port '%s' to '%s'", port->port_obj->name, name);
 
     SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port->port_obj->name, name);
 

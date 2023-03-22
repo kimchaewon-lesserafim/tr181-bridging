@@ -111,7 +111,7 @@ static void netdev_link_get_initial_state(port_info_t* port, amxb_bus_ctx_t* ctx
         if(rv != AMXB_STATUS_OK) {
             SAH_TRACEZ_ERROR(ME, "NetDev link[%s] not found", port->netdev_intf);
         } else {
-            new_state = GETP_CHAR(GETI_ARG(GETI_ARG(&data, 0), 0), "State");
+            new_state = GETP_CHAR(&data, "0.0.State");
         }
     }
     if(new_state == NULL) {

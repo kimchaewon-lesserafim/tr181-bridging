@@ -71,6 +71,10 @@
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
 
 #include "bridging_ioctl.h"
 
@@ -121,29 +125,25 @@ exit:
 static int bridge_set_status(const cstring_t bridge_name, bool up) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
-    struct ifreq ifreq;
-    strncpy(ifreq.ifr_name, bridge_name, IF_NAMESIZE);
-    ifreq.ifr_name[IF_NAMESIZE - 1] = '\0';
-    SAH_TRACEZ_INFO(ME, "Set bridge \"%s\" %s", bridge_name, up ? "up" : "down");
-    if(ioctl(bridgefd, SIOCGIFFLAGS, &ifreq) == -1) {
-        SAH_TRACEZ_ERROR(ME, "Get flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
-        rv = 2;
-        goto exit;
-    }
+    amxb_bus_ctx_t* ctx = amxb_be_who_has("Ethernet.");
+    amxc_var_t args;
+    amxc_var_t ret;
 
-    if(up) {
-        ifreq.ifr_flags |= IFF_UP;
-    } else {
-        ifreq.ifr_flags &= ~IFF_UP;
-    }
+    amxc_var_init(&args);
+    amxc_var_init(&ret);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
 
-    if(ioctl(bridgefd, SIOCSIFFLAGS, &ifreq) == -1) {
-        SAH_TRACEZ_ERROR(ME, "Set flags of bridge \"%s\" failed: %d (%s)", bridge_name, errno, strerror(errno));
-        rv = 3;
-        goto exit;
-    }
-    rv = 0;
+    when_null_trace(ctx, exit, WARNING, "Ethernet plugin context not found");
+
+    amxc_var_add_key(cstring_t, &args, "Name", bridge_name);
+    amxc_var_add_key(bool, &args, "Enable", up);
+
+    rv = amxb_call(ctx, "Ethernet.", "EnableLink", &args, &ret, 3);
+    when_failed_trace(rv, exit, ERROR, "Failed to call EnableLink on Ethernet., error '%d'", rv);
+
 exit:
+    amxc_var_clean(&args);
+    amxc_var_clean(&ret);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

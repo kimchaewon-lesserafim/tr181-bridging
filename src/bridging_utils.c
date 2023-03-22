@@ -668,6 +668,7 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     }
 
     was_enabled = bridge_is_enabled(bridge_obj);
+    SAH_TRACEZ_INFO(ME, "Bridge '%s' status '%d'", bridge_obj->name, bridge_status);
 
     switch(bridge_status) {
     case BRIDGE_ENABLED:
@@ -880,6 +881,9 @@ int mod_bridge_add(amxd_object_t* bridge_obj) {
     amxd_object_t* port_obj = NULL;
     amxd_object_t* vlanport_obj = NULL;
 
+    when_null_trace(bridge_obj, exit, ERROR, "No bridge object provided");
+
+    SAH_TRACEZ_INFO(ME, "Adding new bridge '%s'", bridge_obj->name);
     rv = mod_bridging_execute_bridge_function("add-bridge", bridge_obj);
     when_failed(rv, exit);
 
@@ -903,6 +907,7 @@ int mod_bridge_enable(amxd_object_t* bridge_obj) {
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_start_cb, NULL);
 
+    SAH_TRACEZ_INFO(ME, "Enabling bridge '%s'", bridge_obj->name);
     rv = mod_bridging_execute_bridge_function("enable-bridge", bridge_obj);
     SAH_TRACEZ_OUT(ME);
     return rv;
@@ -918,6 +923,7 @@ int mod_bridge_disable(amxd_object_t* bridge_obj) {
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
     amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
 
+    SAH_TRACEZ_INFO(ME, "Disabling bridge '%s'", bridge_obj->name);
     rv = mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
     SAH_TRACEZ_OUT(ME);
     return rv;
@@ -930,6 +936,10 @@ int mod_bridge_disable(amxd_object_t* bridge_obj) {
 void mod_bridge_remove(amxd_object_t* bridge_obj) {
     SAH_TRACEZ_IN(ME);
     bridge_info_t* bridge = NULL;
+
+    when_null_trace(bridge_obj, exit, ERROR, "No bridge object provided");
+
+    SAH_TRACEZ_INFO(ME, "Removing bridge '%s'", bridge_obj->name);
     mod_bridging_execute_bridge_function("remove-bridge", bridge_obj);
     when_null(bridge_obj, exit);
     when_null(bridge_obj->priv, exit);
