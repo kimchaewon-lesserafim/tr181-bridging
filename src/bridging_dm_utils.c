@@ -68,6 +68,7 @@
 
 #include "bridging.h"
 #include "bridging_dm_utils.h"
+#include "bridging_utils.h"
 
 #define ME "bridging"
 
@@ -196,9 +197,7 @@ amxd_status_t bridging_update_port_status(port_info_t* port, const char* port_st
     rv = dm_bridging_update_status(port->port_obj, new_status);
     when_failed(rv, exit);
 
-    if(amxc_ts_now(&port->last_change)) {
-        SAH_TRACEZ_WARNING(ME, "could not get current time, last change will not be correct");
-    }
+    port->last_change = get_system_uptime();
 
     SAH_TRACEZ_INFO(ME, "status for port: %s set to %s", port->port_obj->name, new_status);
 

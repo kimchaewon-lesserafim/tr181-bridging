@@ -62,6 +62,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/sysinfo.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -777,7 +778,7 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
     (*port)->netdev_status_subscription = NULL;
     (*port)->netdev_new_link_subscription = NULL;
     (*port)->query = NULL;
-    amxc_ts_now(&(*port)->last_change);
+    (*port)->last_change = get_system_uptime();
 
     rv = amxd_status_ok;
 exit:
@@ -980,4 +981,13 @@ void port_type(port_info_t* port, const char* type_str) {
 exit:
     SAH_TRACEZ_OUT(ME);
     return;
+}
+
+uint32_t get_system_uptime(void) {
+    uint32_t uptime = 0;
+    struct sysinfo info;
+    when_failed_trace(sysinfo(&info), exit, ERROR, "Could not read total uptime of the system");
+    uptime = info.uptime;
+exit:
+    return uptime;
 }
