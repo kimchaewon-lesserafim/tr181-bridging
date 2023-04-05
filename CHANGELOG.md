@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.0.13 - 2023-04-05(16:30:09 +0000)
+
+### Fixes
+
+- tr181-bridging *.LastChanges are wrong in datamodel
+
 ## Release v2.0.12 - 2023-03-24(09:23:51 +0000)
 
 ### Other
