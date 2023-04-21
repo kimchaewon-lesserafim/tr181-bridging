@@ -165,7 +165,7 @@ void netdev_link_state_subscription_new(port_info_t* port) {
     ctx = amxb_be_who_has("NetDev.Link.");
     when_null_trace(ctx, exit, WARNING, "ctx not known, no subscription created");
 
-    amxc_string_setf(&expr, "object == 'NetDev.Link.%s.' && "
+    amxc_string_setf(&expr, "eobject == 'NetDev.Link.[%s].' && "
                      "contains('parameters.State')", port->netdev_intf);
     if(port->netdev_status_subscription != NULL) {
         amxb_subscription_delete(&(port->netdev_status_subscription));
