@@ -1,3 +1,9 @@
+tr181-bridging (2.0.14) unstable; urgency=medium
+
+  * Handle a dot in the NetDev name
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Apr 2023 17:32:25 +0000
+
 tr181-bridging (2.0.13) unstable; urgency=medium
 
   * tr181-bridging *.LastChanges are wrong in datamodel
