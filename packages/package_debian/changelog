@@ -1,3 +1,9 @@
+tr181-bridging (2.0.15) unstable; urgency=medium
+
+  * [Coverage] Remove SAHTRACE defines in order to increase branching coverage
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 11 May 2023 10:00:20 +0000
+
 tr181-bridging (2.0.14) unstable; urgency=medium
 
   * Handle a dot in the NetDev name
