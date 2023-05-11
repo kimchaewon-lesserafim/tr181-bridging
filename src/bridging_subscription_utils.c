@@ -87,6 +87,7 @@ static void _netdev_link_state_cb(UNUSED const char* const sig_name,
     old_state = GETP_CHAR(data, "parameters.State.from");
     new_state = GETP_CHAR(data, "parameters.State.to");
 
+    (void) old_state; // use variable when tracing is disabled
     SAH_TRACEZ_INFO(ME, "trying to change %s status from %s to %s", port->port_obj->name, old_state, new_state);
     bridging_update_port_status(port, new_state);
 

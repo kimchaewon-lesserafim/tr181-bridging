@@ -454,6 +454,7 @@ void _bridging_port_not_implemented(UNUSED const char* const sig_name,
                                     const amxc_var_t* const data,
                                     UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
+    (void) data; // use variable when tracing is disabled
     SAH_TRACEZ_ERROR(ME, "%s has no functionality implemented",
                      amxc_var_key(GETP_ARG(data, "parameters.0")));
     SAH_TRACEZ_OUT(ME);
