@@ -1,0 +1,9 @@
+{
+    "Device.Bridging.": {
+        "Order": 1,
+        "Param": "rw-n",
+        "Obj": "rw-n",
+        "InstantiatedObj": "rw-n",
+        "CommandEvent": "rw-n"
+    }
+}
