@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.1.0 - 2023-06-22(14:27:14 +0000)
+
+### New
+
+- [Bridging][STP] Add support for STP in the Bridging Model according to the tr181 v16
+
 ## Release v2.0.16 - 2023-06-10(07:30:23 +0000)
 
 ### Other

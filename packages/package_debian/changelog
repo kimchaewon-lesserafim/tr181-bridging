@@ -1,3 +1,9 @@
+tr181-bridging (2.1.0) unstable; urgency=medium
+
+  * [Bridging][STP] Add support for STP in the Bridging Model according to the tr181 v16
+
+ -- Matthias FRANCK <matthias.franck@softathome.com>  Thu, 22 Jun 2023 14:27:15 +0000
+
 tr181-bridging (2.0.16) unstable; urgency=medium
 
   * add ACLs permissions for cwmp user
