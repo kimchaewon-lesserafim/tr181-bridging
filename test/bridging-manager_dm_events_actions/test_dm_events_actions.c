@@ -523,6 +523,38 @@ void test_port_add_enabled(UNUSED void** state) {
     handle_events();
 }
 
+void test_enable_stp(UNUSED void** state) {
+    amxd_trans_t trans;
+    amxd_object_t* bridge_obj = NULL;
+    char* bridge_status = NULL;
+    char* status = NULL;
+
+    bridge_obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge.");
+    assert_true(amxd_object_get_value(bool, bridge_obj, "Enable", NULL));
+    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal(bridge_status, "Enabled");
+    free(bridge_status);
+
+    // Enable STP
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.STP.");
+    amxd_trans_set_bool(&trans, "Enable", true);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+    status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
+    assert_string_equal("Enabled", status);
+
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.");
+    amxd_trans_set_uint32_t(&trans, "AgingTime", 40);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+    handle_events();
+
+    free(status);
+}
+
 void test_invalid_bridge(UNUSED void** state) {
     amxd_trans_t trans;
     amxd_object_t* bridge_obj = NULL;

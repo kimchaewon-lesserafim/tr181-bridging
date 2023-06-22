@@ -160,6 +160,39 @@ exit:
     return rv;
 }
 
+static int dm_mngr_load_stp_controllers(amxd_object_t* bridging_obj) {
+    SAH_TRACEZ_IN(ME);
+    int rv = 0;
+    const amxc_var_t* controllers = amxd_object_get_param_value(bridging_obj, "SupportedSTPControllers");
+    amxc_var_t lcontrollers;
+    amxm_shared_object_t* so = NULL;
+    amxc_string_t mod_path;
+    const char* mod_dir = GETP_CHAR(&bridging.parser->config, "tr181-bridging.mod-dir");
+
+    amxc_var_init(&lcontrollers);
+    amxc_string_init(&mod_path, 0);
+
+    amxc_var_convert(&lcontrollers, controllers, AMXC_VAR_ID_LIST);
+    amxc_var_for_each(controller, &lcontrollers) {
+        const char* name = GET_CHAR(controller, NULL);
+        amxc_string_setf(&mod_path, "%s/%s.so", mod_dir, name);
+
+        SAH_TRACEZ_INFO(ME, "Loading controller '%s' (file = %s)", name, amxc_string_get(&mod_path, 0));
+        rv = amxm_so_open(&so, name, amxc_string_get(&mod_path, 0));
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to load STP module");
+            break;
+        } else {
+            SAH_TRACEZ_INFO(ME, "STP module %s loaded correctly", name);
+        }
+    }
+
+    amxc_string_clean(&mod_path);
+    amxc_var_clean(&lcontrollers);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
 static int dm_mngr_load_controllers(void) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
@@ -172,6 +205,10 @@ static int dm_mngr_load_controllers(void) {
 
     // load the vlan modules
     rv = dm_mngr_load_vlan_controllers(bridging_obj);
+    when_failed(rv, exit);
+
+    // load the STP modules
+    rv = dm_mngr_load_stp_controllers(bridging_obj);
 
 exit:
     SAH_TRACEZ_OUT(ME);

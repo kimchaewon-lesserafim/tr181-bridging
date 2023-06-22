@@ -97,6 +97,7 @@ int mod_bridge_enable(amxd_object_t* bridge_obj);
 int mod_bridge_add(amxd_object_t* bridge_obj);
 int mngmnt_port_create_flag_query(port_info_t* port);
 void mod_bridge_remove(amxd_object_t* bridge_obj);
+void mod_configure_stp(amxd_object_t* bridge_obj, amxc_var_t* args);
 void port_type(port_info_t* port, const char* type_str);
 void set_lower_layer(amxd_object_t* bridge_obj);
 uint32_t get_system_uptime(void);

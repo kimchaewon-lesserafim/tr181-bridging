@@ -70,6 +70,7 @@
 #include "dm_bridging_bridge.h"
 #include "dm_bridging_port.h"
 #include "dm_bridging_vlan.h"
+#include "dm_bridging_stp.h"
 
 #include "../common/common_functions.h"
 #include "../common/mock.h"
@@ -177,6 +178,12 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_bridging_vlanport_removed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlan_removed",
                                             AMXO_FUNC(_bridging_vlan_removed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_stp_changed",
+                                            AMXO_FUNC(_bridging_stp_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_agingtime_changed",
+                                            AMXO_FUNC(_bridging_agingtime_changed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "is_valid_bridge_prio",
+                                            AMXO_FUNC(_is_valid_bridge_prio)), 0);
 
     dummy_resolve_netmodel_functions(parser);
 }

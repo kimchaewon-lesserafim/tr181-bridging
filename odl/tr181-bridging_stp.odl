@@ -1,0 +1,93 @@
+%define {
+    /**
+    * Bridge STP table
+    *
+    * @version 1.0
+    */
+    select Bridging.Bridge {      
+        /**
+        * STP (Spanning Tree Algorithm and Protocol) / RSTP (Rapid Spanning Tree Algorithm and Protocol) bridge configuration 
+        * as defined in [802.1D-2004] and [802.1Q-2011].
+        *
+        * @version 1.0
+        */
+        %persistent object STP {
+            /**
+            * Enables or disables STP on this bridge
+            *
+            * @version 1.0
+            */
+            %persistent bool Enable = false;
+
+            /**
+            * The status of the STP for this Bridge.
+            *
+            * The Error_Misconfigured value indicates that a necessary configuration value is undefined or invalid.
+            *
+            * The Error value MAY be used by the CPE to indicate a locally defined error condition. Enumeration of:
+            *   - Disabled
+            *   - Enabled
+            *   - Error_Misconfigured
+            *   - Error (OPTIONAL)
+            *
+            * @version 1.0
+            */
+            %read-only string Status = "Disabled" {
+                on action validate call check_enum
+                    ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+            }
+
+            /**
+            * Protocol to use. Enumeration of:
+            *   - STP
+            *   - RSTP
+            *
+            * @version 1.0 
+            */
+            %persistent string Protocol = "STP" {
+                on action validate call check_enum
+                    ["STP", "RSTP"];
+            }
+
+            /**
+            * Value of the priority part of the Bridge Identifier as described in [Section 17.18.3 Bridge priority/802.1D-2004].
+            * Should be a multiple of 4096.
+            *
+            * @version 1.0
+            */
+            %persistent uint32 BridgePriority = 32768 {
+                on action validate call is_valid_bridge_prio;
+            }
+
+            /**
+            * The interval in centiseconds between periodic transmissions of Configuration Messages by Designated Ports 
+            * as described in [Section 17.13.6/802.1D-2004].
+            *
+            * @version 1.0
+            */
+            %persistent uint32 HelloTime = 200 {
+                on action validate call check_range [100, 1000]; 
+            }
+
+            /**
+            * The maximum age in centiseconds of the information transmitted by the Bridge 
+            * when it is the Root Bridge as described in [Section 17.13.8/802.1D-2004].
+            *
+            * @version 1.0
+            */
+            %persistent uint32 MaxAge = 2000 {
+                on action validate call check_range [600, 4000]; 
+            }
+
+            /**
+            * The minimum delay in seconds a port should be listening before entering Forwarding PortState 
+            * as defined in [Section 17.29.2/802.1D-2004].
+            *
+            * @version 1.0
+            */
+            %persistent uint32 ForwardingDelay = 15 {
+                on action validate call check_range [4, 30]; 
+            }
+        }  
+    }
+}

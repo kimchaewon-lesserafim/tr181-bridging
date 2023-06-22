@@ -37,6 +37,15 @@
         %protected %read-only csv_string SupportedVLANControllers = "mod-vlan-ioctl";
 
         /**
+        * Only STP modules that are added to this comma seperated list can be configured
+        * in the Controller parameter under the bridge.
+        * The name used should be the name of the so file without the extension.
+        *
+        * @version 1.0
+        */
+        %protected %read-only csv_string SupportedSTPControllers = "mod-stp-sysfs";
+
+        /**
         * The maximum number of entries available in the Bridging.Bridge table.
         *
         * @version 1.0
@@ -110,6 +119,16 @@
             }
 
             /**
+            * Configures the module that should be used to apply this bridge's STP configuration.
+            * Can only be one of the supported controllers configured in Bridging.SupportedSTPControllers
+            *
+            * @version 1.0
+            */
+            %persistent %protected string STPController = "mod-stp-sysfs" {
+                on action validate call check_is_empty_or_in "Bridging.SupportedSTPControllers";
+            }
+
+            /**
             * The number of entries in the Bridge table.
             *
             * @version 1.0
@@ -172,6 +191,18 @@
                 on action validate call check_max_std_entries;
                 userflags %odl-creation-param;
             }
+
+            /**
+            * The timeout period in seconds for aging out dynamically-learned forwarding information 
+            * as described in [Section 7.9.2/802.1Q-2011].
+            *
+            * The Dynamic Filtering Entries are not modeled. They are part of the bridge's internal Forwarding Database.
+            *
+            * @version 1.0
+            */
+            %persistent uint64 AgingTime = 300 {
+                on action validate call check_range [10, 1000000];
+            }
         }
     }
 }
@@ -179,6 +210,7 @@
 include "tr181-bridging_port.odl";
 include "tr181-bridging_vlan.odl";
 include "tr181-bridging_vlanport.odl";
+include "tr181-bridging_stp.odl";
 
 %populate {
     // Bridge events
@@ -222,5 +254,13 @@ include "tr181-bridging_vlanport.odl";
     on event "dm:object-changed" call bridging_vlan_id_changed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+" && contains("parameters.VLANID")';
 
-
+    // STP events
+    on event "dm:object-changed" call bridging_stp_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.STP\.$" && (contains("parameters.Enable") || 
+                                                                    contains("parameters.BridgePriority") ||
+                                                                    contains("parameters.HelloTime") ||
+                                                                    contains("parameters.MaxAge") ||
+                                                                    contains("parameters.ForwardingDelay"))';
+    on event "dm:object-changed" call bridging_agingtime_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+.$" && contains("parameters.AgingTime")';
 }

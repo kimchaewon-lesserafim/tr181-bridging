@@ -119,6 +119,17 @@ static const char* bridging_get_vlan_ctrl(amxd_object_t* bridge) {
     return vlan_ctrl_name;
 }
 
+static const char* bridging_get_stp_ctrl(amxd_object_t* bridge) {
+    SAH_TRACEZ_IN(ME);
+    const amxc_var_t* stp_ctrl = amxd_object_get_param_value(bridge, STP_CTRL);
+    const char* stp_ctrl_name = NULL;
+
+    stp_ctrl_name = GET_CHAR(stp_ctrl, NULL);
+
+    SAH_TRACEZ_OUT(ME);
+    return stp_ctrl_name;
+}
+
 static void mod_bridging_build_port_data_struct(port_info_t* port, amxc_var_t* data) {
     SAH_TRACEZ_IN(ME);
     amxc_var_t* params = NULL;
@@ -169,6 +180,26 @@ static void mod_bridging_build_bridge_data_struct(amxd_object_t* bridge_obj, amx
     amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
     params = amxc_var_add_key(amxc_htable_t, data, "parameters", NULL);
     amxd_object_get_params(bridge_obj, params, amxd_dm_access_protected);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+static void mod_bridging_build_stp_data_struct(amxd_object_t* bridge_obj, amxc_var_t* data) {
+    SAH_TRACEZ_IN(ME);
+    amxd_object_t* stp_obj = amxd_object_findf(bridge_obj, ".STP.");
+    bridge_info_t* bridge = NULL;
+
+    when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
+    bridge = (bridge_info_t*) bridge_obj->priv;
+    when_null_trace(bridge, exit, ERROR, "Bridge object private data is NULL");
+    when_null_trace(stp_obj, exit, ERROR, "No STP object found");
+    when_str_empty_trace(bridge->bridge_name, exit, ERROR, "Bridge name is empty, can't build STP data struct");
+
+    amxd_object_get_params(stp_obj, data, amxd_dm_access_protected);
+    amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
+    amxc_var_add_key(uint64_t, data, "AgingTime", amxd_object_get_value(uint64_t, bridge_obj, "AgingTime", NULL));
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -250,7 +281,7 @@ int mod_bridging_execute_vlanport_function(const char* function, vlanport_info_t
     mod_bridging_build_vlanport_data_struct(vlanport, &data);
     rv = amxm_execute_function(bridge_ctrl, MOD_BRIDGE_CTRL, function, &data, &ret);
     if(rv != 0) {
-        SAH_TRACEZ_ERROR(ME, "function %s failed", function);
+        SAH_TRACEZ_ERROR(ME, "Function %s from controller %s failed", function, bridge_ctrl);
     }
 
 exit:
@@ -283,6 +314,35 @@ int mod_bridging_execute_bridge_function(const char* function, amxd_object_t* br
 exit:
     amxc_var_clean(&ret);
     amxc_var_clean(&data);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
+
+int mod_bridging_execute_stp_function(const char* function, amxd_object_t* bridge_obj, amxc_var_t* data, amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    const char* bridge_ctrl = NULL;
+    int rv = -1;
+    bool data_created = (data == NULL);
+
+    when_str_empty_trace(function, exit, ERROR, "Function name is empty");
+    when_null_trace(bridge_obj, exit, ERROR, "can not execute %s, no object given", function);
+    when_null_trace(ret, exit, ERROR, "ret variant is NULL");
+
+    bridge_ctrl = bridging_get_stp_ctrl(bridge_obj);
+    SAH_TRACEZ_INFO(ME, "%s -> call implementation (controller = '%s')", function, bridge_ctrl);
+
+    if(data == NULL) {
+        amxc_var_new(&data);
+        mod_bridging_build_stp_data_struct(bridge_obj, data);
+    }
+
+    rv = amxm_execute_function(bridge_ctrl, MOD_STP_CTRL, function, data, ret);
+    when_failed_trace(rv, exit, ERROR, "function %s failed", function);
+
+exit:
+    if(data_created) {
+        amxc_var_delete(&data);
+    }
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

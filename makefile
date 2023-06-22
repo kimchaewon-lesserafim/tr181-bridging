@@ -25,6 +25,7 @@ all:
 	$(MAKE) -C mod-bridging-ioctl/src all
 	$(MAKE) -C mod-bridging-dummy/src all
 	$(MAKE) -C mod-vlan-dummy/src all
+	$(MAKE) -C mod-bridging-stp-sysfs/src all
 
 clean:
 	$(MAKE) -C src clean
@@ -32,11 +33,13 @@ clean:
 	$(MAKE) -C mod-bridging-ioctl/src clean
 	$(MAKE) -C mod-bridging-dummy/src clean
 	$(MAKE) -C mod-vlan-dummy/src clean
+	$(MAKE) -C mod-bridging-stp-sysfs/src clean
 
 install: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(DEST)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-ioctl.so $(DEST)/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-stp-sysfs.so $(DEST)/usr/lib/amx/bridging/modules/mod-stp-sysfs.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-dummy.so $(DEST)/usr/lib/amx/bridging/modules/mod-bridging-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(DEST)/usr/lib/amx/bridging/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -62,6 +65,7 @@ endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_stp.odl $(DEST)/etc/amx/$(COMPONENT)/$(COMPONENT)_stp.odl
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
 	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(DEST)$(ACLDIR)/admin/$(COMPONENT).json
@@ -73,6 +77,7 @@ package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-uci.so $(PKGDIR)/usr/lib/amx/bridging/modules/mod-bridging-uci.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-ioctl.so $(PKGDIR)/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-stp-sysfs.so $(PKGDIR)/usr/lib/amx/bridging/modules/mod-stp-sysfs.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-bridging-dummy.so $(PKGDIR)/usr/lib/amx/bridging/modules/mod-bridging-dummy.so
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/mod-vlan-dummy.so $(PKGDIR)/usr/lib/amx/bridging/modules/mod-vlan-dummy.so
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT).odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT).odl
@@ -98,6 +103,7 @@ endif
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_port.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlan.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl
 	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_vlanport.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_stp.odl $(PKGDIR)/etc/amx/$(COMPONENT)/$(COMPONENT)_stp.odl
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
 	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0660 acl/admin/$(COMPONENT).json $(PKGDIR)$(ACLDIR)/admin/$(COMPONENT).json
@@ -117,6 +123,7 @@ doc:
 	$(eval ODLFILES += odl/$(COMPONENT)_port.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_vlan.odl)
 	$(eval ODLFILES += odl/$(COMPONENT)_vlanport.odl)
+	$(eval ODLFILES += odl/$(COMPONENT)_stp.odl)
 
 	mkdir -p output/xml
 	mkdir -p output/html
@@ -130,6 +137,8 @@ test:
 	$(MAKE) -C mod-bridging-uci/test coverage
 	$(MAKE) -C mod-bridging-ioctl/test run
 	$(MAKE) -C mod-bridging-ioctl/test coverage
+	$(MAKE) -C mod-bridging-stp-sysfs/test run
+	$(MAKE) -C mod-bridging-stp-sysfs/test coverage
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 

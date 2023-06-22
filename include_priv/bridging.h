@@ -93,10 +93,12 @@ extern "C"
 // Name of Control Parameter in the datamodel
 #define BRIDGE_CTRL "BridgeController"
 #define VLAN_CTRL "VLANController"
+#define STP_CTRL "STPController"
 
 // Name of the module namespace that you want to use to execute the functions
 #define MOD_BRIDGE_CTRL "bridge-ctrl"
 #define MOD_VLAN_CTRL "vlan-ctrl"
+#define MOD_STP_CTRL "stp-ctrl"
 
 // Define the name of the modules to be used when the controllers fail to load
 #define DUMMY_MOD_NAME "mod-bridging-dummy"

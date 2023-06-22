@@ -80,6 +80,7 @@ void test_invalid_bridge(void** state);
 void test_lowerlayers_edit(void** state);
 void test_port_remove(void** state);
 void test_bridge_remove(void** state);
+void test_enable_stp(void** state);
 
 void test_wrong_reasons(void** state);
 

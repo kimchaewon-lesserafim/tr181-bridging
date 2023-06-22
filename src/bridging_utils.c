@@ -681,6 +681,7 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
                     break;
                 }
                 bridge->added = true;
+                mod_configure_stp(bridge_obj, NULL);
             }
             rv = mod_bridge_enable(bridge_obj);
             break;
@@ -979,6 +980,44 @@ void port_type(port_info_t* port, const char* type_str) {
     }
 
 exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}
+
+/**
+ * @brief Apply the STP configuration for the given bridge
+ * @param bridge_obj pointer bridge object for which to apply the STP configuration
+ * @param args htable containing the STP parameters, is allowed to be NULL
+ */
+void mod_configure_stp(amxd_object_t* bridge_obj, amxc_var_t* args) {
+    SAH_TRACEZ_IN(ME);
+    amxc_var_t ret;
+    const char* status = NULL;
+    amxd_trans_t trans;
+    amxd_object_t* stp_obj = NULL;
+
+    amxc_var_init(&ret);
+    amxd_trans_init(&trans);
+
+    when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
+
+    if(mod_bridging_execute_stp_function("modify-bridge-stp", bridge_obj, args, &ret) != 0) {
+        status = "Error";
+    } else {
+        status = GET_BOOL(&ret, "Status") ? "Enabled" : "Disabled";
+    }
+
+    stp_obj = amxd_object_findf(bridge_obj, ".STP.");
+    when_null_trace(stp_obj, exit, ERROR, "STP object is NULL");
+
+    amxd_trans_select_object(&trans, stp_obj);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_value(cstring_t, &trans, "Status", status);
+    when_failed_trace(amxd_trans_apply(&trans, bridge_get_dm()), exit, ERROR, "Failed to apply transaction");
+
+exit:
+    amxc_var_clean(&ret);
+    amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
     return;
 }

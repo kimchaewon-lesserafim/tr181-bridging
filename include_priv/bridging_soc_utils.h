@@ -71,6 +71,7 @@ extern "C"
 int mod_bridging_execute_port_function(const char* function, port_info_t* port);
 int mod_bridging_execute_vlanport_function(const char* function, vlanport_info_t* vlanport);
 int mod_bridging_execute_bridge_function(const char* function, amxd_object_t* bridge_obj);
+int mod_bridging_execute_stp_function(const char* function, amxd_object_t* bridge_obj, amxc_var_t* data, amxc_var_t* ret);
 int mod_vlan_execute_function(const char* function, vlanport_info_t* vlanport);
 
 #ifdef __cplusplus
