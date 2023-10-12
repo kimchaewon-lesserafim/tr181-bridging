@@ -137,6 +137,7 @@ int test_dm_setup(UNUSED void** state) {
 
 int test_dm_teardown(UNUSED void** state) {
     _bridge_main(AMXO_STOP, &dm, &parser);
+    handle_events();
 
     amxo_parser_clean(&parser);
     amxd_dm_clean(&dm);
