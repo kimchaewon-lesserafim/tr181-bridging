@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.2.0 - 2023-10-13(14:11:50 +0000)
+
+### New
+
+- [amxrt][no-root-user][capability drop]bridging-manager must be adapted to run as non-root and lmited capabilities
+
+### Changes
+
+-  All applications using sahtrace logs should use default log levels
+
 ## Release v2.1.0 - 2023-06-22(14:27:14 +0000)
 
 ### New

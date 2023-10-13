@@ -1,3 +1,10 @@
+tr181-bridging (2.2.0) unstable; urgency=medium
+
+  * [amxrt][no-root-user][capability drop]bridging-manager must be adapted to run as non-root and lmited capabilities
+  *  All applications using sahtrace logs should use default log levels
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 14:11:51 +0000
+
 tr181-bridging (2.1.0) unstable; urgency=medium
 
   * [Bridging][STP] Add support for STP in the Bridging Model according to the tr181 v16
