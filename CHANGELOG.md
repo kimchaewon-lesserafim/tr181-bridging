@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.0 - 2023-10-23(13:49:19 +0000)
+
+### New
+
+- add a bridge WANMode in the WANManager
+
 ## Release v2.2.0 - 2023-10-13(14:11:50 +0000)
 
 ### New
