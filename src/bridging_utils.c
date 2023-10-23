@@ -209,8 +209,6 @@ static bool validate_tagged_parameters(amxc_var_t* bridge_params) {
     when_false_trace(strcmp(port_frame_types, "AdmitOnlyVLANTagged") == 0, exit, ERROR,
                      "'%s' is not a valid frame type for an untagged config", port_frame_types);
 
-    when_false_trace(GETP_UINT32(bridge_params, "port.PVID") == GETP_UINT32(bridge_params, "vlan.VLANID"), exit, ERROR,
-                     "invalid vlanport config, PVID does not match VLANID");
     config_is_valid = true;
 
 exit:

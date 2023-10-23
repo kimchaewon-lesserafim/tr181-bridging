@@ -174,7 +174,7 @@
                 * @version 1.0
                 */
                 %persistent uint32 DefaultUserPriority {
-                    on action validate call check_range [0, 7]; 
+                    on action validate call check_range [0, 7];
                 }
 
                 /**
@@ -215,7 +215,7 @@
                 * @version 1.0
                 */
                 %persistent uint32 PVID = 1 {
-                    on action validate call check_range [1, 4094]; 
+                    on action validate call check_range [1, 4094];
                 }
 
                 /**

@@ -99,7 +99,7 @@
             on action add-inst call check_max_dbridge_entries;
             on action destroy call bridging_bridge_removed;
             /**
-            * Configures the module that should be used to apply this bridges configuration 
+            * Configures the module that should be used to apply this bridges configuration
             * can only be one of the supported controllers configured in Bridging.SupportedBridgeControllers
             *
             * @version 1.0
@@ -109,7 +109,7 @@
             }
 
             /**
-            * Configures the module that should be used to apply this bridges configuration 
+            * Configures the module that should be used to apply this bridges configuration
             * can only be one of the supported controllers configured in Bridging.SupportedVLANControllers
             *
             * @version 1.0
@@ -193,7 +193,7 @@
             }
 
             /**
-            * The timeout period in seconds for aging out dynamically-learned forwarding information 
+            * The timeout period in seconds for aging out dynamically-learned forwarding information
             * as described in [Section 7.9.2/802.1Q-2011].
             *
             * The Dynamic Filtering Entries are not modeled. They are part of the bridge's internal Forwarding Database.
@@ -203,6 +203,23 @@
             %persistent uint64 AgingTime = 300 {
                 on action validate call check_range [10, 1000000];
             }
+
+            /**
+             * This function is designed to facilitate the addition of a (vlan)port to a bridge.
+             * It checks for existing matching ports based on specified parameters, and it handles both normal ports and VLANPorts depending on the provided VlanId.
+             *     - If the provided VlanId is 0 (on not provided), the function will add or enable a normal port interface.
+             *     - If the VlanId is not 0, the function will add or enable a VLANPort. In this case, the VlanId is significant and will be used to identify the VLAN.
+             *     - If a port with the requested lower layer already exists, it will be used. In this scenario, the requested alias will be ignored.
+             * If adding a VLANPort, the bridge standard will be set to "802.1Q-2011".
+             */
+            %protected void AddPort(%mandatory string LowerLayers, string Alias, bool Enable, uint32 VlanId, string VlanName, uint32 VlanPriority);
+
+            /**
+             * This function is designed to facilitate disabling a (vlan)port in a bridge.
+             * If the VlandId is not 0, the function will look for a VLANPort to disable (the linked port and vlan instance will remain enabled)
+             * Otherwise the function will look for a port instance and disable this one.
+             */
+            %protected void DisablePort(%mandatory string LowerLayers, uint32 VlanId);
         }
     }
 }
@@ -256,7 +273,7 @@ include "tr181-bridging_stp.odl";
 
     // STP events
     on event "dm:object-changed" call bridging_stp_changed
-        filter 'path matches "Bridging\.Bridge\.[0-9]+\.STP\.$" && (contains("parameters.Enable") || 
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.STP\.$" && (contains("parameters.Enable") ||
                                                                     contains("parameters.BridgePriority") ||
                                                                     contains("parameters.HelloTime") ||
                                                                     contains("parameters.MaxAge") ||

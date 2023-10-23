@@ -260,7 +260,7 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     }
 
     rv = amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, is_mgmt_port);
-    when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add":"remove");
+    when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add" : "remove");
 
 exit:
     SAH_TRACEZ_OUT(ME);
