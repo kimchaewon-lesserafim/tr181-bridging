@@ -191,17 +191,12 @@ static bool validate_tagged_parameters(amxc_var_t* bridge_params) {
     bool config_is_valid = false;
     const char* port_type = NULL;
     const char* port_frame_types = NULL;
-    const char* port_name = NULL;
-
-    port_name = GETP_CHAR(bridge_params, "port.Name");
-    when_str_empty_trace(port_name, exit, ERROR,
-                         "invalid port name, can not be NULL or empty");
 
     port_type = GETP_CHAR(bridge_params, "port.Type");
     when_str_empty_trace(port_type, exit, ERROR,
-                         "invalid type for %s, can not be NULL or empty", port_name);
+                         "invalid type for vlan port, can not be NULL or empty");
     when_false_trace(strcmp(port_type, "CustomerVLANPort") == 0, exit, ERROR,
-                     "invalid type for %s, '%s' is not a valid type for an untagged config", port_name, port_type);
+                     "invalid type for vlan port, '%s' is not a valid type for an untagged config", port_type);
 
     port_frame_types = GETP_CHAR(bridge_params, "port.AcceptableFrameTypes");
     when_str_empty_trace(port_frame_types, exit, ERROR,
@@ -296,6 +291,7 @@ static void vlan_port_netdevname_updated(const char* sig,
         }
     }
 
+    bridging_update_port_name(vlanport->port_obj, new_name);
     // The current name will always be empty at this point (was empty or we just cleared it)
     // If the new name is not empty -> set it and create the vlan
     if(!str_empty(new_name)) {
@@ -369,7 +365,7 @@ static void port_netdevname_updated(const char* sig,
         }
     }
 
-    bridging_update_port_name(port, new_name);
+    bridging_update_port_name(port->port_obj, new_name);
     // The current name will always be empty at this point (was empty or we just cleared it)
     // If the new name is not empty -> set it and add the port
     if(!str_empty(new_name)) {
@@ -493,10 +489,10 @@ bool vlanport_config_valid(vlanport_info_t* vlanport) {
 
     when_failed(get_vlanport_info_parameters(vlanport, &bridge_params), exit);
 
-    when_false_trace(GETP_BOOL(&bridge_params, "Enable"), exit, ERROR,
+    when_false_trace(GET_BOOL(&bridge_params, "Enable"), exit, ERROR,
                      "bridge is not enable");
 
-    bridge_standard = GETP_CHAR(&bridge_params, "Standard");
+    bridge_standard = GET_CHAR(&bridge_params, "Standard");
     when_str_empty_trace(bridge_standard, exit, ERROR,
                          "invalid bridge standard, can not be NULL or empty");
     when_false_trace(strcmp(bridge_standard, "802.1D-2004") != 0, exit, ERROR,
@@ -576,12 +572,12 @@ void mod_bridge_port_add(port_info_t* port) {
 
     ll = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
     if(str_empty(ll)) {
-        SAH_TRACEZ_WARNING(ME, "LowerLayers is empty, not adding port %s", port->port_obj->name);
+        SAH_TRACEZ_WARNING(ME, "LowerLayers is empty, not adding port '%s'", port->port_obj->name);
         bridging_update_port_status(port, PORT_STATUS_ERROR);
         goto exit;
     }
 
-    SAH_TRACEZ_INFO(ME, "adding port %s to the config", port->port_obj->name);
+    SAH_TRACEZ_INFO(ME, "adding port '%s' to the config", port->port_obj->name);
     port_create_nm_query(port);
 
 exit:

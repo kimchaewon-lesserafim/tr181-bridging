@@ -122,7 +122,7 @@ void set_lower_layer(amxd_object_t* bridge_obj) {
     when_null_trace(bridge, exit, ERROR, "no bridge found");
     // make sure to clean before re-assigning the name
     free(bridge->bridge_name);
-    bridge->bridge_name = amxd_object_get_cstring_t(management_port, "Name", NULL);
+    bridge->bridge_name = amxd_object_get_value(cstring_t, management_port, "Name", NULL);
 
     if(!(bridge->br_intf_find)) {
         // If the bridge interface is not found in linux, clear the lower layers

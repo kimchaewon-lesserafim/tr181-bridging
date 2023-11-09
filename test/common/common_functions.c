@@ -71,11 +71,19 @@
 #include "dm_bridging_port.h"
 #include "dm_bridging_vlan.h"
 #include "dm_bridging_stp.h"
+#include "bridge_rpc.h"
 
 #include "../common/common_functions.h"
 #include "../common/mock.h"
 
 static const char* value = "";
+
+static amxd_status_t _dummy_func(UNUSED amxd_object_t* object,
+                                 UNUSED amxd_function_t* func,
+                                 UNUSED amxc_var_t* args,
+                                 UNUSED amxc_var_t* ret) {
+    return amxd_status_ok;
+}
 
 static amxd_status_t _dummy_resolvePath(UNUSED amxd_object_t* object,
                                         UNUSED amxd_function_t* func,
@@ -184,7 +192,20 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_bridging_agingtime_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "is_valid_bridge_prio",
                                             AMXO_FUNC(_is_valid_bridge_prio)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "AddPort",
+                                            AMXO_FUNC(_AddPort)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "DisablePort",
+                                            AMXO_FUNC(_DisablePort)), 0);
 
+    // resolve external functions to a dummy function
+    assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_read",
+                                            AMXO_FUNC(_dummy_func)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_list",
+                                            AMXO_FUNC(_dummy_func)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_describe",
+                                            AMXO_FUNC(_dummy_func)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "matches_regexp",
+                                            AMXO_FUNC(_dummy_func)), 0);
     dummy_resolve_netmodel_functions(parser);
 }
 

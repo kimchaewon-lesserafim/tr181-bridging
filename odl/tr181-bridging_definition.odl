@@ -211,6 +211,13 @@
              *     - If the VlanId is not 0, the function will add or enable a VLANPort. In this case, the VlanId is significant and will be used to identify the VLAN.
              *     - If a port with the requested lower layer already exists, it will be used. In this scenario, the requested alias will be ignored.
              * If adding a VLANPort, the bridge standard will be set to "802.1Q-2011".
+             * @param LowerLayers: Path of an interface object that needs to be added to the bridge, will be  stacked immediately below the bridge interface
+             * @param Alias: Optional, Alias for the port instance to be created
+             * @param Enable: Should the interface be enabled or disabled after adding, default is false
+             * @param VlanId: Optional, if set a vlan interface will be created on top of the interface referenced by lowerlayer
+             * @param VlanName: Optional, name for the VLAN interface. If set without setting a vlanid, this value will be ignored.
+             * @param VlanPriority: Optional, the egress priority for the vlan interface. If set without setting a vlanid, this value will be ignored. 
+             * @return amxd_status_ok if successful, error value otherwise
              */
             %protected void AddPort(%mandatory string LowerLayers, string Alias, bool Enable, uint32 VlanId, string VlanName, uint32 VlanPriority);
 
@@ -218,6 +225,9 @@
              * This function is designed to facilitate disabling a (vlan)port in a bridge.
              * If the VlandId is not 0, the function will look for a VLANPort to disable (the linked port and vlan instance will remain enabled)
              * Otherwise the function will look for a port instance and disable this one.
+             * @param LowerLayers: The port with this lowerlayer will be disabled. If a vlanid is set, this value will be used to find the port interface associated to the vlan.
+             * @param VlanId: Optional, if set, the vlan interface matching this vlan id will be disabled.
+             * @return amxd_status_ok if successful, error value otherwise.
              */
             %protected void DisablePort(%mandatory string LowerLayers, uint32 VlanId);
         }

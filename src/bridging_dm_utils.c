@@ -208,21 +208,20 @@ exit:
 
 /**
  * @brief Updates port name
- * @param port the port info structure that should be added
- * @param name char* value containing the next port name
+ * @param port pointer to the port instance object
+ * @param name char pointer value containing the next port name
  */
-amxd_status_t bridging_update_port_name(port_info_t* port, const char* name) {
+amxd_status_t bridging_update_port_name(amxd_object_t* port_obj, const char* name) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
 
-    when_null_trace(port, exit, ERROR, "port should not be NULL, can not change name");
-    when_null_trace(port->port_obj, exit, ERROR, "port object should not be NULL, can not change name");
+    when_null_trace(port_obj, exit, ERROR, "port object should not be NULL, can not change name");
     when_null(name, exit);
 
-    rv = dm_bridging_update_name(port->port_obj, name);
-    when_failed_trace(rv, exit, ERROR, "Failed to set Name for port '%s' to '%s'", port->port_obj->name, name);
+    rv = dm_bridging_update_name(port_obj, name);
+    when_failed_trace(rv, exit, ERROR, "Failed to set Name for port '%s' to '%s'", port_obj->name, name);
 
-    SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port->port_obj->name, name);
+    SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port_obj->name, name);
 
 exit:
     SAH_TRACEZ_OUT(ME);

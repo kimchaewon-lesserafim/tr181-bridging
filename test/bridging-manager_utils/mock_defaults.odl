@@ -17,7 +17,8 @@
                 }
             }
             instance add ("empty_controller") {
-                parameter Controller = "";
+                parameter BridgeController = "";
+                parameter VLANController = "";
             }
         }
     }
