@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.1 - 2023-11-09(15:17:40 +0000)
+
+### Fixes
+
+- Resolve LowerLayers for CustomerVLANPorts
+
 ## Release v2.3.0 - 2023-10-23(13:49:19 +0000)
 
 ### New
