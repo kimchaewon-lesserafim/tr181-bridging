@@ -1,6 +1,7 @@
 variables:
   PC_PACKAGE_DEPS: libamxb libamxc libamxd libamxj libamxm libamxo libamxp sah-lib-sahtrace-dev libnetmodel
   PC_DOC_CHECK: "on"
+  TEST_DEPS: libamxut amxb-dummy
   BUILD_TARGET: tr181-bridging
 
 include:
