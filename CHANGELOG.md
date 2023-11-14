@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.2 - 2023-11-14(08:20:48 +0000)
+
+### Other
+
+- Unit test rpc functions
+
 ## Release v2.3.1 - 2023-11-09(15:17:40 +0000)
 
 ### Fixes
