@@ -1,134 +1,134 @@
 tr181-bridging (2.3.2) unstable; urgency=medium
 
-  * Unit test rpc functions
+  * Issue: HOP-4825 Unit test rpc functions
 
  -- SAH bot <sahbot@softathome.com>  Tue, 14 Nov 2023 08:20:49 +0000
 
 tr181-bridging (2.3.1) unstable; urgency=medium
 
-  * Resolve LowerLayers for CustomerVLANPorts
+  * Issue: HOP-4264 Resolve LowerLayers for CustomerVLANPorts
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Nov 2023 15:17:40 +0000
 
 tr181-bridging (2.3.0) unstable; urgency=medium
 
-  * add a bridge WANMode in the WANManager
+  * Issue: HOP-4574 add a bridge WANMode in the WANManager
 
  -- SAH bot <sahbot@softathome.com>  Mon, 23 Oct 2023 13:49:20 +0000
 
 tr181-bridging (2.2.0) unstable; urgency=medium
 
-  * [amxrt][no-root-user][capability drop]bridging-manager must be adapted to run as non-root and lmited capabilities
-  *  All applications using sahtrace logs should use default log levels
+  * Issue: HOP-4585 [amxrt][no-root-user][capability drop]bridging-manager must be adapted to run as non-root and lmited capabilities
+  * Issue: HOP-4560  All applications using sahtrace logs should use default log levels
 
  -- SAH bot <sahbot@softathome.com>  Fri, 13 Oct 2023 14:11:51 +0000
 
 tr181-bridging (2.1.0) unstable; urgency=medium
 
-  * [Bridging][STP] Add support for STP in the Bridging Model according to the tr181 v16
+  * Issue: HOP-2626 [Bridging][STP] Add support for STP in the Bridging Model according to the tr181 v16
 
  -- Matthias FRANCK <matthias.franck@softathome.com>  Thu, 22 Jun 2023 14:27:15 +0000
 
 tr181-bridging (2.0.16) unstable; urgency=medium
 
-  * add ACLs permissions for cwmp user
+  * Issue: HOP-3577 add ACLs permissions for cwmp user
 
  -- SAH bot <sahbot@softathome.com>  Sat, 10 Jun 2023 07:30:23 +0000
 
 tr181-bridging (2.0.15) unstable; urgency=medium
 
-  * [Coverage] Remove SAHTRACE defines in order to increase branching coverage
+  * Issue: HOP-3453 [Coverage] Remove SAHTRACE defines in order to increase branching coverage
 
  -- SAH bot <sahbot@softathome.com>  Thu, 11 May 2023 10:00:20 +0000
 
 tr181-bridging (2.0.14) unstable; urgency=medium
 
-  * Handle a dot in the NetDev name
+  * Issue: HOP-3347 Handle a dot in the NetDev name
 
  -- SAH bot <sahbot@softathome.com>  Fri, 21 Apr 2023 17:32:25 +0000
 
 tr181-bridging (2.0.13) unstable; urgency=medium
 
-  * tr181-bridging *.LastChanges are wrong in datamodel
+  * Issue: HOP-2049 tr181-bridging *.LastChanges are wrong in datamodel
 
  -- SAH bot <sahbot@softathome.com>  Wed, 05 Apr 2023 16:30:09 +0000
 
 tr181-bridging (2.0.12) unstable; urgency=medium
 
-  * Adapt odl templates to define wifi lowerlayers
+  * Issue: HOP-3166 Adapt odl templates to define wifi lowerlayers
 
  -- SAH bot <sahbot@softathome.com>  Fri, 24 Mar 2023 09:23:52 +0000
 
 tr181-bridging (2.0.11) unstable; urgency=medium
 
-  * Sometimes after a reboot the bridge is down
+  * Issue: HOP-3105 Sometimes after a reboot the bridge is down
 
  -- SAH bot <sahbot@softathome.com>  Wed, 22 Mar 2023 08:39:04 +0000
 
 tr181-bridging (2.0.10) unstable; urgency=medium
 
-  * Add in/out traces to all the functions
+  * Issue: HOP-3124 Add in/out traces to all the functions
 
  -- SAH bot <sahbot@softathome.com>  Mon, 20 Mar 2023 11:40:58 +0000
 
 tr181-bridging (2.0.9) unstable; urgency=medium
 
-  * [baf] Correct typo in config option
+  * Issue: HOP-3049 [baf] Correct typo in config option
 
  -- SAH bot <sahbot@softathome.com>  Fri, 17 Mar 2023 18:40:50 +0000
 
 tr181-bridging (2.0.8) unstable; urgency=medium
 
-  * Add AP config files
+  * Issue: HOP-3049 Add AP config files
 
  -- SAH bot <sahbot@softathome.com>  Thu, 16 Mar 2023 13:49:22 +0000
 
 tr181-bridging (2.0.7) unstable; urgency=medium
 
-  * Enable LCM bridge by default
+  * Issue: HOP-2543 Enable LCM bridge by default
 
  -- SAH bot <sahbot@softathome.com>  Fri, 10 Mar 2023 10:51:39 +0000
 
 tr181-bridging (2.0.6) unstable; urgency=medium
 
-  * [Config] enable configurable coredump generation
+  * Issue: HOP-3072 [Config] enable configurable coredump generation
 
  -- SAH bot <sahbot@softathome.com>  Thu, 09 Mar 2023 09:19:12 +0000
 
 tr181-bridging (2.0.5) unstable; urgency=medium
 
-  * tr181-components: missing explicit dependency on rpcd service providing ubus uci backend
-  * Move odl templates to components
+  * Issue: HOP-3021 tr181-components: missing explicit dependency on rpcd service providing ubus uci backend
+  * Issue: HOP-917 Move odl templates to components
 
  -- SAH bot <sahbot@softathome.com>  Thu, 02 Mar 2023 12:57:51 +0000
 
 tr181-bridging (2.0.4) unstable; urgency=medium
 
-  * When booting, the lan ip configuration will first appear on the eth1 interface instead of the bridge
+  * Issue: HOP-2360 When booting, the lan ip configuration will first appear on the eth1 interface instead of the bridge
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Feb 2023 09:45:43 +0000
 
 tr181-bridging (2.0.3) unstable; urgency=medium
 
-  * When booting, the lan ip configuration will first appear on the eth1 interface instead of the bridge
+  * Issue: HOP-2360 When booting, the lan ip configuration will first appear on the eth1 interface instead of the bridge
 
  -- SAH bot <sahbot@softathome.com>  Mon, 20 Feb 2023 14:23:28 +0000
 
 tr181-bridging (2.0.2) unstable; urgency=medium
 
-  * Adapt odl defaults to match for wnc
+  * Issue: HOP-2620 Adapt odl defaults to match for wnc
 
  -- SAH bot <sahbot@softathome.com>  Thu, 26 Jan 2023 14:14:58 +0000
 
 tr181-bridging (2.0.1) unstable; urgency=medium
 
-  * Remove comma preventing bridging manager to start
+  * Issue: HOP-2591 Remove comma preventing bridging manager to start
 
  -- SAH bot <sahbot@softathome.com>  Mon, 23 Jan 2023 16:16:20 +0000
 
 tr181-bridging (2.0.0) unstable; urgency=medium
 
-  * Remove the loading of the UCI config
+  * Issue: HOP-2489 Remove the loading of the UCI config
 
  -- SAH bot <sahbot@softathome.com>  Mon, 23 Jan 2023 08:40:13 +0000
 
@@ -139,253 +139,253 @@ tr181-bridging (1.12.8) unstable; urgency=medium
 
 tr181-bridging (1.12.7) unstable; urgency=medium
 
-  * avoidable copies of strings, htables and lists
+  * Issue: HOP-2484 avoidable copies of strings, htables and lists
 
  -- SAH bot <sahbot@softathome.com>  Mon, 09 Jan 2023 10:15:57 +0000
 
 tr181-bridging (1.12.6) unstable; urgency=medium
 
-  * init without clean on local variables
+  * Issue: HOP-2470 init without clean on local variables
 
  -- SAH bot <sahbot@softathome.com>  Mon, 09 Jan 2023 09:29:28 +0000
 
 tr181-bridging (1.12.5) unstable; urgency=medium
 
-  * Vlans are not added correctly to the bridge
+  * Issue: HOP-2437 Vlans are not added correctly to the bridge
 
  -- SAH bot <sahbot@softathome.com>  Tue, 20 Dec 2022 11:57:01 +0000
 
 tr181-bridging (1.12.4) unstable; urgency=medium
 
-  * [Config] coredump generation should be configurable
+  * Issue: HOP-2328 [Config] coredump generation should be configurable
 
  -- SAH bot <sahbot@softathome.com>  Fri, 09 Dec 2022 09:15:35 +0000
 
 tr181-bridging (1.12.3) unstable; urgency=medium
 
-  * Disable import-dbg in plugins.
+  * Issue: HOP-2047 Disable import-dbg in plugins.
 
  -- SAH bot <sahbot@softathome.com>  Thu, 01 Dec 2022 08:47:44 +0000
 
 tr181-bridging (1.12.2) unstable; urgency=medium
 
-  * Remove wireless parameters from wifi interfaces in the defaults
+  * Issue: HOP-2249 Remove wireless parameters from wifi interfaces in the defaults
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Nov 2022 07:16:34 +0000
 
 tr181-bridging (1.12.1) unstable; urgency=medium
 
-  * [TR181][Bridging] revert using ioctl instead of uci [config]
+  * Issue: HOP-2206 [TR181][Bridging] revert using ioctl instead of uci [config]
 
  -- SAH bot <sahbot@softathome.com>  Mon, 07 Nov 2022 09:40:29 +0000
 
 tr181-bridging (1.12.0) unstable; urgency=medium
 
-  * [tr181][Bridging] add wifi ssid to the guest interfaces
+  * Issue: HOP-2192 [tr181][Bridging] add wifi ssid to the guest interfaces
 
  -- SAH bot <sahbot@softathome.com>  Sat, 05 Nov 2022 08:04:45 +0000
 
 tr181-bridging (1.11.2) unstable; urgency=medium
 
-  * Bridges need to be disabled before being removed by the IOCTL module
+  * Issue: HOP-2022 Bridges need to be disabled before being removed by the IOCTL module
 
  -- SAH bot <sahbot@softathome.com>  Sat, 05 Nov 2022 07:58:12 +0000
 
 tr181-bridging (1.11.1) unstable; urgency=medium
 
-  * [TR181][Bridging] use ioctl instead of uci [config]
+  * Issue: HOP-2187 [TR181][Bridging] use ioctl instead of uci [config]
 
  -- SAH bot <sahbot@softathome.com>  Thu, 03 Nov 2022 08:27:45 +0000
 
 tr181-bridging (1.11.0) unstable; urgency=medium
 
-  * [tr181-bridgemanager] Fill in LowerLayers parameter for wifi interfaces
+  * Issue: HOP-1356 [tr181-bridgemanager] Fill in LowerLayers parameter for wifi interfaces
 
  -- SAH bot <sahbot@softathome.com>  Thu, 06 Oct 2022 08:32:08 +0000
 
 tr181-bridging (1.10.8) unstable; urgency=medium
 
-  * Make lowerlayers parameter writable
+  * Issue: HOP-1359 Make lowerlayers parameter writable
 
  -- SAH bot <sahbot@softathome.com>  Thu, 14 Jul 2022 09:01:46 +0000
 
 tr181-bridging (1.10.7) unstable; urgency=medium
 
-  * [amxrt] All amx plugins should start with the -D option
+  * Issue: HOP-1536 [amxrt] All amx plugins should start with the -D option
 
  -- SAH bot <sahbot@softathome.com>  Thu, 23 Jun 2022 17:29:58 +0000
 
 tr181-bridging (1.10.6) unstable; urgency=medium
 
-  * [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
+  * Issue: HOP-379 [Gitlab CI][Unit tests][valgrind] Pipeline doesn't stop when memory leaks are detected
 
  -- SAH bot <sahbot@softathome.com>  Thu, 19 May 2022 12:32:18 +0000
 
 tr181-bridging (1.10.5) unstable; urgency=medium
 
-  * Use netmodel Query to listen on LowerLayer updates
+  * Issue: HOP-1323 Use netmodel Query to listen on LowerLayer updates
 
  -- SAH bot <sahbot@softathome.com>  Thu, 21 Apr 2022 12:31:33 +0000
 
 tr181-bridging (1.10.4) unstable; urgency=medium
 
-  * [Ethernet Manager] Vlan Interfaces are not up after creation
+  * Issue: HOP-632 [Ethernet Manager] Vlan Interfaces are not up after creation
 
  -- SAH bot <sahbot@softathome.com>  Tue, 19 Apr 2022 12:03:17 +0000
 
 tr181-bridging (1.10.3) unstable; urgency=medium
 
-  * Enable basic lan connectivity on LLA config
+  * Issue: HOP-1302 Enable basic lan connectivity on LLA config
 
  -- SAH bot <sahbot@softathome.com>  Thu, 07 Apr 2022 05:26:43 +0000
 
 tr181-bridging (1.10.2) unstable; urgency=medium
 
-  * [GetDebugInformation] Add data model debuginfo in component services
+  * Issue: HOP-1230 [GetDebugInformation] Add data model debuginfo in component services
 
  -- SAH bot <sahbot@softathome.com>  Thu, 24 Mar 2022 10:54:38 +0000
 
 tr181-bridging (1.10.1) unstable; urgency=medium
 
-  * Make LowerLayers persistent
+  * Issue: HOP-1213 Make LowerLayers persistent
 
  -- SAH bot <sahbot@softathome.com>  Fri, 18 Mar 2022 07:33:32 +0000
 
 tr181-bridging (1.10.0) unstable; urgency=medium
 
-  * [getDebugInformation] Install a getdebug information script in the prplOS
+  * Issue: HOP-838 [getDebugInformation] Install a getdebug information script in the prplOS
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 11:54:23 +0000
 
 tr181-bridging (1.9.2) unstable; urgency=medium
 
-  * Change NetDev subscription from Name to Alias based
+  * Issue: HOP-1204 Change NetDev subscription from Name to Alias based
 
  -- SAH bot <sahbot@softathome.com>  Thu, 17 Mar 2022 10:57:23 +0000
 
 tr181-bridging (1.9.1) unstable; urgency=medium
 
-  * Disable lcm bridge
+  * Issue: HOP-1161 Disable lcm bridge
 
  -- SAH bot <sahbot@softathome.com>  Tue, 08 Mar 2022 13:07:25 +0000
 
 tr181-bridging (1.9.0) unstable; urgency=medium
 
-  * [CONFIG] add lcm interface to config
+  * Issue: HOP-1100 [CONFIG] add lcm interface to config
 
  -- SAH bot <sahbot@softathome.com>  Thu, 03 Mar 2022 16:45:00 +0000
 
 tr181-bridging (1.8.5) unstable; urgency=medium
 
-  * [TR181-ethernet] Apply proper default values
+  * Issue: HOP-1078 [TR181-ethernet] Apply proper default values
 
  -- SAH bot <sahbot@softathome.com>  Mon, 28 Feb 2022 10:03:28 +0000
 
 tr181-bridging (1.8.4) unstable; urgency=medium
 
-  * Enable core dumps by default
+  * Issue: HOP-1101 Enable core dumps by default
 
  -- SAH bot <sahbot@softathome.com>  Fri, 25 Feb 2022 11:57:04 +0000
 
 tr181-bridging (1.8.3) unstable; urgency=medium
 
-  * Integrate support for bridging in NetModel
+  * Issue: HOP-673 Integrate support for bridging in NetModel
 
  -- SAH bot <sahbot@softathome.com>  Mon, 31 Jan 2022 13:32:22 +0000
 
 tr181-bridging (1.8.2) unstable; urgency=medium
 
-  * Integrate support for bridging in NetModel
+  * Issue: HOP-673 Integrate support for bridging in NetModel
 
  -- SAH bot <sahbot@softathome.com>  Sun, 23 Jan 2022 20:42:30 +0000
 
 tr181-bridging (1.8.1) unstable; urgency=medium
 
-  * [ACL] The TR-181 bridging manager must have default acl files configured
+  * Issue: HOP-574 [ACL] The TR-181 bridging manager must have default acl files configured
 
  -- SAH bot <sahbot@softathome.com>  Tue, 23 Nov 2021 17:16:21 +0000
 
 tr181-bridging (1.8.0) unstable; urgency=medium
 
-  * Use mod_netmodel to populate NetModel with the Port instances
+  * Issue: PCF-444 Use mod_netmodel to populate NetModel with the Port instances
 
  -- SAH bot <sahbot@softathome.com>  Mon, 22 Nov 2021 09:04:14 +0000
 
 tr181-bridging (1.7.1) unstable; urgency=medium
 
-  * fix filename typo guest default odl
+  * Issue: PCF-475 fix filename typo guest default odl
 
  -- SAH bot <sahbot@softathome.com>  Wed, 17 Nov 2021 10:08:38 +0000
 
 tr181-bridging (1.7.0) unstable; urgency=medium
 
-  * [tr181-bridging] add guest config to bridging manager
+  * Issue: PCF-450 [tr181-bridging] add guest config to bridging manager
 
  -- SAH bot <sahbot@softathome.com>  Thu, 04 Nov 2021 14:44:56 +0000
 
 tr181-bridging (1.6.0) unstable; urgency=medium
 
-  * Add a new protected parameter containing the wifi-iface section name
+  * Issue: PCF-414 Add a new protected parameter containing the wifi-iface section name
 
  -- SAH bot <sahbot@softathome.com>  Tue, 26 Oct 2021 13:25:34 +0000
 
 tr181-bridging (1.5.3) unstable; urgency=medium
 
-  * set start up order to 22
+  * Issue: PCF-308 set start up order to 22
 
  -- SAH bot <sahbot@softathome.com>  Thu, 14 Oct 2021 12:12:29 +0000
 
 tr181-bridging (1.5.2) unstable; urgency=medium
 
-  * Add mod-dmstats as a runtime dependency
+  * Issue: PCF-389 Add mod-dmstats as a runtime dependency
 
  -- SAH bot <sahbot@softathome.com>  Wed, 06 Oct 2021 07:43:39 +0000
 
 tr181-bridging (1.5.1) unstable; urgency=medium
 
-  * Create support for stats
+  * Issue: PCF-138 Create support for stats
 
  -- SAH bot <sahbot@softathome.com>  Fri, 01 Oct 2021 07:38:43 +0000
 
 tr181-bridging (1.5.0) unstable; urgency=medium
 
-  * Create support for vlan bridges
+  * Issue: PCF-135 Create support for vlan bridges
 
  -- SAH bot <sahbot@softathome.com>  Thu, 30 Sep 2021 14:42:32 +0000
 
 tr181-bridging (1.4.0) unstable; urgency=medium
 
-  * Create initial ioctl implementation
+  * Issue: PCF-280 Create initial ioctl implementation
 
  -- SAH bot <support.opensource@softathome.com>  Tue, 07 Sep 2021 13:07:29 +0000
 
 tr181-bridging (1.3.3) unstable; urgency=medium
 
-  * UCI doesn't accept dashes in the names
+  * Issue: PCF-254 UCI doesn't accept dashes in the names
 
  -- SAH bot <support.opensource@softathome.com>  Tue, 07 Sep 2021 11:05:46 +0000
 
 tr181-bridging (1.3.2) unstable; urgency=medium
 
-  * Disable bridges instead of removing them from the uci config
+  * Issue: PCF-269 Disable bridges instead of removing them from the uci config
 
  -- SAH bot <support.opensource@softathome.com>  Thu, 02 Sep 2021 08:11:05 +0000
 
 tr181-bridging (1.3.1) unstable; urgency=medium
 
-  * port status will be Error is the NetDev interface does not yet exist
+  * Issue: PCF-257 port status will be Error is the NetDev interface does not yet exist
 
  -- SAH bot <support.opensource@softathome.com>  Fri, 27 Aug 2021 09:33:38 +0000
 
 tr181-bridging (1.3.0) unstable; urgency=medium
 
-  * Configure bridges using UCI and netifd
+  * Issue: PCF-134 Configure bridges using UCI and netifd
 
  -- SAH bot <support.opensource@softathome.com>  Tue, 24 Aug 2021 12:16:31 +0000
 
 tr181-bridging (1.2.0) unstable; urgency=medium
 
-  * Add Bridge and Bridge ports updates
+  * Issue: PCF-142 Add Bridge and Bridge ports updates
 
  -- SAH bot <support.opensource@softathome.com>  Tue, 27 Jul 2021 13:03:14 +0000
 

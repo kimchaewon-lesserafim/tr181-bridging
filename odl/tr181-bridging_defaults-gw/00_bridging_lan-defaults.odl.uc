@@ -19,11 +19,16 @@ if (IntfIndex >= 0 ) : %}
 {% endif %}
                     parameter IsWireless = true;
                     parameter WirelessSectionName = "{{Port.Alias}}";
+{% elif (BDfn.isInterfaceMoca(Port.Name)) : %}
+{% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "moca");
+if (IntfIndex >= 0 ) : %}
+                    parameter LowerLayers = "Device.Moca.Interface.{{IntfIndex+1}}.";
+{% endif %}
 {% else %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");
 if (IntfIndex >= 0 ) : %}
                     parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex+1}}.";
-{% endif;%}                    
+{% endif;%}
 {% endif %}
                 }
 {% endfor %}
