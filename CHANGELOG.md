@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.4 - 2023-11-30(12:36:15 +0000)
+
+### Fixes
+
+- [Guest Bridge] Add guest support on AP, using ethernet backhaul.
+
 ## Release v2.3.3 - 2023-11-20(13:44:42 +0000)
 
 ### Other
