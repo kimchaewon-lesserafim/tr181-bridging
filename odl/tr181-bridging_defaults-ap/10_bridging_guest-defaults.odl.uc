@@ -27,6 +27,28 @@ if (IntfIndex >= 0 ) : %}
 {% endif %}
 		}
 {% endfor %}
+                instance add("gw-ap-backhaul"){
+                    parameter ManagementPort = false;
+                    parameter Enable = true;
+                    parameter AcceptableFrameTypes = "AdmitOnlyVLANTagged";
+                    parameter LowerLayers = "";
+                    parameter Type = "CustomerVLANPort";  
+                }
+            }
+            object VLAN {
+                instance add("gw-ap-backhaul-VLAN"){
+                    parameter Name = "gw-ap-backhaul";
+                    parameter Enable = true;
+                    parameter VLANID = 1977;
+                }
+            }
+            object VLANPort {
+                instance add("gw-ap-backhaul-VLANPort"){
+                    parameter Port = "Device.Bridging.Bridge.2.Port.2.";
+                    parameter Enable = true;
+                    parameter Untagged = false;
+                    parameter VLAN = "Device.Bridging.Bridge.2.VLAN.1.";
+                }
             }
         }
     }
