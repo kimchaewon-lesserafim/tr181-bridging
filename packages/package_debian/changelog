@@ -1,3 +1,8 @@
+tr181-bridging (2.3.5) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 13 Dec 2023 16:27:53 +0000
+
 tr181-bridging (2.3.4) unstable; urgency=medium
 
   * [Guest Bridge] Add guest support on AP, using ethernet backhaul.
