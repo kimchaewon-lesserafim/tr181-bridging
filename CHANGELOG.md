@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.6 - 2023-12-22(13:54:30 +0000)
+
+### Other
+
+- Changing LowerLayers on a disabled bridge port will add the...
+
 ## Release v2.3.5 - 2023-12-13(16:27:53 +0000)
 
 ## Release v2.3.4 - 2023-11-30(12:36:15 +0000)

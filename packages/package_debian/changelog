@@ -1,3 +1,9 @@
+tr181-bridging (2.3.6) unstable; urgency=medium
+
+  * Changing LowerLayers on a disabled bridge port will add the...
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 22 Dec 2023 13:54:31 +0000
+
 tr181-bridging (2.3.5) unstable; urgency=medium
 
 
