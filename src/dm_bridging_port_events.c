@@ -401,7 +401,8 @@ void _bridging_port_type_changed(UNUSED const char* const sig_name,
 
     when_true(amxd_object_get_value(bool, port_obj, "ManagementPort", NULL), exit);
     port_type(port, GETP_CHAR(data, "parameters.Type.to"));
-    if(port->port_type == VLAN_UNAWARE_PORT) {
+    if((port->port_type == VLAN_UNAWARE_PORT) &&
+       amxd_object_get_value(bool, port_obj, "Enable", NULL)) {
         mod_bridge_port_add(port);
     } else {
         mod_bridge_port_remove(port);
@@ -443,7 +444,9 @@ void _bridging_port_lower_layers_changed(UNUSED const char* const sig_name,
 
     port = (port_info_t*) port_obj->priv;
     mod_bridge_port_remove(port);
-    mod_bridge_port_add(port);
+    if(amxd_object_get_value(bool, port_obj, "Enable", NULL)) {
+        mod_bridge_port_add(port);
+    }
 
 exit:
     SAH_TRACEZ_OUT(ME);
