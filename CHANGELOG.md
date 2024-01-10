@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.3.7 - 2024-01-10(12:20:22 +0000)
+
+### Fixes
+
+- DefaultUserPriority is defined per Port and will be overwritten
+
 ## Release v2.3.6 - 2023-12-22(13:54:30 +0000)
 
 ### Other

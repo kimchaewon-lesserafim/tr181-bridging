@@ -1,3 +1,9 @@
+tr181-bridging (2.3.7) unstable; urgency=medium
+
+  * DefaultUserPriority is defined per Port and will be overwritten
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Jan 2024 12:20:23 +0000
+
 tr181-bridging (2.3.6) unstable; urgency=medium
 
   * Changing LowerLayers on a disabled bridge port will add the...
