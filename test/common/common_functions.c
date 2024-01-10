@@ -178,6 +178,8 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_bridging_vlanport_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlanport_renamed",
                                             AMXO_FUNC(_bridging_vlanport_renamed)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlanport_priority_changed",
+                                            AMXO_FUNC(_bridging_vlanport_priority_changed)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlan_deleted",
                                             AMXO_FUNC(_bridging_vlan_deleted)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "bridging_vlan_id_changed",

@@ -216,10 +216,10 @@
              * @param Enable: Should the interface be enabled or disabled after adding, default is false
              * @param VlanId: Optional, if set a vlan interface will be created on top of the interface referenced by lowerlayer
              * @param VlanName: Optional, name for the VLAN interface. If set without setting a vlanid, this value will be ignored.
-             * @param VlanPriority: Optional, the egress priority for the vlan interface. If set without setting a vlanid, this value will be ignored. 
+             * @param VlanPriority: Optional, the egress priority for the vlan interface. If not set, the DefaultUserPriority value from the related Port will be used. 
              * @return amxd_status_ok if successful, error value otherwise
              */
-            %protected void AddPort(%mandatory string LowerLayers, string Alias, bool Enable, uint32 VlanId, string VlanName, uint32 VlanPriority);
+            %protected void AddPort(%mandatory string LowerLayers, string Alias, bool Enable, uint32 VlanId, string VlanName, int32 VlanPriority=-1);
 
             /**
              * This function is designed to facilitate disabling a (vlan)port in a bridge.
@@ -274,6 +274,8 @@ include "tr181-bridging_stp.odl";
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && (contains("parameters.Port") || contains("parameters.VLAN"))';
     on event "dm:object-changed" call bridging_vlanport_renamed
         filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && contains("parameters.Name")';
+    on event "dm:object-changed" call bridging_vlanport_priority_changed
+        filter 'path matches "Bridging\.Bridge\.[0-9]+\.VLANPort\.[0-9]+" && contains("parameters.VlanPriority")';
 
     // vlan events
     on event "dm:instance-removed" call bridging_vlan_deleted

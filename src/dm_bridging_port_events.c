@@ -422,7 +422,7 @@ void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
 
     amxc_string_init(&spath, 0);
 
-    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s']", GETP_CHAR(data, "path"));
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s' && VlanPriority == -1]", GET_CHAR(data, "path"));
     amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
 
     amxc_string_clean(&spath);

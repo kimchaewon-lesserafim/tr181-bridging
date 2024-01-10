@@ -364,3 +364,25 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return;
 }
+
+void _bridging_vlanport_priority_changed(UNUSED const char* const sig_name,
+                                         const amxc_var_t* const data,
+                                         UNUSED void* const priv) {
+    SAH_TRACEZ_IN(ME);
+    vlanport_info_t* vlanport = NULL;
+    amxd_object_t* vlanport_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
+    bool enabled = amxd_object_get_bool(vlanport_obj, "Enable", NULL);
+
+    when_null_trace(vlanport_obj, exit, ERROR, "could not find the vlanport object");
+    vlanport = (vlanport_info_t*) vlanport_obj->priv;
+    when_null(vlanport, exit);
+
+    // If the vlanport is enabled, the current config should recreated
+    if(enabled) {
+        mod_vlan_execute_function("set-vlan-priority", vlanport);
+    }
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return;
+}

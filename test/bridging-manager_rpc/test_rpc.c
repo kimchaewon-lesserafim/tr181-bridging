@@ -326,7 +326,7 @@ void test_add_vlan_port(UNUSED void** state) {
     amxd_object_get_params(port_obj, &obj_params, amxd_dm_access_protected);
     assert_string_equal(GET_CHAR(&obj_params, "Alias"), "test_port"); // Should be the requested name
     assert_string_equal(GET_CHAR(&obj_params, "Type"), "CustomerVLANPort");
-    assert_int_equal(GET_UINT32(&obj_params, "DefaultUserPriority"), 4);
+    assert_int_equal(GET_UINT32(&obj_params, "DefaultUserPriority"), 0);
     assert_true(GET_BOOL(&obj_params, "Enable"));
     assert_false(GET_BOOL(&obj_params, "ManagementPort"));
     amxc_var_clean(&obj_params);
@@ -350,6 +350,7 @@ void test_add_vlan_port(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2.");
     assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.1.");
     assert_string_equal(GET_CHAR(&obj_params, "Name"), "");
+    assert_int_equal(GET_UINT32(&obj_params, "VlanPriority"), 4);
     assert_true(GET_BOOL(&obj_params, "Enable"));
     amxc_var_clean(&obj_params);
 
@@ -400,7 +401,7 @@ void test_add_second_vlan_port(UNUSED void** state) {
     amxd_object_get_params(port_obj, &obj_params, amxd_dm_access_protected);
     assert_string_equal(GET_CHAR(&obj_params, "Alias"), "test_port"); // Should be the requested name
     assert_string_equal(GET_CHAR(&obj_params, "Type"), "CustomerVLANPort");
-    assert_int_equal(GET_UINT32(&obj_params, "DefaultUserPriority"), 4);
+    assert_int_equal(GET_UINT32(&obj_params, "DefaultUserPriority"), 0);
     assert_true(GET_BOOL(&obj_params, "Enable"));
     assert_false(GET_BOOL(&obj_params, "ManagementPort"));
     amxc_var_clean(&obj_params);
@@ -424,6 +425,7 @@ void test_add_second_vlan_port(UNUSED void** state) {
     assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2.");
     assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.2.");
     assert_string_equal(GET_CHAR(&obj_params, "Name"), "VLAN200");
+    assert_int_equal(GET_UINT32(&obj_params, "VlanPriority"), 4);
     assert_true(GET_BOOL(&obj_params, "Enable"));
     amxc_var_clean(&obj_params);
 

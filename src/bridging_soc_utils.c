@@ -212,6 +212,8 @@ static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_v
     amxc_var_t* extra_params = NULL;
     amxc_var_t* port_params = NULL;
     amxc_var_t* vlan_params = NULL;
+    amxc_var_t* vlanport_params = NULL;
+    int32_t egress_prio = -1;
 
     when_null_trace(vlanport->port_obj, exit, ERROR, "port object can not be NULL, no valid path");
     when_null_trace(vlanport->vlan_obj, exit, ERROR, "vlan object can not be NULL, no valid path");
@@ -223,12 +225,19 @@ static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_v
     amxd_object_get_params(vlanport->port_obj, port_params, amxd_dm_access_protected);
     vlan_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlan_params", NULL);
     amxd_object_get_params(vlanport->vlan_obj, vlan_params, amxd_dm_access_protected);
+    vlanport_params = amxc_var_add_key(amxc_htable_t, extra_params, "vlanport_params", NULL);
+    amxd_object_get_params(vlanport->vlanport_obj, vlanport_params, amxd_dm_access_protected);
 
     // Add mandatory arguments
-    amxc_var_add_key(cstring_t, data, "port_name", GETP_CHAR(port_params, "Name"));
-    amxc_var_add_key(uint32_t, data, "egress_priority", GETP_UINT32(port_params, "DefaultUserPriority"));
+    egress_prio = GET_INT32(vlanport_params, "VlanPriority");
+    if(egress_prio < 0) {
+        amxc_var_add_key(uint32_t, data, "egress_priority", GET_UINT32(port_params, "DefaultUserPriority"));
+    } else {
+        amxc_var_add_key(uint32_t, data, "egress_priority", egress_prio);
+    }
+    amxc_var_add_key(cstring_t, data, "port_name", GET_CHAR(port_params, "Name"));
     amxc_var_add_key(cstring_t, data, "vlanport_name", vlanport->vlanport_name);
-    amxc_var_add_key(int32_t, data, "vlanid", GETP_INT32(vlan_params, "VLANID"));
+    amxc_var_add_key(int32_t, data, "vlanid", GET_INT32(vlan_params, "VLANID"));
 
     rv = 0;
 

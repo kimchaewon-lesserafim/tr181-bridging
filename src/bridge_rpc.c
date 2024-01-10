@@ -133,7 +133,6 @@ exit:
  * @param bridge_path path to the bridge instance
  * @param alias optional: alias for the port
  * @param lowerlayers Device path for the lower layer interface
- * @param vlan_prio optional: if creating a port for vlan use (vlan_capable true), the vlan priority can be set
  * @param vlan_capable if true, function will look for a Port with type CustomerVLANPort (VLANUnawarePort otherwise) or will create one with this type
  * If true the Bridge standard is also set to "802.1Q-2011"
  * @return vlan instance object if found/created, NULL otherwise
@@ -143,7 +142,6 @@ static amxd_object_t* get_port_instance(bool create,
                                         const char* bridge_path,
                                         const char* alias,
                                         const char* lowerlayers,
-                                        uint32_t vlan_prio,
                                         bool vlan_capable) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t status = amxd_status_unknown_error;
@@ -169,9 +167,6 @@ static amxd_object_t* get_port_instance(bool create,
         if(vlan_capable) {
             amxd_trans_set_value(cstring_t, &trans, "AcceptableFrameTypes", "AdmitOnlyVLANTagged");
             amxd_trans_set_value(cstring_t, &trans, "Type", "CustomerVLANPort");
-            if(vlan_prio != 0) {
-                amxd_trans_set_value(uint32_t, &trans, "DefaultUserPriority", vlan_prio);
-            }
             amxd_trans_select_object(&trans, bridge_obj);
             amxd_trans_set_value(cstring_t, &trans, "Standard", VLAN_STANDARD);
         }
@@ -247,7 +242,8 @@ static amxd_object_t* get_vlanport_instance(bool create,
                                             const char* bridge_path,
                                             const char* port_path,
                                             const char* vlan_path,
-                                            const char* vlan_name) {
+                                            const char* vlan_name,
+                                            int vlan_prio) {
     SAH_TRACEZ_IN(ME);
     amxd_object_t* vlanport_obj = amxd_object_findf(bridge_obj,
                                                     ".VLANPort.[Port == '%s' && VLAN == '%s']",
@@ -262,6 +258,7 @@ static amxd_object_t* get_vlanport_instance(bool create,
         amxd_trans_add_inst(&trans, 0, NULL);
         amxd_trans_set_value(cstring_t, &trans, "VLAN", vlan_path);
         amxd_trans_set_value(cstring_t, &trans, "Port", port_path);
+        amxd_trans_set_value(int32_t, &trans, "VlanPriority", vlan_prio);
         if(!str_empty(vlan_name)) {
             amxd_trans_set_value(cstring_t, &trans, "Name", vlan_name);
         }
@@ -329,7 +326,7 @@ static amxd_status_t manage_port(bool create, amxd_object_t* bridge_obj, amxc_va
         when_str_empty_trace(bridge_path, exit, ERROR, "Failed to get the bridge path");
     }
 
-    port_obj = get_port_instance(create, bridge_obj, bridge_path, GET_CHAR(args, "Alias"), lowerlayers, GET_UINT32(args, "VlanPriority"), vlan_capable);
+    port_obj = get_port_instance(create, bridge_obj, bridge_path, GET_CHAR(args, "Alias"), lowerlayers, vlan_capable);
     when_null_trace(port_obj, exit, ERROR, "No matching port object found and/or failed to create");
     if(vlan_capable) {
         amxd_object_t* vlan_obj = get_vlan_instance(create, bridge_obj, bridge_path, vlan_id);
@@ -341,7 +338,9 @@ static amxd_status_t manage_port(bool create, amxd_object_t* bridge_obj, amxc_va
         when_str_empty_trace(port_path, exit, ERROR, "Failed to find port path for LowerLayers '%s'", lowerlayers);
 
         // For vlans, the enable from the vlanport controls the interface
-        intf_obj = get_vlanport_instance(create, bridge_obj, bridge_path, port_path, vlan_path, GET_CHAR(args, "VlanName"));
+        intf_obj = get_vlanport_instance(create, bridge_obj, bridge_path, port_path,
+                                         vlan_path, GET_CHAR(args, "VlanName"),
+                                         GET_INT32(args, "VlanPriority"));
         when_null_trace(intf_obj, vlan_exit, ERROR, "Failed to get vlanport instance");
 
         // in case we are not creating a vlan, we do not need to configure it

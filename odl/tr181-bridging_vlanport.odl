@@ -103,6 +103,17 @@
                 %protected %persistent string Name {
                     on action validate call check_maximum_length 16;
                 }
+
+                /**
+                * User Priority for this vlan interface.
+                * If set to -1, DefaultUserPriority value will be used.
+                *
+                * @version 1.0
+                */
+                %protected %persistent int32 VlanPriority {
+                    on action validate call check_range [-1, 7];
+                    default -1;
+                }
             }
         }
     }

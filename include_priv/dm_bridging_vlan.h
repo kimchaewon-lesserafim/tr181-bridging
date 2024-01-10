@@ -106,6 +106,10 @@ void _bridging_vlanport_renamed(const char* const sig_name,
                                 const amxc_var_t* const data,
                                 void* const priv);
 
+void _bridging_vlanport_priority_changed(const char* const sig_name,
+                                         const amxc_var_t* const data,
+                                         void* const priv);
+
 // Data model methods
 
 // Others
