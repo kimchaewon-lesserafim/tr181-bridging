@@ -1,3 +1,9 @@
+tr181-bridging (2.4.0) unstable; urgency=medium
+
+  * Add bridges dynamically based on networklayout.json
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 08 Feb 2024 16:15:51 +0000
+
 tr181-bridging (2.3.7) unstable; urgency=medium
 
   * DefaultUserPriority is defined per Port and will be overwritten
