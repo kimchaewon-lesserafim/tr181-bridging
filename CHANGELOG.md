@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.5.0 - 2024-02-19(07:48:21 +0000)
+
+### New
+
+- Extend ucode template to add support for vlans on the bridge
+
 ## Release v2.4.0 - 2024-02-08(16:15:50 +0000)
 
 ### New

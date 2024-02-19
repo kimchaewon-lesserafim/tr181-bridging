@@ -1,3 +1,9 @@
+tr181-bridging (2.5.0) unstable; urgency=medium
+
+  * Extend ucode template to add support for vlans on the bridge
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 19 Feb 2024 07:48:22 +0000
+
 tr181-bridging (2.4.0) unstable; urgency=medium
 
   * Add bridges dynamically based on networklayout.json
