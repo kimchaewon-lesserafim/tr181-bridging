@@ -82,7 +82,11 @@ if (IntfIndex >= 0 ) : %}
                     parameter 'VLAN' = "Device.Bridging.Bridge.2.VLAN.{{VlanIndex}}.";
                     parameter 'Untagged' = false;
                     parameter 'Name' = "{{Port.Name}}.{{Port.Vlan}}";
+{% if (Port.VlanPriority): %}
+                    parameter 'VlanPriority' = {{ Port.VlanPriority }};
+{% else %}
                     parameter 'VlanPriority' = -1;
+{% endif %}
                 }
 {% endif %}
 {% endfor %}
