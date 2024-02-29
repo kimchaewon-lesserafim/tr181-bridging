@@ -13,10 +13,12 @@
 {% let ports=[] %}
 {% let i=-1 %}
 {% for (let Port in BD.Bridges[Bridge].Ports) : %}
-{% if (Port.Name in ports) : %}{% continue %}{% endif %}
+{% let alias=Port.Alias %}
+{% if (Port.Vlan) : %}{% alias=Port.Alias + "_vlan" %}{% endif %}
+{% if (alias in ports) : %}{% continue %}{% endif %}
 {% i++ %}
-{% ports[i]=Port.Name %}
-                instance add("{{Port.Alias}}") {
+{% ports[i]=alias %}
+                instance add("{{alias}}") {
                     parameter Enable = true;
 {% if (BDfn.isInterfaceWireless(Port.Name)) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "wireless");
@@ -24,7 +26,7 @@ if (IntfIndex >= 0 ) : %}
                     parameter LowerLayers = "Device.WiFi.SSID.{{IntfIndex+1}}.";
 {% endif %}
                     parameter IsWireless = true;
-                    parameter WirelessSectionName = "{{Port.Alias}}";
+                    parameter WirelessSectionName = "{{alias}}";
 {% elif (BDfn.isInterfaceMoca(Port.Name)) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "moca");
 if (IntfIndex >= 0 ) : %}
@@ -69,7 +71,7 @@ if (IntfIndex >= 0 ) : %}
 {% j++ %}
 {% if (Port.Vlan) : %}
 {% for (let q=0; q<length(vlans); q++) : if (vlans[q] == Port.Vlan) : %}{% VlanIndex = q+1 %}{% endif ; endfor %}
-{% for (let q=0; q<length(ports); q++) : if (ports[q] == Port.Name): %}{% PortIndex = q+2 %}{% endif ; endfor %}
+{% for (let q=0; q<length(ports); q++) : if (ports[q] == Port.Alias + "_vlan"): %}{% PortIndex = q+2 %}{% endif ; endfor %}
 {% i++ %}
 {% if (i == 0) : %}
             object 'VLANPort' {
