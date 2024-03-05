@@ -29,6 +29,11 @@ if (IntfIndex >= 0 ) : %}
 {% endif %}
                     parameter IsWireless = true;
                     parameter WirelessSectionName = "{{alias}}";
+{% elif (BDfn.getInterfaceType(Port.Name) == "wds") : %}
+{% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "wds");
+if (IntfIndex >= 0 ) : %}
+                    parameter LowerLayers = "Device.WiFi.WDS.{{IntfIndex+1}}.";
+{% endif %}
 {% elif (BDfn.isInterfaceMoca(Port.Name)) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "moca");
 if (IntfIndex >= 0 ) : %}
