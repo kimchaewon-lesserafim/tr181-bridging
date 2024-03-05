@@ -8,6 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.6.0 - 2024-03-05(09:39:52 +0000)
+
+### New
+
+- Extend ucode template to support untagged and tagged traffic in the same bridge
+- Extend ucode template to allow setting VlanPriority in networklayout.json
+
+### Fixes
+
+- Take bridge index into account when generating VLANPort object using ucode
+
 ## Release v2.5.0 - 2024-02-19(07:48:21 +0000)
 
 ### New

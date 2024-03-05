@@ -1,3 +1,11 @@
+tr181-bridging (2.6.0) unstable; urgency=medium
+
+  * Extend ucode template to support untagged and tagged traffic in the same bridge
+  * Extend ucode template to allow setting VlanPriority in networklayout.json
+  * Take bridge index into account when generating VLANPort object using ucode
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 05 Mar 2024 09:39:53 +0000
+
 tr181-bridging (2.5.0) unstable; urgency=medium
 
   * Extend ucode template to add support for vlans on the bridge
