@@ -1,3 +1,9 @@
+tr181-bridging (2.7.0) unstable; urgency=medium
+
+  * Add support for wds interfaces to default template
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 08 Mar 2024 11:32:08 +0000
+
 tr181-bridging (2.6.0) unstable; urgency=medium
 
   * Extend ucode template to support untagged and tagged traffic in the same bridge

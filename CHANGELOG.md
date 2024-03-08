@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.7.0 - 2024-03-08(11:32:08 +0000)
+
+### New
+
+- Add support for wds interfaces to default template
+
 ## Release v2.6.0 - 2024-03-05(09:39:52 +0000)
 
 ### New
