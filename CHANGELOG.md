@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.7.1 - 2024-03-22(14:22:18 +0000)
+
+### Fixes
+
+- fix wrong lowerlayer value for moca interfaces in ucode template
+
 ## Release v2.7.0 - 2024-03-08(11:32:08 +0000)
 
 ### New
