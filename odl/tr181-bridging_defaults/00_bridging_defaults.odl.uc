@@ -37,7 +37,7 @@ if (IntfIndex >= 0 ) : %}
 {% elif (BDfn.isInterfaceMoca(Port.Name)) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "moca");
 if (IntfIndex >= 0 ) : %}
-                    parameter LowerLayers = "Device.Moca.Interface.{{IntfIndex+1}}.";
+                    parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex+1}}.";
 {% endif %}
 {% else %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");
