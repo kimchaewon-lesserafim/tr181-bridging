@@ -44,6 +44,7 @@
 }
 
 requires "NetDev.";
+requires "Ethernet.";
 import "mod-dmext.so";
 import "mod-dmstats.so";
 import "mod-netmodel.so" as "${mod_name}";
