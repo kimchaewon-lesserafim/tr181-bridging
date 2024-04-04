@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.1 - 2024-04-04(11:34:31 +0000)
+
+### Fixes
+
+- bridge state DOWN on first boot
+
 ## Release v2.8.0 - 2024-03-23(13:07:31 +0000)
 
 ### New

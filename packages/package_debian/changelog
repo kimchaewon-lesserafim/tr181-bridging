@@ -1,3 +1,9 @@
+tr181-bridging (2.8.1) unstable; urgency=medium
+
+  * bridge state DOWN on first boot
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 04 Apr 2024 11:34:32 +0000
+
 tr181-bridging (2.8.0) unstable; urgency=medium
 
   * Add tr181-device proxy odl files to components
