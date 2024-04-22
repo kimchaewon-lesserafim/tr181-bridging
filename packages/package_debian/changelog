@@ -1,3 +1,9 @@
+tr181-bridging (2.8.3) unstable; urgency=medium
+
+  * avoid '.' in vlanport interfaces
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 22 Apr 2024 12:33:47 +0000
+
 tr181-bridging (2.8.2) unstable; urgency=medium
 
   * Make amxb timeouts configurable

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.3 - 2024-04-22(12:33:47 +0000)
+
+### Changes
+
+- avoid '.' in vlanport interfaces
+
 ## Release v2.8.2 - 2024-04-10(10:03:42 +0000)
 
 ### Changes
