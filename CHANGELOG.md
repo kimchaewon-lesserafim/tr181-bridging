@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.4 - 2024-05-06(07:10:08 +0000)
+
+### Other
+
+- Data model parameters needed for IGMPs in Routing Page
+
 ## Release v2.8.3 - 2024-04-22(12:33:47 +0000)
 
 ### Changes
