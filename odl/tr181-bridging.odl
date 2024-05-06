@@ -42,6 +42,8 @@
         Tags = "vlan inbridge netdev",
         Prefix = "bridgevlan-"
     };
+    
+    vendor_prefix = "X_PRPL-COM_";
 }
 
 requires "NetDev.";

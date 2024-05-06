@@ -285,6 +285,13 @@
                 }
 
                 /**
+                * Enables or disables IGMP on this port.
+                *
+                * @version 1.0
+                */
+                %persistent bool '${vendor_prefix}IGMP' = true;
+
+                /**
                 * Indicates that a port is a wireless interface
                 * Needed for uci implementation since it makes a difference
                 * in the config file that should be used.
