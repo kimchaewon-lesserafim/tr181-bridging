@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.5 - 2024-06-17(15:27:23 +0000)
+
+### Other
+
+- failed to initialize libnetmodel
+
 ## Release v2.8.4 - 2024-05-06(07:10:08 +0000)
 
 ### Other
