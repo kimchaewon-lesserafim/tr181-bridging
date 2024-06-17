@@ -110,7 +110,7 @@ static const char* bridging_get_std(amxd_object_t* instance) {
 
 static bool bridging_is_std(const char* std, const char* value) {
     SAH_TRACEZ_IN(ME);
-    bool rv = (strcmp(std, value) == 0);
+    bool rv = (std != NULL) && (value != NULL) && (strcmp(std, value) == 0);
     SAH_TRACEZ_OUT(ME);
     return rv;
 }

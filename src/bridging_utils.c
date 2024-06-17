@@ -263,7 +263,7 @@ static void vlan_port_netdevname_updated(const char* sig,
 
     // Check if query is opened correctly
     if(amxc_var_is_null(data)) {
-        if(strcmp(sig, "Resolver") == 0) {
+        if((sig != NULL) && (strcmp(sig, "Resolver") == 0)) {
             SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
         } else {
             SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
@@ -335,7 +335,7 @@ static void port_netdevname_updated(const char* sig,
 
     // Check if query is opened correctly
     if(amxc_var_is_null(data)) {
-        if(strcmp(sig, "Resolver") == 0) {
+        if((sig != NULL) && (strcmp(sig, "Resolver") == 0)) {
             SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
         } else {
             SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
@@ -421,7 +421,7 @@ static void toggle_bridge_intf_find(const char* sig,
 
     // Check if query is opened correctly
     if(amxc_var_is_null(data)) {
-        if(strcmp(sig, "Resolver") == 0) {
+        if((sig != NULL) && (strcmp(sig, "Resolver") == 0)) {
             SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
         } else {
             SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");

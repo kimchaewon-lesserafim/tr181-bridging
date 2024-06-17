@@ -112,13 +112,12 @@ void set_lower_layer(amxd_object_t* bridge_obj) {
     amxc_string_init(&lower_layer_string, 0);
     amxc_llist_init(&paths);
 
-    bridge = (bridge_info_t*) bridge_obj->priv;
-
     SAH_TRACEZ_INFO(ME, "setting LowerLayers");
     when_null_trace(bridge_obj, exit, WARNING, "bridge object can not be NULL, LowerLayers not set");
     management_port = amxd_object_findf(bridge_obj, ".Port.[ManagementPort == true]");
     when_null_trace(management_port, exit, WARNING, "no management port could be found");
 
+    bridge = (bridge_info_t*) bridge_obj->priv;
     when_null_trace(bridge, exit, ERROR, "no bridge found");
     // make sure to clean before re-assigning the name
     free(bridge->bridge_name);

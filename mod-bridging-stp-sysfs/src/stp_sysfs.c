@@ -180,10 +180,13 @@ static bool stp_get_status(const char* bridge) {
 static uint64_t convert_param_value(const char* key, uint64_t arg) {
     uint64_t ret = arg;
 
+    when_null(key, exit);
+
     if((strcmp(key, "ForwardingDelay") == 0) || (strcmp(key, "AgingTime") == 0)) {
         ret = ret * 100;
     }
 
+exit:
     return ret;
 }
 
