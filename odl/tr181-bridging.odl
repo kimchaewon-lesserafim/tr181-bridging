@@ -46,6 +46,7 @@
     vendor_prefix = "X_PRPL-COM_";
 }
 
+requires "NetModel.";
 requires "NetDev.";
 requires "Ethernet.";
 import "mod-dmext.so";
