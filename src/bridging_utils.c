@@ -253,7 +253,7 @@ static void close_nm_flag_query(netmodel_query_t** query) {
     SAH_TRACEZ_OUT(ME);
 }
 
-static void vlan_port_netdevname_updated(const char* sig,
+static void vlan_port_netdevname_updated(UNUSED const char* sig,
                                          const amxc_var_t* data,
                                          void* priv) {
     SAH_TRACEZ_IN(ME);
@@ -261,20 +261,8 @@ static void vlan_port_netdevname_updated(const char* sig,
     const char* new_name = NULL;
     when_null_trace(vlanport, exit, ERROR, "Private data is NULL");
 
-    // Check if query is opened correctly
-    if(amxc_var_is_null(data)) {
-        if((sig != NULL) && (strcmp(sig, "Resolver") == 0)) {
-            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
-        } else {
-            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
-            netmodel_closeQuery(vlanport->query);
-            vlanport->query = NULL;
-        }
-        goto exit;
-    }
-
     new_name = amxc_var_constcast(cstring_t, data);
-    when_null_trace(new_name, exit, ERROR, "Received NULL instead of a string");
+    when_null_trace(new_name, exit, WARNING, "Received NULL instead of a string");
     SAH_TRACEZ_INFO(ME, "VLAN Port netdev name changing from %s to %s",
                     vlanport->port_name != NULL ? vlanport->port_name : "", new_name);
 
@@ -325,7 +313,7 @@ static void vlan_close_nm_query(vlanport_info_t* vlanport) {
     SAH_TRACEZ_OUT(ME);
 }
 
-static void port_netdevname_updated(const char* sig,
+static void port_netdevname_updated(UNUSED const char* sig,
                                     const amxc_var_t* data,
                                     void* priv) {
     SAH_TRACEZ_IN(ME);
@@ -333,21 +321,8 @@ static void port_netdevname_updated(const char* sig,
     const char* new_name = NULL;
     when_null_trace(port, exit, ERROR, "Private data is NULL");
 
-    // Check if query is opened correctly
-    if(amxc_var_is_null(data)) {
-        if((sig != NULL) && (strcmp(sig, "Resolver") == 0)) {
-            SAH_TRACEZ_INFO(ME, "Query interface path is still being resolved");
-        } else {
-            SAH_TRACEZ_ERROR(ME, "Query is closed in NetModel, closing local query");
-            netmodel_closeQuery(port->query);
-            port->query = NULL;
-        }
-        bridging_update_port_status(port, PORT_STATUS_ERROR);
-        goto exit;
-    }
-
     new_name = amxc_var_constcast(cstring_t, data);
-    when_null_trace(new_name, exit, ERROR, "Received NULL instead of a string");
+    when_null_trace(new_name, exit, WARNING, "Received NULL instead of a string");
     SAH_TRACEZ_INFO(ME, "Port interface netdev name changing from %s to %s",
                     port->netdev_intf != NULL ? port->netdev_intf : "", new_name);
 
