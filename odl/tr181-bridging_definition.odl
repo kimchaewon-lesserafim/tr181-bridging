@@ -43,7 +43,7 @@
         *
         * @version 1.0
         */
-        %protected %read-only csv_string SupportedSTPControllers = "mod-stp-sysfs";
+        %protected %read-only csv_string SupportedSTPControllers = "mod-stp-sysfs,mod-stp-mstpd";
 
         /**
         * The maximum number of entries available in the Bridging.Bridge table.
@@ -124,7 +124,7 @@
             *
             * @version 1.0
             */
-            %persistent %protected string STPController = "mod-stp-sysfs" {
+            %persistent %protected string STPController = "mod-stp-mstpd" {
                 on action validate call check_is_empty_or_in "Bridging.SupportedSTPControllers";
             }
 

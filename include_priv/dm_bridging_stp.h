@@ -77,6 +77,13 @@ amxd_status_t _is_valid_bridge_prio(amxd_object_t* const object,
                                     amxc_var_t* const retval,
                                     void* priv);
 
+amxd_status_t _read_stp_status(amxd_object_t* const object,
+                               amxd_param_t* const param,
+                               amxd_action_t reason,
+                               const amxc_var_t* const args,
+                               amxc_var_t* const retval,
+                               void* priv);
+
 #ifdef __cplusplus
 }
 #endif

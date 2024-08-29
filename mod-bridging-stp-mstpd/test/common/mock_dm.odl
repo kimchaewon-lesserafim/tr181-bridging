@@ -1,0 +1,11 @@
+%config {
+}
+
+%define {
+    object MSTPD {
+        void STPControl(%in htable arguments);
+    }
+}
+
+%populate {
+}

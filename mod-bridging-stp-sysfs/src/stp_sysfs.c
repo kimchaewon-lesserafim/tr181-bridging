@@ -163,19 +163,14 @@ exit:
     return;
 }
 
-static bool stp_get_status(const char* bridge) {
+static uint64_t stp_read_status(const char* bridge) {
     char path[PATH_SIZE] = {0};
-    bool ret = false;
     char buf[BUF_SIZE] = {0};
 
     snprintf(path, sizeof(path), "/sys/class/net/%s/bridge/stp_state", bridge);
 
-    if(file_read_uint64(path, buf, sizeof(buf)) != 0) {
-        ret = true;
-    }
-    return ret;
+    return file_read_uint64(path, buf, sizeof(buf));
 }
-
 
 static uint64_t convert_param_value(const char* key, uint64_t arg) {
     uint64_t ret = arg;
@@ -188,6 +183,23 @@ static uint64_t convert_param_value(const char* key, uint64_t arg) {
 
 exit:
     return ret;
+}
+
+static int is_stp_enabled(UNUSED const char* function_name,
+                          amxc_var_t* args,
+                          amxc_var_t* ret) {
+    SAH_TRACEZ_IN(ME);
+    int rv = -1;
+    const cstring_t bridge_name = GET_CHAR(args, "bridge_name");
+    when_str_empty_trace(bridge_name, exit, ERROR, "Bridge name is empty, can't read STP status");
+
+    amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(bool, ret, "Enabled", (stp_read_status(bridge_name) != 0));
+
+    rv = 0;
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return rv;
 }
 
 static int modify_bridge_stp(UNUSED const char* function_name,
@@ -208,7 +220,7 @@ static int modify_bridge_stp(UNUSED const char* function_name,
     }
 
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, ret, "Status", stp_get_status(bridge_name));
+    amxc_var_add_key(cstring_t, ret, "Status", (stp_read_status(bridge_name) != 0) ? "Enabled" : "Disabled");
 
     rv = 0;
 exit:
@@ -225,6 +237,8 @@ static AMXM_CONSTRUCTOR stp_sysfs_start(void) {
                       exit, ERROR, "Failed to register module %s", MOD_STP_CTRL);
     when_failed_trace(amxm_module_add_function(mod, "modify-bridge-stp", modify_bridge_stp),
                       exit, ERROR, "Failed to register function modify-bridge-stp");
+    when_failed_trace(amxm_module_add_function(mod, "is-stp-enabled", is_stp_enabled),
+                      exit, ERROR, "Failed to register function is-stp-enabled");
 exit:
     return 0;
 }

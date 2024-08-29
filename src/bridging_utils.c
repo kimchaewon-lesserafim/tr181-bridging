@@ -998,7 +998,7 @@ void mod_configure_stp(amxd_object_t* bridge_obj, amxc_var_t* args) {
     if(mod_bridging_execute_stp_function("modify-bridge-stp", bridge_obj, args, &ret) != 0) {
         status = "Error";
     } else {
-        status = GET_BOOL(&ret, "Status") ? "Enabled" : "Disabled";
+        status = GET_CHAR(&ret, "Status");
     }
 
     stp_obj = amxd_object_findf(bridge_obj, ".STP.");

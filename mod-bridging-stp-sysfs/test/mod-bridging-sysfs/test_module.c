@@ -119,6 +119,7 @@ void test_can_load_module(UNUSED void** state) {
 
 void test_has_functions(UNUSED void** state) {
     assert_true(amxm_has_function(MOD_NAME, MOD_STP_CTRL, "modify-bridge-stp"));
+    assert_true(amxm_has_function(MOD_NAME, MOD_STP_CTRL, "is-stp-enabled"));
 }
 
 void test_modify_stp(UNUSED void** state) {
@@ -138,6 +139,7 @@ void test_modify_stp(UNUSED void** state) {
     amxc_var_add_key(uint64_t, &var, "ForwardingDelay", 15);
 
     assert_int_equal(amxm_execute_function(MOD_NAME, MOD_STP_CTRL, "modify-bridge-stp", &var, &ret), 0);
+    assert_string_equal(GET_CHAR(&ret, "Status"), "Enabled");
 
     amxc_var_clean(&var);
     amxc_var_clean(&ret);

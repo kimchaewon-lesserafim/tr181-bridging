@@ -67,7 +67,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-
+#include <string.h>
 
 FILE* __real_fopen(const char* pathname, const char* mode);
 int __real_fclose(FILE* stream);
@@ -83,8 +83,7 @@ char* __wrap_fgets(char* str, int n, FILE* stream) {
     assert_non_null(stream);
     assert_int_not_equal(n, 0);
 
-    str[0] = 42;
-    str[1] = '\0';
+    strncpy(str, "1", 2);
 
     return str;
 }

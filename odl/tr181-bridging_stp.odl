@@ -35,6 +35,7 @@
             %read-only string Status = "Disabled" {
                 on action validate call check_enum
                     ["Disabled", "Enabled", "Error_Misconfigured", "Error"];
+                on action read call read_stp_status;
             }
 
             /**

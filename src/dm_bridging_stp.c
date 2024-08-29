@@ -151,3 +151,57 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return rv;
 }
+
+amxd_status_t _read_stp_status(amxd_object_t* const object,
+                               UNUSED amxd_param_t* const param,
+                               amxd_action_t reason,
+                               UNUSED const amxc_var_t* const args,
+                               amxc_var_t* const retval,
+                               UNUSED void* priv) {
+
+    SAH_TRACEZ_IN(ME);
+    amxd_status_t rv = amxd_status_unknown_error;
+    amxd_object_t* bridge_obj = amxd_object_findf(object, "^.");
+    bridge_info_t* bridge_info = NULL;
+    amxc_var_t params;
+    amxc_var_t ret;
+    const char* status = NULL;
+
+    amxc_var_init(&params);
+    amxc_var_init(&ret);
+
+    if(reason != action_param_read) {
+        rv = amxd_status_invalid_action;
+        goto exit;
+    }
+
+    when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
+    bridge_info = (bridge_info_t*) bridge_obj->priv;
+    when_null_trace(bridge_info, exit, ERROR, "Bridge object private data is NULL");
+
+    amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &params, "bridge_name", bridge_info->bridge_name);
+
+    when_failed_status(mod_bridging_execute_stp_function("is-stp-enabled", bridge_obj, &params, &ret), exit, status = "Error");
+
+    if(amxd_object_get_value(bool, object, "Enable", NULL)) {
+        if(GET_BOOL(&ret, "Enabled")) {
+            status = "Enabled";
+        } else {
+            status = "Error";
+        }
+    } else {
+        if(!GET_BOOL(&ret, "Enabled")) {
+            status = "Disabled";
+        } else {
+            status = "Error";
+        }
+    }
+    amxc_var_set(cstring_t, retval, status);
+    rv = amxd_status_ok;
+exit:
+    amxc_var_clean(&params);
+    amxc_var_clean(&ret);
+    SAH_TRACEZ_OUT(ME);
+    return rv;
+}
