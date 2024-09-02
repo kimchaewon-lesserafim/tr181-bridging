@@ -114,3 +114,4 @@ amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object) {
     (void) object;
     return amxut_bus_ctx();
 }
+

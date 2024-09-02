@@ -1,6 +1,8 @@
 %populate {
     object Bridging {
         parameter SupportedBridgeControllers = "mod-dummy";
-        parameter SupportedVLANControllers = "mod-vlan-dummy"; 
+        parameter SupportedVLANControllers = "mod-vlan-dummy";
+        parameter SupportedSTPControllers = "mod-stp-sysfs";
+
     }
 }

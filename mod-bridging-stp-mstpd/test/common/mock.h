@@ -77,3 +77,4 @@ int __wrap_fclose(FILE* stream);
 amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object);
 
 #endif // __MOCK_H__
+
