@@ -1,3 +1,9 @@
+tr181-bridging (2.8.7) unstable; urgency=medium
+
+  * [TR181-bridging] STP must be enabled on both HGW and Repeater
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Sep 2024 06:59:57 +0000
+
 tr181-bridging (2.8.6) unstable; urgency=medium
 
   * Better shutdown script

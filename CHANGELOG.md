@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.7 - 2024-09-05(06:59:57 +0000)
+
+### Other
+
+- [TR181-bridging] STP must be enabled on both HGW and Repeater
+
 ## Release v2.8.6 - 2024-07-23(07:45:37 +0000)
 
 ### Fixes
