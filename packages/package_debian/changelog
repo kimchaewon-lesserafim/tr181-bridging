@@ -1,3 +1,9 @@
+tr181-bridging (2.8.8) unstable; urgency=medium
+
+  * [NetModel] Connect via direct socket if possible
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 05 Sep 2024 07:41:31 +0000
+
 tr181-bridging (2.8.7) unstable; urgency=medium
 
   * [TR181-bridging] STP must be enabled on both HGW and Repeater
