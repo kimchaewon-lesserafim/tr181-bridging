@@ -1,3 +1,9 @@
+tr181-bridging (2.8.9) unstable; urgency=medium
+
+  * [Security][AppArmor] Apparmor must be available on PRPL builds
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:18:52 +0000
+
 tr181-bridging (2.8.8) unstable; urgency=medium
 
   * [NetModel] Connect via direct socket if possible
