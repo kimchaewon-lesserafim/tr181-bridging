@@ -12,27 +12,27 @@
                 instance add("eth_port0") {
                     parameter Enable = true;
                     parameter Name = "eth1";
-                    parameter LowerLayers = "Device.Ethernet.Interface.2.";
+                    parameter LowerLayers = "Device.Ethernet.Interface.2";
                 }
                 instance add("eth_port1") {
                     parameter Enable = true;
                     parameter Name = "eth2";
-                    parameter LowerLayers = "Device.Ethernet.Interface.3.";
+                    parameter LowerLayers = "Device.Ethernet.Interface.3";
                 }
                 instance add("eth_port2") {
                     parameter Enable = true;
                     parameter Name = "eth3";
-                    parameter LowerLayers = "Device.Ethernet.Interface.4.";
+                    parameter LowerLayers = "Device.Ethernet.Interface.4";
                 }
                 instance add("wlan_port0") {
                     parameter Enable = true;
                     parameter Name = "wl0";
-                    parameter LowerLayers = "Device.WiFi.SSID.2.";
+                    parameter LowerLayers = "Device.WiFi.SSID.2";
                 }
                 instance add("wlan_port1") {
                     parameter Enable = true;
                     parameter Name = "wl1";
-                    parameter LowerLayers = "Device.WiFi.SSID.1.";
+                    parameter LowerLayers = "Device.WiFi.SSID.1";
                 }
             }
         }
@@ -48,12 +48,12 @@
                 instance add("guest_wl0") {
                     parameter Name = "wl0.1";
                     parameter Enable = true;
-                    parameter LowerLayers = "Device.WiFi.SSID.4.";
+                    parameter LowerLayers = "Device.WiFi.SSID.4";
                 }
                 instance add("guest_wl1") {
                     parameter Name = "wl1.1";
                     parameter Enable = true;
-                    parameter LowerLayers = "Device.WiFi.SSID.3.";
+                    parameter LowerLayers = "Device.WiFi.SSID.3";
                 }
             }
         }
