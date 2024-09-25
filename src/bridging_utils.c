@@ -223,7 +223,7 @@ static int create_nm_query(netmodel_query_t** query, const char* intf, netmodel_
     *query = netmodel_openQuery_getFirstParameter(intf,
                                                   "bridging-manager",
                                                   "NetDevName",
-                                                  "netdev-bound",
+                                                  "netdev-bound && !inbridge",
                                                   netmodel_traverse_down,
                                                   fn,
                                                   priv);
