@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.10 - 2024-09-26(11:14:58 +0000)
+
+### Other
+
+- - [Terminating dot][TR181] Fix Bridging Component
+
 ## Release v2.8.9 - 2024-09-10(07:18:49 +0000)
 
 ### Other
