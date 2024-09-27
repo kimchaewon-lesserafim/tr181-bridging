@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.11 - 2024-09-27(08:57:45 +0000)
+
+### Other
+
+- [Netdev] Create/destroy in loop eth5.10/eth5_10 interface
+
 ## Release v2.8.10 - 2024-09-26(11:14:58 +0000)
 
 ### Other
