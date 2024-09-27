@@ -70,7 +70,7 @@
                 */
                 %persistent string VLAN {
                     on action validate call check_maximum_length 256;
-                    on action validate call matches_regexp "^Device\.Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+\.$";
+                    on action validate call matches_regexp "^Device\.Bridging\.Bridge\.[0-9]+\.VLAN\.[0-9]+\$";
                 }
 
                 /**
@@ -84,7 +84,7 @@
                 */
                 %persistent string Port {
                     on action validate call check_maximum_length 256;
-                    on action validate call matches_regexp "^Device\.Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+\.$";
+                    on action validate call matches_regexp "^Device\.Bridging\.Bridge\.[0-9]+\.Port\.[0-9]+\$";
                 }
 
                 /**

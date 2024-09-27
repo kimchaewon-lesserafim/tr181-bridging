@@ -85,8 +85,8 @@ if (IntfIndex >= 0 ) : %}
 {% endif %}
                 instance add("vlan{{Port.Vlan}}_{{Port.Alias}}") {
                     parameter 'Enable' = true;
-                    parameter 'Port' = "Device.Bridging.Bridge.2.Port.{{PortIndex}}";
-                    parameter 'VLAN' = "Device.Bridging.Bridge.2.VLAN.{{VlanIndex}}";
+                    parameter 'Port' = "Device.Bridging.Bridge.{{bridge_index}}.Port.{{PortIndex}}";
+                    parameter 'VLAN' = "Device.Bridging.Bridge.{{bridge_index}}.VLAN.{{VlanIndex}}";
                     parameter 'Untagged' = false;
                     parameter 'Name' = "{{Port.Name}}_{{Port.Vlan}}";
 {% if (Port.VlanPriority): %}
