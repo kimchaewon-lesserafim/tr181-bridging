@@ -32,12 +32,12 @@ if (IntfIndex >= 0 ) : %}
 {% elif (BDfn.getInterfaceType(Port.Name) == "wds") : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "wds");
 if (IntfIndex >= 0 ) : %}
-                    parameter LowerLayers = "Device.WiFi.WDS.{{IntfIndex+1}}.";
+                    parameter LowerLayers = "Device.WiFi.WDS.{{IntfIndex+1}}";
 {% endif %}
 {% elif (BDfn.isInterfaceMoca(Port.Name)) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "moca");
 if (IntfIndex >= 0 ) : %}
-                    parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex+1}}.";
+                    parameter LowerLayers = "Device.MoCA.Interface.{{IntfIndex+1}}";
 {% endif %}
 {% else %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");

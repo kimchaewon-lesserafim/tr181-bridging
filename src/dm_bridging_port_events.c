@@ -277,7 +277,7 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     amxd_status_t rv = amxd_status_invalid_function_argument;
     amxc_string_t spath;
     bool enabled = amxd_object_get_value(bool, object, "Enable", NULL);
-    char* port_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    char* port_path = amxd_object_get_path(object, AMXD_OBJECT_INDEXED);
 
     amxc_string_init(&spath, 0);
 
@@ -417,13 +417,15 @@ void _bridging_port_default_priority_changed(UNUSED const char* const sig_name,
                                              UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
     amxc_string_t spath;
+    char* trimmed_path = trim_final_dot(GET_CHAR(data, "path"));
     amxd_object_t* port_templ_obj = amxd_object_get_parent(amxd_dm_signal_get_object(bridge_get_dm(), data));
 
     amxc_string_init(&spath, 0);
 
-    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s' && VlanPriority == -1]", GET_CHAR(data, "path"));
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s' && VlanPriority == -1]", trimmed_path);
     amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_priority_reset, NULL);
 
+    free(trimmed_path);
     amxc_string_clean(&spath);
     SAH_TRACEZ_OUT(ME);
 }
@@ -480,7 +482,7 @@ void _bridging_port_deleted(UNUSED const char* const sig_name,
 
     bridge_check_and_apply_config(bridge_obj);
 
-    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s%d.']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
+    amxc_string_setf(&spath, ".^.VLANPort.[Port == 'Device.%s%d']", GETP_CHAR(data, "path"), GETP_INT32(data, "index"));
     amxd_object_for_all(port_templ_obj, amxc_string_get(&spath, 0), _port_vlanport_disable, NULL);
 
     amxc_string_clean(&spath);

@@ -172,15 +172,15 @@ void test_add_port(UNUSED void** state) {
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
     amxc_var_set_type(&port_params, AMXC_VAR_ID_HTABLE);
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_null(port_obj);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     rv = amxb_call(bus_ctx, "Bridging.Bridge.1.", "AddPort", &params, &ret, 5);
     assert_int_equal(rv, amxd_status_ok);
     amxut_bus_handle_events();
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_non_null(port_obj);
 
     amxd_object_get_params(port_obj, &port_params, amxd_dm_access_protected);
@@ -190,7 +190,7 @@ void test_add_port(UNUSED void** state) {
     assert_false(GET_BOOL(&port_params, "ManagementPort"));
 
     // Calling the function again with the same LL but enable set to true should enable the existing port
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     amxc_var_add_key(bool, &params, "Enable", true);
     amxc_var_add_key(cstring_t, &params, "Alias", "test_port"); // Providing an Alias should not effect this
     rv = amxb_call(bus_ctx, "Bridging.Bridge.1.", "AddPort", &params, &ret, 5);
@@ -218,10 +218,10 @@ void test_disable_port(UNUSED void** state) {
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_non_null(port_obj);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     rv = amxb_call(bus_ctx, "Bridging.Bridge.1.", "DisablePort", &params, &ret, 5);
     assert_int_equal(rv, amxd_status_ok);
     amxut_bus_handle_events();
@@ -248,17 +248,17 @@ void test_add_aliased_port(UNUSED void** state) {
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
     amxc_var_set_type(&port_params, AMXC_VAR_ID_HTABLE);
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_null(port_obj);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     amxc_var_add_key(bool, &params, "Enable", true);
     amxc_var_add_key(cstring_t, &params, "Alias", "test_port");
     rv = amxb_call(bus_ctx, "Bridging.Bridge.1.", "AddPort", &params, &ret, 5);
     assert_int_equal(rv, amxd_status_ok);
     amxut_bus_handle_events();
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_non_null(port_obj);
 
     amxd_object_get_params(port_obj, &port_params, amxd_dm_access_protected);
@@ -290,7 +290,7 @@ void test_add_vlan_port(UNUSED void** state) {
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
     bridge_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.");
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     vlan_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLAN.1.");
     vlanport_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLANPort.1.");
 
@@ -304,7 +304,7 @@ void test_add_vlan_port(UNUSED void** state) {
     assert_string_equal(standard, "802.1D-2004");
     free(standard);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     amxc_var_add_key(bool, &params, "Enable", true);
     amxc_var_add_key(cstring_t, &params, "Alias", "test_port");
     amxc_var_add_key(uint32_t, &params, "VlanId", 100);
@@ -321,7 +321,7 @@ void test_add_vlan_port(UNUSED void** state) {
     // Check the port parameters
     amxc_var_init(&obj_params);
     amxc_var_set_type(&obj_params, AMXC_VAR_ID_HTABLE);
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_non_null(port_obj);
     amxd_object_get_params(port_obj, &obj_params, amxd_dm_access_protected);
     assert_string_equal(GET_CHAR(&obj_params, "Alias"), "test_port"); // Should be the requested name
@@ -347,8 +347,8 @@ void test_add_vlan_port(UNUSED void** state) {
     vlanport_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLANPort.1.");
     assert_non_null(vlanport_obj);
     amxd_object_get_params(vlanport_obj, &obj_params, amxd_dm_access_protected);
-    assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2.");
-    assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.1.");
+    assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2");
+    assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.1");
     assert_string_equal(GET_CHAR(&obj_params, "Name"), "");
     assert_int_equal(GET_UINT32(&obj_params, "VlanPriority"), 4);
     assert_true(GET_BOOL(&obj_params, "Enable"));
@@ -376,14 +376,14 @@ void test_add_second_vlan_port(UNUSED void** state) {
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     vlan_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLAN.2.");
     vlanport_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLANPort.2.");
     assert_non_null(port_obj);
     assert_null(vlan_obj);
     assert_null(vlanport_obj);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     amxc_var_add_key(bool, &params, "Enable", true);
     amxc_var_add_key(cstring_t, &params, "Alias", "test_port");
     amxc_var_add_key(uint32_t, &params, "VlanId", 200);
@@ -396,7 +396,7 @@ void test_add_second_vlan_port(UNUSED void** state) {
     // Check the port parameters, should reuse the previous one
     amxc_var_init(&obj_params);
     amxc_var_set_type(&obj_params, AMXC_VAR_ID_HTABLE);
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     assert_non_null(port_obj);
     amxd_object_get_params(port_obj, &obj_params, amxd_dm_access_protected);
     assert_string_equal(GET_CHAR(&obj_params, "Alias"), "test_port"); // Should be the requested name
@@ -422,8 +422,8 @@ void test_add_second_vlan_port(UNUSED void** state) {
     vlanport_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLANPort.2.");
     assert_non_null(vlanport_obj);
     amxd_object_get_params(vlanport_obj, &obj_params, amxd_dm_access_protected);
-    assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2.");
-    assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.2.");
+    assert_string_equal(GET_CHAR(&obj_params, "Port"), "Device.Bridging.Bridge.1.Port.2");
+    assert_string_equal(GET_CHAR(&obj_params, "VLAN"), "Device.Bridging.Bridge.1.VLAN.2");
     assert_string_equal(GET_CHAR(&obj_params, "Name"), "VLAN200");
     assert_int_equal(GET_UINT32(&obj_params, "VlanPriority"), 4);
     assert_true(GET_BOOL(&obj_params, "Enable"));
@@ -450,14 +450,14 @@ void test_disable_vlan_port(UNUSED void** state) {
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
 
-    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1.'].");
+    port_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.Port.[LowerLayers == 'Device.Ethernet.Interface.1'].");
     vlan_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLAN.2.");
     vlanport_obj = amxd_dm_findf(dm, "Bridging.Bridge.1.VLANPort.2.");
     assert_non_null(port_obj);
     assert_non_null(vlan_obj);
     assert_non_null(vlanport_obj);
 
-    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1.");
+    amxc_var_add_key(cstring_t, &params, "LowerLayers", "Device.Ethernet.Interface.1");
     amxc_var_add_key(uint32_t, &params, "VlanId", 200);
     rv = amxb_call(bus_ctx, "Bridging.Bridge.1.", "DisablePort", &params, &ret, 5);
     assert_int_equal(rv, amxd_status_ok);

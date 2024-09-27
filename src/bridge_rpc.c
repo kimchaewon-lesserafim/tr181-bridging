@@ -114,7 +114,7 @@ static char* object_get_device_path(amxd_object_t* obj) {
     amxc_string_t device_path;
     amxc_string_init(&device_path, 0);
 
-    path = amxd_object_get_path(obj, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+    path = amxd_object_get_path(obj, AMXD_OBJECT_INDEXED);
     when_str_empty(path, exit);
     amxc_string_setf(&device_path, "Device.%s", path);
     return_path = amxc_string_take_buffer(&device_path);
@@ -157,7 +157,7 @@ static amxd_object_t* get_port_instance(bool create,
         amxd_trans_init(&trans);
 
         if((port_obj == NULL)) {
-            amxd_trans_select_pathf(&trans, "%sPort.", bridge_path);
+            amxd_trans_select_pathf(&trans, "%s.Port.", bridge_path);
             amxd_trans_add_inst(&trans, 0, alias);
             amxd_trans_set_value(cstring_t, &trans, "LowerLayers", lowerlayers);
         } else if(vlan_capable) {
@@ -209,7 +209,7 @@ static amxd_object_t* get_vlan_instance(bool create,
         amxd_status_t status = amxd_status_unknown_error;
         amxd_trans_t trans;
         amxd_trans_init(&trans);
-        amxd_trans_select_pathf(&trans, "%sVLAN.", bridge_path);
+        amxd_trans_select_pathf(&trans, "%s.VLAN.", bridge_path);
         amxd_trans_add_inst(&trans, 0, NULL);
         amxd_trans_set_value(uint32_t, &trans, "VLANID", vlan_id);
         status = amxd_trans_apply(&trans, bridge_get_dm());
@@ -312,17 +312,17 @@ static amxd_status_t enable_sub_instances(amxd_object_t* port_obj,
 static amxd_status_t manage_port(bool create, amxd_object_t* bridge_obj, amxc_var_t* args) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t status = amxd_status_unknown_error;
-    const cstring_t lowerlayers = GET_CHAR(args, "LowerLayers");
     uint32_t vlan_id = GET_UINT32(args, "VlanId");
     char* bridge_path = NULL;
     amxd_object_t* port_obj = NULL;
     amxd_object_t* intf_obj = NULL;
     bool vlan_capable = (GET_ARG(args, "VlanId") != NULL);
+    char* lowerlayers = trim_final_dot(GET_CHAR(args, "LowerLayers"));
 
     when_str_empty_trace(lowerlayers, exit, ERROR, "No lowerlayer provided");
 
     if(create) {
-        bridge_path = amxd_object_get_path(bridge_obj, AMXD_OBJECT_INDEXED | AMXD_OBJECT_TERMINATE);
+        bridge_path = amxd_object_get_path(bridge_obj, AMXD_OBJECT_INDEXED);
         when_str_empty_trace(bridge_path, exit, ERROR, "Failed to get the bridge path");
     }
 
@@ -358,6 +358,7 @@ vlan_exit:
     status = toggle_intf(intf_obj, GET_BOOL(args, "Enable"));
 
 exit:
+    free(lowerlayers);
     free(bridge_path);
     SAH_TRACEZ_OUT(ME);
     return status;

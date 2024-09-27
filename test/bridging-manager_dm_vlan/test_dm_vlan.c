@@ -169,8 +169,8 @@ void test_vlanport_add(UNUSED void** state) {
     amxd_trans_add_inst(&trans, 0, "vp1");
     amxd_trans_set_cstring_t(&trans, "Name", "vlan1");
     amxd_trans_set_bool(&trans, "Enable", true);
-    amxd_trans_set_cstring_t(&trans, "Port", "Device.Bridging.Bridge.1.Port.2.");
-    amxd_trans_set_cstring_t(&trans, "VLAN", "Device.Bridging.Bridge.1.VLAN.1.");
+    amxd_trans_set_cstring_t(&trans, "Port", "Device.Bridging.Bridge.1.Port.2");
+    amxd_trans_set_cstring_t(&trans, "VLAN", "Device.Bridging.Bridge.1.VLAN.1");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -222,14 +222,14 @@ void test_vlanport_changed(UNUSED void** state) {
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLANPort.vp1.");
-    amxd_trans_set_cstring_t(&trans, "Port", "Device.Bridging.Bridge.1.Port.3.");
+    amxd_trans_set_cstring_t(&trans, "Port", "Device.Bridging.Bridge.1.Port.3");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
 
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.voip.VLANPort.vp1.");
-    amxd_trans_set_cstring_t(&trans, "VLAN", "Device.Bridging.Bridge.1.VLAN.2.");
+    amxd_trans_set_cstring_t(&trans, "VLAN", "Device.Bridging.Bridge.1.VLAN.2");
     assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
     amxd_trans_clean(&trans);
     handle_events();
@@ -305,7 +305,7 @@ void test_port_remove(UNUSED void** state) {
 
     port_path = amxd_object_get_value(cstring_t, vlanport_obj, "Port", NULL);
     assert_non_null(port_path);
-    assert_string_equal(port_path, "Device.Bridging.Bridge.1.Port.3.");
+    assert_string_equal(port_path, "Device.Bridging.Bridge.1.Port.3");
     free(port_path);
 
     amxd_trans_init(&trans);
@@ -329,7 +329,7 @@ void test_vlan_remove(UNUSED void** state) {
 
     port_path = amxd_object_get_value(cstring_t, vlanport_obj, "VLAN", NULL);
     assert_non_null(port_path);
-    assert_string_equal(port_path, "Device.Bridging.Bridge.1.VLAN.2.");
+    assert_string_equal(port_path, "Device.Bridging.Bridge.1.VLAN.2");
     free(port_path);
 
     // reenable the vlanport
