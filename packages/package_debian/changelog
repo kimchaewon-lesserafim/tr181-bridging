@@ -1,3 +1,9 @@
+tr181-bridging (2.8.13) unstable; urgency=medium
+
+  * - [Terminating dot][TR181] Fix Bridging Component
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 02 Oct 2024 11:58:40 +0000
+
 tr181-bridging (2.8.12) unstable; urgency=medium
 
   * - [Terminating dot][TR181] Fix Bridging Component
