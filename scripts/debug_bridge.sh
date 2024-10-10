@@ -21,7 +21,7 @@ dump_bridge_full()
 
 
 #detect if we have limited busybox brctl or bridge-utils brctl. criteria is showstp function
-if [ -z "$(brctl | grep showstp)" ] ; then
+if [ -z "$(brctl 2>&1 | grep showstp)" ] ; then
 	
 	#busybox brct is rather limited
 	show_title "show bridges information"
