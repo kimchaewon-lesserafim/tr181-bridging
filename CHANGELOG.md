@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.14 - 2024-10-11(14:07:58 +0000)
+
+### Other
+
+- - getDebug - Add some brctl commands
+
 ## Release v2.8.13 - 2024-10-02(11:58:39 +0000)
 
 ### Other
