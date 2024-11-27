@@ -46,3 +46,7 @@ PROCMONDIR ?= $(PREFIX)lib/processmonitor/scripts
 # default config options
 CONFIG_SAH_AMX_TR181_BRIDGING_RUN_AS_USER ?= tr181_app
 CONFIG_SAH_AMX_TR181_BRIDGING_RUN_AS_GROUP ?= tr181_app
+ifeq ($(DEFINE_ALL_BOOLEANS),y)
+CONFIG_SAH_AMX_TR181_BRIDGING_MSTPD ?= y
+endif
+
