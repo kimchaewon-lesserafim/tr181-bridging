@@ -63,6 +63,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <net/if.h>
+#include <errno.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -339,10 +340,21 @@ int mod_bridging_execute_stp_function(const char* function, amxd_object_t* bridg
 
     bridge_ctrl = bridging_get_stp_ctrl(bridge_obj);
     SAH_TRACEZ_INFO(ME, "%s -> call implementation (controller = '%s')", function, bridge_ctrl);
+    when_str_empty_trace(bridge_ctrl, exit, ERROR, "No STP controller found");
 
     if(data == NULL) {
         amxc_var_new(&data);
         mod_bridging_build_stp_data_struct(bridge_obj, data);
+    }
+
+    if(strcmp(bridge_ctrl, "mod-stp-sysfs") == 0) {
+        if(access("/sbin/bridge-stp", F_OK) == 0) {
+            SAH_TRACEZ_ERROR(ME, "Kernel mode STP is configured but a user space STP helper exists. Conflicting configuration!");
+            goto exit;
+        } else if(errno != ENOENT) {
+            // The file might exist but an error was encountered when trying to access it
+            SAH_TRACEZ_ERROR(ME, "Error accessing file /sbin/bridge-stp: %s", strerror(errno));
+        }
     }
 
     rv = amxm_execute_function(bridge_ctrl, MOD_STP_CTRL, function, data, ret);
