@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.15 - 2024-11-28(13:14:06 +0000)
+
+### Other
+
+- STP must be enabled on both HGW and Repeater
+
 ## Release v2.8.14 - 2024-10-11(14:07:58 +0000)
 
 ### Other
