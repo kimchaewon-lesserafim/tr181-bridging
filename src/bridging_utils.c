@@ -114,6 +114,23 @@ exit:
     return 0;
 }
 
+static int _port_remove_cb(UNUSED amxd_object_t* templ,
+                           amxd_object_t* instance,
+                           UNUSED void* priv) {
+    SAH_TRACEZ_IN(ME);
+    port_info_t* port = NULL;
+
+    when_null_trace(instance, exit, ERROR, "could not get port object");
+    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
+
+    port = (port_info_t*) instance->priv;
+    mod_bridge_port_remove(port);
+
+exit:
+    SAH_TRACEZ_OUT(ME);
+    return 0;
+}
+
 static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
                             amxd_object_t* instance,
                             UNUSED void* priv) {
@@ -125,42 +142,6 @@ static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
 
     vlanport = (vlanport_info_t*) instance->priv;
     mod_bridge_vlanport_add(vlanport);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return 0;
-}
-
-static int _port_subscription_stop_cb(UNUSED amxd_object_t* templ,
-                                      amxd_object_t* instance,
-                                      UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
-    port_info_t* port = NULL;
-    when_null_trace(instance, exit, ERROR, "could not get port object");
-    when_null_trace(instance->priv, exit, ERROR, "object has no private data");
-
-    port = (port_info_t*) instance->priv;
-    netdev_link_state_subscription_delete(port);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return 0;
-}
-
-static int _port_subscription_start_cb(UNUSED amxd_object_t* templ,
-                                       amxd_object_t* instance,
-                                       UNUSED void* priv) {
-    SAH_TRACEZ_IN(ME);
-    port_info_t* port = NULL;
-    bool enabled = amxd_object_get_value(bool, instance, "Enable", NULL);
-    when_null_trace(instance, exit, ERROR, "could not get port object");
-    when_null_trace(instance->priv, exit, ERROR, "object has no private data");
-
-    port = (port_info_t*) instance->priv;
-    if(enabled && (port->netdev_status_subscription == NULL)) {
-        SAH_TRACEZ_INFO(ME, "creating a new subscription on the NetDev status");
-        netdev_link_state_subscription_new(port);
-    }
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -260,11 +241,17 @@ exit:
 
 static void close_nm_query(netmodel_query_t** query, char** intf_name) {
     SAH_TRACEZ_IN(ME);
+    if(*query == NULL) {
+        // if query is NULL, intf_name does not come from the query result (e.g. management ports have a statically defined name)
+        goto exit;
+    }
     netmodel_closeQuery(*query);
     *query = NULL;
     free(*intf_name);
     *intf_name = NULL;
+exit:
     SAH_TRACEZ_OUT(ME);
+    return;
 }
 
 static void close_nm_flag_query(netmodel_query_t** query) {
@@ -565,6 +552,7 @@ void mod_bridge_port_add(port_info_t* port) {
     when_null(port, exit);
     when_false(port->port_type == VLAN_UNAWARE_PORT, exit);
     when_true(amxd_object_get_value(bool, port->port_obj, "ManagementPort", NULL), exit);
+    when_false(amxd_object_get_value(bool, port->bridge_obj, "Enable", NULL), exit);
 
     ll = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
     if(str_empty(ll)) {
@@ -873,7 +861,6 @@ exit:
 int mod_bridge_add(amxd_object_t* bridge_obj) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
-    amxd_object_t* port_obj = NULL;
     amxd_object_t* vlanport_obj = NULL;
 
     when_null_trace(bridge_obj, exit, ERROR, "No bridge object provided");
@@ -882,8 +869,6 @@ int mod_bridge_add(amxd_object_t* bridge_obj) {
     rv = mod_bridging_execute_bridge_function("add-bridge", bridge_obj);
     when_failed(rv, exit);
 
-    port_obj = amxd_object_get_child(bridge_obj, "Port");
-    amxd_object_for_all(port_obj, "[Enable == true]", _port_add_cb, NULL);
     vlanport_obj = amxd_object_get_child(bridge_obj, "VLANPort");
     amxd_object_for_all(vlanport_obj, "[Enable == true]", _vlanport_add_cb, NULL);
 
@@ -900,7 +885,7 @@ int mod_bridge_enable(amxd_object_t* bridge_obj) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
-    amxd_object_for_all(port_templ_obj, "*", _port_subscription_start_cb, NULL);
+    amxd_object_for_all(port_templ_obj, "*", _port_add_cb, NULL);
 
     SAH_TRACEZ_INFO(ME, "Enabling bridge '%s'", bridge_obj->name);
     rv = mod_bridging_execute_bridge_function("enable-bridge", bridge_obj);
@@ -916,7 +901,7 @@ int mod_bridge_disable(amxd_object_t* bridge_obj) {
     SAH_TRACEZ_IN(ME);
     int rv = -1;
     amxd_object_t* port_templ_obj = amxd_object_get_child(bridge_obj, "Port");
-    amxd_object_for_all(port_templ_obj, "*", _port_subscription_stop_cb, NULL);
+    amxd_object_for_all(port_templ_obj, "*", _port_remove_cb, NULL);
 
     SAH_TRACEZ_INFO(ME, "Disabling bridge '%s'", bridge_obj->name);
     rv = mod_bridging_execute_bridge_function("disable-bridge", bridge_obj);
