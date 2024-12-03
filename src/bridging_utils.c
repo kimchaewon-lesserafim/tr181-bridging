@@ -641,15 +641,17 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     int rv = -1;
     bool bridge_enabled = amxd_object_get_value(bool, bridge_obj, "Enable", NULL);
     bool was_enabled;
+    bool valid_mp = false;
     bridge_status_t bridge_status = BRIDGE_ERROR;
     bridge_info_t* bridge = NULL;
 
     when_null_trace(bridge_obj, exit, ERROR, "bridge object is NULL");
     when_null_trace(bridge_obj->priv, exit, ERROR, "bridge private data is NULL");
     bridge = (bridge_info_t*) bridge_obj->priv;
+    valid_mp = bridge_has_valid_mp(bridge_obj);
 
     if(bridge_enabled) {
-        if(bridge_has_valid_mp(bridge_obj)) {
+        if(valid_mp) {
             bridge_status = BRIDGE_ENABLED;
         } else {
             bridge_status = BRIDGE_ERROR;
@@ -661,18 +663,19 @@ bridge_status_t bridge_check_and_apply_config(amxd_object_t* bridge_obj) {
     was_enabled = bridge_is_enabled(bridge_obj);
     SAH_TRACEZ_INFO(ME, "Bridge '%s' status '%d'", bridge_obj->name, bridge_status);
 
+    if(!bridge->added && valid_mp) {
+        rv = mod_bridge_add(bridge_obj);
+        if(rv != 0) {
+            SAH_TRACEZ_ERROR(ME, "Failed to add bridge, rv = %d", rv);
+        } else {
+            bridge->added = true;
+        }
+    }
+
     switch(bridge_status) {
     case BRIDGE_ENABLED:
         if(!was_enabled) {
-            if(!bridge->added) {
-                rv = mod_bridge_add(bridge_obj);
-                if(rv != 0) {
-                    SAH_TRACEZ_ERROR(ME, "Failed to add bridge, rv = %d", rv);
-                    break;
-                }
-                bridge->added = true;
-                mod_configure_stp(bridge_obj, NULL);
-            }
+            mod_configure_stp(bridge_obj, NULL);
             rv = mod_bridge_enable(bridge_obj);
             break;
         }
