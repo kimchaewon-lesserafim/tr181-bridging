@@ -1,6 +1,6 @@
 #include "mod_sahtrace.odl";
 #include "mod_apparmor.odl";
-#include "global_amxb_timeouts.odl";
+#include "global_variables.odl";
 
 %config {
     name = "tr181-bridging";
@@ -43,8 +43,6 @@
         Tags = "vlan inbridge netdev",
         Prefix = "bridgevlan-"
     };
-    
-    vendor_prefix = "X_PRPL-COM_";
 }
 
 requires "NetModel.";
