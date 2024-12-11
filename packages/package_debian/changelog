@@ -1,3 +1,9 @@
+tr181-bridging (2.8.16) unstable; urgency=medium
+
+  * bridge is not working even after DM is enabled
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 11 Dec 2024 15:13:20 +0000
+
 tr181-bridging (2.8.15) unstable; urgency=medium
 
   * STP must be enabled on both HGW and Repeater
