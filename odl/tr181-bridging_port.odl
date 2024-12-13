@@ -290,7 +290,7 @@
                 *
                 * @version 1.0
                 */
-                %persistent bool '${vendor_prefix}IGMP' = true;
+                %persistent bool '${global_vendor_prefix_}IGMP' = true;
 
                 /**
                 * Indicates that a port is a wireless interface
