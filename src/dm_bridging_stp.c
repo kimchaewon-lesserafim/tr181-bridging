@@ -81,25 +81,29 @@ void _bridging_stp_changed(UNUSED const char* const sig_name,
     amxd_object_t* stp_obj = amxd_dm_signal_get_object(bridge_get_dm(), data);
     amxd_object_t* bridge_obj = amxd_object_findf(stp_obj, "^.");
     bridge_info_t* bridge_info = NULL;
-    amxc_var_t args;
-
-    amxc_var_init(&args);
+    amxc_var_t* args = NULL;
 
     when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
     bridge_info = (bridge_info_t*) bridge_obj->priv;
     when_null_trace(bridge_info, exit, ERROR, "Bridge object private data is NULL");
 
-    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+    // If Enable is changed to true, all STP related arguments will be fetched in mod_configure_stp.
+    if(!GETP_BOOL(data, "parameters.Enable.to")) {
+        amxc_var_new(&args);
+        amxc_var_set_type(args, AMXC_VAR_ID_HTABLE);
 
-    amxc_var_for_each(var, GET_ARG(data, "parameters")) {
-        amxc_var_set_key(&args, amxc_var_key(var), GET_ARG(var, "to"), AMXC_VAR_FLAG_COPY);
+        amxc_var_for_each(var, GET_ARG(data, "parameters")) {
+            amxc_var_set_key(args, amxc_var_key(var), GET_ARG(var, "to"), AMXC_VAR_FLAG_COPY);
+        }
+        amxc_var_add_key(cstring_t, args, "bridge_name", bridge_info->bridge_name);
     }
-    amxc_var_add_key(cstring_t, &args, "bridge_name", bridge_info->bridge_name);
 
-    mod_configure_stp(bridge_obj, &args);
+    mod_configure_stp(bridge_obj, args);
 
 exit:
-    amxc_var_clean(&args);
+    if(args != NULL) {
+        amxc_var_delete(&args);
+    }
     SAH_TRACEZ_OUT(ME);
 }
 
