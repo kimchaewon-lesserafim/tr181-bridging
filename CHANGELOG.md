@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.17 - 2025-01-16(10:55:29 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- STP parameters not always in sync with data model
+
 ## Release v2.8.16 - 2024-12-11(15:13:20 +0000)
 
 ### Other

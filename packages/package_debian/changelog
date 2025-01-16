@@ -1,3 +1,10 @@
+tr181-bridging (2.8.17) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * STP parameters not always in sync with data model
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 16 Jan 2025 10:55:29 +0000
+
 tr181-bridging (2.8.16) unstable; urgency=medium
 
   * bridge is not working even after DM is enabled
