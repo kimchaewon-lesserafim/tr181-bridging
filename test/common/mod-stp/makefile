@@ -4,7 +4,7 @@ include ../../../makefile.inc
 OBJDIR = ../modules/
 
 # TARGETS
-MODULE = mod-stp-sysfs
+MODULE = mod-stp-dummy
 TARGET_SO = $(OBJDIR)/$(MODULE).so
 
 # directories

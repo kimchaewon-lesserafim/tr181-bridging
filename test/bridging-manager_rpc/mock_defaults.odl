@@ -2,7 +2,7 @@
     object Bridging {
         parameter SupportedBridgeControllers = "mod-dummy";
         parameter SupportedVLANControllers = "mod-vlan-dummy";
-        parameter SupportedSTPControllers = "mod-stp-sysfs";
+        parameter SupportedSTPControllers = "mod-stp-dummy";
         object Bridge {
             instance add ("lan") {
                 parameter Enable = true;

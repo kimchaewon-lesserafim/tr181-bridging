@@ -535,6 +535,14 @@ void test_enable_stp(UNUSED void** state) {
     assert_string_equal(bridge_status, "Enabled");
     free(bridge_status);
 
+    //Set STP controller
+    amxd_trans_init(&trans);
+    amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.");
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_set_cstring_t(&trans, "STPController", "mod-stp-dummy");
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    amxd_trans_clean(&trans);
+
     // Enable STP
     amxd_trans_init(&trans);
     amxd_trans_select_pathf(&trans, "Bridging.Bridge.test_bridge.STP.");

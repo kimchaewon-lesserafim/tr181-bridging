@@ -64,15 +64,25 @@
 #include <stdlib.h>
 #include "mod-stp.h"
 
+#include <setjmp.h>
+#include <cmocka.h>
+
 char* test = NULL;
 
 static int dummy_func(UNUSED const char* function_name,
                       amxc_var_t* args,
                       amxc_var_t* ret) {
     int rv = 0;
-
+    // Check that if STP is to be enabled, all STP related parameters are included
+    if(GET_BOOL(args, "Enable")) {
+        assert_non_null(amxc_var_get_key(args, "MaxAge", AMXC_VAR_FLAG_DEFAULT));
+        assert_non_null(amxc_var_get_key(args, "HelloTime", AMXC_VAR_FLAG_DEFAULT));
+        assert_non_null(amxc_var_get_key(args, "ForwardingDelay", AMXC_VAR_FLAG_DEFAULT));
+        assert_non_null(amxc_var_get_key(args, "BridgePriority", AMXC_VAR_FLAG_DEFAULT));
+        assert_non_null(amxc_var_get_key(args, "AgingTime", AMXC_VAR_FLAG_DEFAULT));
+    }
     amxc_var_set_type(ret, AMXC_VAR_ID_HTABLE);
-    amxc_var_add_key(bool, args, "Status", amxc_var_dyncast(bool, GET_ARG(args, "Enable")));
+    amxc_var_add_key(bool, ret, "Status", amxc_var_dyncast(bool, GET_ARG(args, "Enable")));
     return rv;
 }
 
