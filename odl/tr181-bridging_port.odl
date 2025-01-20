@@ -321,6 +321,29 @@
                 * @version 1.0
                 */
                 %protected %persistent bool ForceSTPPointToPoint = 0;
+
+                /**
+                * Event that is sent when a MAC address is detected behind the port or when it is
+                * removed. 
+                *
+                * Event parameters:
+                * - MACAddress: The MAC address of the detected device
+                * - Action: "MAC_Added" or "MAC_Removed"
+                * - BridgePort: < reference to the LL Ethernet, MoCA, WiFi or Switch port interface >
+                * - NetDevName: the name of the corresponding NetDev interface (if any)
+                * - CPUPort: false (default), only true if this is an event from the CPU port
+                * - Bridge: < reference to the Bridge interface >
+                * 
+                * @version 1.0
+                */
+                event "MACEvent!" {
+                    string MACAddress;
+                    string Action;
+                    string BridgePort;
+                    string NetDevName;
+                    bool CPUPort;
+                    string Bridge;
+                }
             }
         }
     }

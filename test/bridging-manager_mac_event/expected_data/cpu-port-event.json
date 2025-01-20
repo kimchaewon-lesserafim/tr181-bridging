@@ -1,0 +1,14 @@
+{
+    "data": {
+        "NetDevName": "eth3",
+        "CPUPort": true,
+        "Action": "MAC_Added",
+        "BridgePort": "Ethernet.Interface.3",
+        "MACAddress": "11:22:33:44:55:66",
+        "Bridge": "Bridging.Bridge.1"
+    },
+    "object": "Bridging.Bridge.lan.Port.eth3.",
+    "notification": "MACEvent!",
+    "eobject": "Bridging.Bridge.[lan].Port.[eth3].",
+    "path": "Bridging.Bridge.1.Port.4."
+}

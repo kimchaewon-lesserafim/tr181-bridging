@@ -413,6 +413,10 @@ static int port_create_nm_query(port_info_t* port) {
     char* intf = amxd_object_get_value(cstring_t, port->port_obj, "LowerLayers", NULL);
     when_null_trace(intf, exit, ERROR, "Failed to get LowerLayers parameter for %s", port->port_obj->name);
 
+    SAH_TRACEZ_INFO(ME, "Open netmodel query for bridge %s, port %s, intf %s",
+                    amxd_object_get_name(port->bridge_obj, AMXD_OBJECT_NAMED),
+                    amxd_object_get_name(port->port_obj, AMXD_OBJECT_NAMED),
+                    intf);
     rv = create_nm_query(&(port->query), intf, port_netdevname_updated, port);
 
 exit:
@@ -802,6 +806,7 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
 
     (*port)->netdev_status_subscription = NULL;
     (*port)->netdev_new_link_subscription = NULL;
+    (*port)->mac_subscription = NULL;
     (*port)->query = NULL;
     (*port)->last_change = get_system_uptime();
 
@@ -824,6 +829,7 @@ amxd_status_t port_info_clean(port_info_t** port) {
     free((*port)->netdev_intf);
     amxb_subscription_delete(&(*port)->netdev_status_subscription);
     amxb_subscription_delete(&(*port)->netdev_new_link_subscription);
+    amxb_subscription_delete(&(*port)->mac_subscription);
     netmodel_closeQuery((*port)->query);
     free(*port);
     *port = NULL;

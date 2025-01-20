@@ -1,0 +1,31 @@
+object NetDev {
+    object Link[] {
+        %unique %key string Alias;
+        string Name;
+        string State="unknown";
+        int32 Index;
+        object BridgeTable[] {
+            string MACAddress;
+        }
+    }
+}
+
+%populate {
+    object NetDev.Link {
+        instance add("eth1") {
+            parameter Name="eth1";
+            parameter State="down";
+            parameter Index=1;
+        }
+        instance add("eth3") {
+            parameter Name="eth3";
+            parameter State="up";
+            parameter Index=2;
+        }
+        instance add("eth2_10") {
+            parameter Name="eth2_10";
+            parameter State="up";
+            parameter Index=3;
+        }
+    }
+}

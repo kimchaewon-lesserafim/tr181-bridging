@@ -6,3 +6,4 @@
 *.swp
 *.d
 *_caps.odl
+test/common/modules/

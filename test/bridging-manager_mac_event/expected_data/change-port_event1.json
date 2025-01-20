@@ -1,0 +1,14 @@
+{
+    "data": {
+        "NetDevName": "eth1",
+        "CPUPort": false,
+        "Action": "MAC_Removed",
+        "BridgePort": "Ethernet.Interface.1",
+        "MACAddress": "11:22:33:44:55:66",
+        "Bridge": "Bridging.Bridge.1"
+    },
+    "object": "Bridging.Bridge.lan.Port.eth1.",
+    "notification": "MACEvent!",
+    "eobject": "Bridging.Bridge.[lan].Port.[eth1].",
+    "path": "Bridging.Bridge.1.Port.2."
+}

@@ -48,6 +48,7 @@ if (IntfIndex >= 0 ) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");
 if (IntfIndex >= 0 ) : %}
                     parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex+1}}";
+                    parameter Name = "{{Port.Name}}";
 {% if (BD.Interfaces[BDfn.getInterfaceIndex(Port.Name)].SwitchPort > 0) : %}
                     parameter ForceSTPPointToPoint = true;
 {% endif %}

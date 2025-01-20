@@ -1,0 +1,27 @@
+%define {
+    object Ethernet {
+        object Interface[] {
+            string Alias;
+            string Name;
+            string SwitchPort;
+            bool CPUPort;
+        }
+    }
+}
+
+%populate {
+    object Ethernet.Interface {
+        instance add("eth1") {
+            parameter Name = "eth1";
+            parameter SwitchPort = "";
+        }
+        instance add("eth2") {
+            parameter Name = "eth2";
+            parameter SwitchPort = "Switch.Port.1";
+        }
+        instance add("eth3") {
+            parameter Name = "eth3";
+            parameter CPUPort = true;
+        }
+    }
+}

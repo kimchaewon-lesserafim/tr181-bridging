@@ -1,0 +1,58 @@
+%populate {
+    object Bridging {
+        parameter SupportedBridgeControllers = "mod-dummy";
+        parameter SupportedVLANControllers = "mod-vlan-dummy";
+        parameter SupportedSTPControllers = "mod-stp-dummy";
+        object Bridge {
+            instance add ("lan") {
+                parameter Enable = true;
+                object Port {
+                    instance add("bridge") {
+                        parameter ManagementPort = true;
+                        parameter Enable = true;
+                        parameter Name = "br-lan";
+                    }
+                    instance add("eth1") {
+                        parameter Enable = true;
+                        parameter Name = "eth1";
+                        parameter LowerLayers = "Ethernet.Interface.1";
+                    }
+                    instance add("eth2") {
+                        parameter Enable = true;
+                        parameter Name = "eth2";
+                        parameter LowerLayers = "Ethernet.Interface.2";
+                    }
+                    instance add("eth3") {
+                        parameter Enable = true;
+                        parameter Name = "eth3";
+                        parameter LowerLayers = "Ethernet.Interface.3";
+                    }
+                }
+            }
+            instance add ("guest") {
+                parameter Enable = true;
+                object Port {
+                    instance add("guest_bridge") {
+                        parameter ManagementPort = true;
+                        parameter Enable = true;
+                        parameter Name = "br-guest";
+                    }
+                    instance add("eth_port2_vlan") {
+                        parameter Enable = true;
+                        parameter Name = "eth2";
+                        parameter LowerLayers = "Device.Ethernet.Interface.2";
+                        parameter Type = "CustomerVLANPort";
+                        parameter ManagementPort = false;
+                    }
+                }
+                object VLANPort {
+                    instance add("vlan10_eth_port2") {
+                        parameter Enable = true;
+                        parameter Name = "eth2_10";
+                        parameter Port = "Device.Bridging.Bridge.2.Port.2";
+                    }
+                }
+            }
+        }
+    }
+}

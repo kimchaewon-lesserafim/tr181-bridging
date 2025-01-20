@@ -1,0 +1,19 @@
+%define {
+    object Switch {
+        object Port[] {
+            string Alias;
+            string Name;
+            object BridgeTable {
+                object Entry[] {
+                    string MACAddress;
+                }
+            }
+        }
+    }
+}
+
+%populate {
+    object Switch.Port {
+        instance add("cpe-port-1");
+    }
+}

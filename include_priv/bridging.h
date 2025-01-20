@@ -136,9 +136,11 @@ typedef struct _port_info {
     char* netdev_intf;                                  // linux interface name
     amxb_subscription_t* netdev_status_subscription;    // subscription to be informed of port status updates
     amxb_subscription_t* netdev_new_link_subscription;  // subscription to be informed of port new port added
+    amxb_subscription_t* mac_subscription;              // subscription to be informed of MAC addresses that are added/removed
     uint32_t last_change;                               // time definition for time of last status change
     port_type_t port_type;                              // The type of bridge port as defined in 802.1Q
     netmodel_query_t* query;                            // netmodel query for the LowerLayers netdev name
+    netmodel_query_t* query_up;                         // netmodel query to figure out if the port is up
 } port_info_t;
 
 typedef struct _vlanport_info {

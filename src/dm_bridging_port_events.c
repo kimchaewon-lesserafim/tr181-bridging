@@ -69,6 +69,7 @@
 
 #include "bridging.h"
 #include "dm_bridging_port.h"
+#include "dm_bridging_mac_event.h"
 #include "bridging_utils.h"
 #include "bridging_soc_utils.h"
 #include "bridging_subscription_utils.h"
@@ -231,7 +232,9 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     when_not_null(port_obj->priv, exit);
 
-    SAH_TRACEZ_INFO(ME, "a port was added to the datamodel");
+    SAH_TRACEZ_INFO(ME, "Bridge.%s.Port.%s was added to the datamodel",
+                    amxd_object_get_name(bridge_obj, AMXD_OBJECT_NAMED),
+                    amxd_object_get_name(port_obj, AMXD_OBJECT_NAMED));
     intf_name = GETP_CHAR(data, "parameters.Name");
     is_mgmt_port = GETP_BOOL(data, "parameters.ManagementPort");
 
@@ -260,6 +263,12 @@ void _bridging_port_added(UNUSED const char* const sig_name,
 
     rv = amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, is_mgmt_port);
     when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add" : "remove");
+
+    if(!is_mgmt_port) {
+        rv = dm_bridging_mac_event_setup(port);
+        when_failed_trace(rv, exit, ERROR, "Failed to set up MACEvent for port %s",
+                          amxd_object_get_name(port->port_obj, AMXD_OBJECT_NAMED));
+    }
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -302,6 +311,9 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
 
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
+
+    rv = dm_bridging_mac_event_cleanup(port);
+    when_failed(rv, exit);
 
     amxc_string_setf(&spath, ".^.^.VLANPort.[Port == 'Device.%s']", port_path);
     amxd_object_for_all(object, amxc_string_get(&spath, 0), _port_vlanport_remove, NULL);

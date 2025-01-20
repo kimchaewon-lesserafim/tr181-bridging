@@ -1,0 +1,13 @@
+{
+    "data": {
+        "CPUPort": false,
+        "Action": "MAC_Added",
+        "BridgePort": "Bridging.Bridge.1.Port.3",
+        "MACAddress": "11:22:33:44:55:66",
+        "Bridge": "Bridging.Bridge.1"
+    },
+    "object": "Bridging.Bridge.lan.Port.eth2.",
+    "notification": "MACEvent!",
+    "eobject": "Bridging.Bridge.[lan].Port.[eth2].",
+    "path": "Bridging.Bridge.1.Port.3."
+}

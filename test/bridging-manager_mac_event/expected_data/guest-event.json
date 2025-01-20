@@ -1,0 +1,14 @@
+{
+    "data": {
+        "NetDevName": "",
+        "CPUPort": false,
+        "Action": "MAC_Added",
+        "BridgePort": "Switch.Port.1",
+        "MACAddress": "11:22:33:44:55:66",
+        "Bridge": "Bridging.Bridge.2"
+    },
+    "object": "Bridging.Bridge.guest.Port.eth_port2_vlan.",
+    "notification": "MACEvent!",
+    "eobject": "Bridging.Bridge.[guest].Port.[eth_port2_vlan].",
+    "path": "Bridging.Bridge.2.Port.2."
+}
