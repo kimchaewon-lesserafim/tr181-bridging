@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.8.18 - 2025-01-24(09:01:37 +0000)
+
+### Other
+
+- - [tr181-bridging] Bridging.Bridge.1.Port.1.LowerLayers is not populated due to exceed maximum length of parameter
+
 ## Release v2.8.17 - 2025-01-16(10:55:29 +0000)
 
 ### Other

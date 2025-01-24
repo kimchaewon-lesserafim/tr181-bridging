@@ -1,3 +1,9 @@
+tr181-bridging (2.8.18) unstable; urgency=medium
+
+  * - [tr181-bridging] Bridging.Bridge.1.Port.1.LowerLayers is not populated due to exceed maximum length of parameter
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 24 Jan 2025 09:01:37 +0000
+
 tr181-bridging (2.8.17) unstable; urgency=medium
 
   * adapt synt to prpl-foundation
