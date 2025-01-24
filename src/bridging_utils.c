@@ -770,7 +770,12 @@ amxd_status_t port_info_new(port_info_t** port, amxd_object_t* bridge, const cha
     (*port)->bridge_obj = bridge;
     if(!str_empty(netdev_intf)) {
         (*port)->netdev_intf = strndup(netdev_intf, 64);
-        when_null_status((*port)->netdev_intf, exit, rv = amxd_status_unknown_error);
+        if((*port)->netdev_intf == NULL) {
+            rv = amxd_status_unknown_error;
+            free(*port);
+            *port = NULL;
+            goto exit;
+        }
     }
 
     (*port)->netdev_status_subscription = NULL;
