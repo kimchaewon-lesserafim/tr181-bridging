@@ -119,7 +119,7 @@
                 }
 
                 /**
-                * Comma-separated list (maximum list length 1024) of strings.
+                * Comma-separated list (maximum list length 2048) of strings.
                 * Each list item MUST be the Path Name of an interface object that is stacked
                 * immediately below this interface object. If the referenced object is deleted,
                 * the corresponding item MUST be removed from the list.
@@ -135,7 +135,7 @@
                 */
                 %persistent %read-only csv_string LowerLayers {
                     on action write call set_object_ref_simple;
-                    on action validate call check_maximum_length 1024;
+                    on action validate call check_maximum_length  2048;
                     on action validate call matches_regexp "^Device\.";
                 }
 
