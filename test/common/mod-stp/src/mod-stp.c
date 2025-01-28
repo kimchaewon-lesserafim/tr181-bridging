@@ -69,9 +69,9 @@
 
 char* test = NULL;
 
-static int dummy_func(UNUSED const char* function_name,
-                      amxc_var_t* args,
-                      amxc_var_t* ret) {
+static int mock_modify_bridge_stp(UNUSED const char* function_name,
+                                  amxc_var_t* args,
+                                  amxc_var_t* ret) {
     int rv = 0;
     // Check that if STP is to be enabled, all STP related parameters are included
     if(GET_BOOL(args, "Enable")) {
@@ -86,6 +86,16 @@ static int dummy_func(UNUSED const char* function_name,
     return rv;
 }
 
+static int mock_set_port_p2p(UNUSED const char* function_name,
+                             amxc_var_t* args,
+                             UNUSED amxc_var_t* ret) {
+    int rv = 0;
+    assert_string_equal(GET_CHAR(args, "bridge_name"), "br-lan");
+    assert_string_equal(GET_CHAR(args, "port_name"), "eth3");
+    assert_true(GET_BOOL(args, "p2p"));
+    return rv;
+}
+
 static AMXM_CONSTRUCTOR dummy_module_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
@@ -94,7 +104,8 @@ static AMXM_CONSTRUCTOR dummy_module_start(void) {
     (void) test;
 
     amxm_module_register(&mod, so, MOD_STP_CTRL);
-    amxm_module_add_function(mod, "modify-bridge-stp", dummy_func);
+    amxm_module_add_function(mod, "modify-bridge-stp", mock_modify_bridge_stp);
+    amxm_module_add_function(mod, "set-port-p2p", mock_set_port_p2p);
 
     return 0;
 }
