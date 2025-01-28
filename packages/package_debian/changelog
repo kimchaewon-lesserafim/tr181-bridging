@@ -1,3 +1,9 @@
+tr181-bridging (2.9.0) unstable; urgency=medium
+
+  * [STP] Re-enable STP by default on main LAN subnet
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 28 Jan 2025 16:57:32 +0000
+
 tr181-bridging (2.8.19) unstable; urgency=medium
 
   * - Fix possible resource leaks

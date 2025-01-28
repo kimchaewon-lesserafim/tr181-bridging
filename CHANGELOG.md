@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.0 - 2025-01-28(16:57:32 +0000)
+
+### Other
+
+- [STP] Re-enable STP by default on main LAN subnet
+
 ## Release v2.8.19 - 2025-01-27(11:58:40 +0000)
 
 ### Other
