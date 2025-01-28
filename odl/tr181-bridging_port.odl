@@ -309,6 +309,18 @@
                 * @version 1.0
                 */
                 %protected %persistent %read-only string WirelessSectionName;
+
+                /**
+                * Manually configure this port as a point-to-point link for RSTP.
+                *
+                * This feature only needs to be enabled if the RSTP implementation 
+                * cannot automatically detect whether this port is a point-to-point link.
+                * If STP is used instead of RSTP, this feature has no effect since rapid 
+                * transition for P2P links does not exist in regular STP.
+                *
+                * @version 1.0
+                */
+                %protected %persistent bool ForceSTPPointToPoint = 0;
             }
         }
     }

@@ -30,7 +30,7 @@
     };
     trace-zones = {bridging = "${default_trace_zone_level}", br_events = "${default_trace_zone_level}", port_events = "${default_trace_zone_level}", actions = "${default_trace_zone_level}",
                    mod-bridging = "${default_trace_zone_level}", soc_utils = "${default_trace_zone_level}", subscriptions = "${default_trace_zone_level}",
-                   vlan-bridging = "${default_trace_zone_level}", nm_populate = "${default_trace_zone_level}"};
+                   vlan-bridging = "${default_trace_zone_level}", nm_populate = "${default_trace_zone_level}", stp_utils = "${default_trace_zone_level}"};
 
     NetModel = "nm_bridgeport,nm_vlan";
     nm_bridgeport = {

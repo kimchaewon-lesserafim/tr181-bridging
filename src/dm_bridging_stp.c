@@ -71,6 +71,7 @@
 #include "dm_bridging_stp.h"
 #include "bridging_utils.h"
 #include "bridging_soc_utils.h"
+#include "bridging_stp.h"
 
 #define ME "stp_events"
 
