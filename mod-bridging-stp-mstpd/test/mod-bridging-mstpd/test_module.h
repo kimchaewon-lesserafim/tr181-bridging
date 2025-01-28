@@ -69,6 +69,7 @@ int test_teardown(void** state);
 void test_can_load_module(void** state);
 void test_has_functions(void** state);
 void test_modify_stp(void** state);
+void test_set_port_p2p(void** state);
 void test_can_close_module(void** state);
 
 #endif // __TEST_MODULE_H__

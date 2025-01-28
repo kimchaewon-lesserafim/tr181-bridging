@@ -70,11 +70,14 @@
 #include <amxd/amxd_types.h>
 #include <amxb/amxb.h>
 
+void set_mstpd_available(bool val);
+
 int __wrap_fprintf(FILE* stream, const char* format, ...);
 char* __wrap_fgets(char* str, int n, FILE* stream);
 FILE* __wrap_fopen(const char* pathname, const char* mode);
 int __wrap_fclose(FILE* stream);
 amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object);
+int __wrap_amxp_subproc_start_wait(amxp_subproc_t* subproc, int timeout_msec, char* cmd, ...);
 
 #endif // __MOCK_H__
 

@@ -10,7 +10,8 @@ MOCK_WRAP = fgets \
             fclose \
             fopen \
             fprintf \
-            amxb_be_who_has
+            amxb_be_who_has \
+            amxp_subproc_start_wait
 
 LDFLAGS += -g $(addprefix $(WRAP_FUNC),$(MOCK_WRAP))
 

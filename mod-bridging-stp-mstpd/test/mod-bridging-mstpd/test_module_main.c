@@ -73,6 +73,7 @@ int main(void) {
         cmocka_unit_test(test_can_load_module),
         cmocka_unit_test(test_has_functions),
         cmocka_unit_test(test_modify_stp),
+        cmocka_unit_test(test_set_port_p2p),
         cmocka_unit_test(test_can_close_module),
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);

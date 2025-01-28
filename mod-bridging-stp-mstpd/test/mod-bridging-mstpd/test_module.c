@@ -81,6 +81,7 @@
 #include "test_module.h"
 #include "mstpd.h"
 #include "mock_dm.h"
+#include "mock.h"
 
 #define MOD_NAME "target_module"
 #define MOD_PATH "../modules_under_test/" MOD_NAME ".so"
@@ -117,6 +118,7 @@ void test_can_load_module(UNUSED void** state) {
 
 void test_has_functions(UNUSED void** state) {
     assert_true(amxm_has_function(MOD_NAME, MOD_STP_CTRL, "modify-bridge-stp"));
+    assert_true(amxm_has_function(MOD_NAME, MOD_STP_CTRL, "modify-port-p2p"));
     assert_true(amxm_has_function(MOD_NAME, MOD_STP_CTRL, "is-stp-enabled"));
 }
 
@@ -142,7 +144,32 @@ void test_modify_stp(UNUSED void** state) {
     amxc_var_clean(&var);
     amxc_var_clean(&ret);
 
+    set_mstpd_available(true);
     expect_function_call(_STPControl);
+    amxp_sigmngr_emit_signal(NULL, "wait:MSTPD.", NULL);
+    handle_events();
+}
+
+void test_set_port_p2p(UNUSED void** state) {
+    amxc_var_t var;
+    amxc_var_t ret;
+
+    amxc_var_init(&var);
+    amxc_var_init(&ret);
+
+    amxc_var_set_type(&var, AMXC_VAR_ID_HTABLE);
+    amxc_var_add_key(cstring_t, &var, "bridge_name", "br-lan");
+    amxc_var_add_key(cstring_t, &var, "port_name", "eth2");
+    amxc_var_add_key(bool, &var, "p2p", true);
+
+    set_mstpd_available(false);
+    assert_int_equal(amxm_execute_function(MOD_NAME, MOD_STP_CTRL, "modify-port-p2p", &var, &ret), 0);
+
+    amxc_var_clean(&var);
+    amxc_var_clean(&ret);
+
+    set_mstpd_available(true);
+    expect_function_call(mstpctl);
     amxp_sigmngr_emit_signal(NULL, "wait:MSTPD.", NULL);
     handle_events();
 }

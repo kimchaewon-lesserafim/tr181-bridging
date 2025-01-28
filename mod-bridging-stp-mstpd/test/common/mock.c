@@ -65,9 +65,17 @@
 #include <setjmp.h>
 #include <cmocka.h>
 #include <stdio.h>
+#include <string.h>
 #include <stdlib.h>
 
+#include <amxc/amxc_macros.h>
 #include <amxut/amxut_bus.h>
+
+static bool mstpd_avail = false;
+
+void set_mstpd_available(bool val) {
+    mstpd_avail = val;
+}
 
 FILE* __real_fopen(const char* pathname, const char* mode);
 int __real_fclose(FILE* stream);
@@ -106,12 +114,21 @@ int __wrap_fclose(FILE* stream) {
 }
 
 amxb_bus_ctx_t* __wrap_amxb_be_who_has(const char* object) {
-    static bool first = true;
-    if(first) { // return NULL first time to mock MSTPD object not being available yet
-        first = false;
+    if(!mstpd_avail) {
         return NULL;
     }
     (void) object;
     return amxut_bus_ctx();
 }
 
+static void mstpctl(void) {
+    function_called();
+}
+
+int __wrap_amxp_subproc_start_wait(UNUSED amxp_subproc_t* subproc, UNUSED int timeout_msec, UNUSED char* cmd, ...) {
+    if(strcmp(cmd, "mstpctl") == 0) {
+        mstpctl();
+    }
+
+    return 0;
+}
