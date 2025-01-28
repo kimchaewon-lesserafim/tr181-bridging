@@ -228,6 +228,13 @@ exit:
     return rv;
 }
 
+static int modify_port_p2p(UNUSED const char* function_name,
+                           UNUSED amxc_var_t* args,
+                           UNUSED amxc_var_t* ret) {
+    SAH_TRACEZ_WARNING(ME, "modify-port-p2p is not implemented for the module mod-stp-sysfs");
+    return 1;
+}
+
 static AMXM_CONSTRUCTOR stp_sysfs_start(void) {
     amxm_shared_object_t* so = amxm_so_get_current();
     amxm_module_t* mod = NULL;
@@ -239,6 +246,8 @@ static AMXM_CONSTRUCTOR stp_sysfs_start(void) {
                       exit, ERROR, "Failed to register function modify-bridge-stp");
     when_failed_trace(amxm_module_add_function(mod, "is-stp-enabled", is_stp_enabled),
                       exit, ERROR, "Failed to register function is-stp-enabled");
+    when_failed_trace(amxm_module_add_function(mod, "modify-port-p2p", modify_port_p2p),
+                      exit, ERROR, "Failed to register function modify-port-p2p");
 exit:
     return 0;
 }
