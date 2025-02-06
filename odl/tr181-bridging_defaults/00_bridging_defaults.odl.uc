@@ -6,6 +6,11 @@
         instance add ("{{ lc(Bridge) }}") {
             parameter Enable = true;
             parameter Standard = "802.1Q-2011";
+{% if (lc(Bridge) == "lan") : %}
+            object STP {
+                parameter Enable = true;
+            }
+{% endif %}
             object Port {
                 instance add("{{ lc(Bridge) }}_bridge") {
                     parameter ManagementPort = true;
@@ -43,6 +48,9 @@ if (IntfIndex >= 0 ) : %}
 {% IntfIndex = BDfn.getInterfaceIndex(Port.Name, "ethernet");
 if (IntfIndex >= 0 ) : %}
                     parameter LowerLayers = "Device.Ethernet.Interface.{{IntfIndex+1}}";
+{% if (BD.Interfaces[BDfn.getInterfaceIndex(Port.Name)].SwitchPort > 0) : %}
+                    parameter ForceSTPPointToPoint = true;
+{% endif %}
 {% endif;%}
 {% endif %}
 {% if (Port.Vlan) : %}
