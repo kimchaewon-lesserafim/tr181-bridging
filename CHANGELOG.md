@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.2 - 2025-02-20(16:45:33 +0000)
+
+### Other
+
+- [tr181-bridging] problem in bridge deletion
+
 ## Release v2.9.1 - 2025-02-13(11:46:20 +0000)
 
 ### Other
