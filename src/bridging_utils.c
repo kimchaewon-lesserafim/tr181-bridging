@@ -287,7 +287,16 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
     when_null_trace(vlanport, exit, ERROR, "Private data is NULL");
 
     new_name = amxc_var_constcast(cstring_t, data);
-    when_null_trace(new_name, exit, WARNING, "Received NULL instead of a string");
+
+    // Treat a null value in the same way as an empty string
+    if(new_name == NULL) {
+        new_name = "";
+    }
+
+    // Avoid executing this function multiple times in case
+    // both an empty string and null have been received.
+    when_true(str_empty(new_name) && str_empty(vlanport->port_name), exit);
+
     SAH_TRACEZ_INFO(ME, "VLAN Port netdev name changing from %s to %s",
                     vlanport->port_name != NULL ? vlanport->port_name : "", new_name);
 
@@ -347,7 +356,16 @@ static void port_netdevname_updated(UNUSED const char* sig,
     when_null_trace(port, exit, ERROR, "Private data is NULL");
 
     new_name = amxc_var_constcast(cstring_t, data);
-    when_null_trace(new_name, exit, WARNING, "Received NULL instead of a string");
+
+    // Treat a null value in the same way as an empty string
+    if(new_name == NULL) {
+        new_name = "";
+    }
+
+    // Avoid executing this function multiple times in case
+    // both an empty string and null have been received.
+    when_true(str_empty(new_name) && str_empty(port->netdev_intf), exit);
+
     SAH_TRACEZ_INFO(ME, "Port interface netdev name changing from %s to %s",
                     port->netdev_intf != NULL ? port->netdev_intf : "", new_name);
 
