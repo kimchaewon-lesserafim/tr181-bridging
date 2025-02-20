@@ -105,6 +105,22 @@ static void handle_events(void) {
     }
 }
 
+static void send_query_event(amxc_var_t* data) {
+    amxc_var_t sig_data;
+    amxc_var_t* result = NULL;
+    amxd_object_t* obj = amxd_dm_findf(&dm, "NetModel.Intf.1.Query.1.");
+
+    assert_non_null(obj);
+    amxc_var_init(&sig_data);
+    amxc_var_set_type(&sig_data, AMXC_VAR_ID_HTABLE);
+    result = amxc_var_add_new_key(&sig_data, "Result");
+    amxc_var_copy(result, data);
+
+    amxd_object_emit_signal(obj, "query", &sig_data);
+
+    amxc_var_clean(&sig_data);
+}
+
 int test_dm_setup(UNUSED void** state) {
     amxd_object_t* root_obj = NULL;
 
@@ -433,20 +449,20 @@ void test_port_status(UNUSED void** state) {
     amxd_trans_t trans;
     amxd_object_t* obj = NULL;
     amxd_object_t* bridge_obj = NULL;
-    char* bridge_status = NULL;
+    amxc_var_t var;
+
+    amxc_var_init(&var);
 
     // Set bridge down for the start of the test
     bridge_obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge");
-    assert_int_equal(amxd_object_get_value(bool, bridge_obj, "Enable", NULL), 0);
-    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
-    assert_string_equal(bridge_status, "Disabled");
-    free(bridge_status);
+    assert_non_null(bridge_obj);
+    assert_false(amxd_object_get_value(bool, bridge_obj, "Enable", NULL));
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(bridge_obj, "Status"), NULL), "Disabled");
 
     // Bridge is down so the port status should be down as well
     obj = amxd_dm_findf(&dm, "Bridging.Bridge.test_bridge.Port.ETH0.");
-    char* intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_string_equal(intf_status, "Down");
-    free(intf_status);
+    assert_non_null(obj);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Down");
 
     // Check port Enable parameter
     assert_true(amxd_object_get_value(bool, obj, "Enable", NULL));
@@ -462,9 +478,7 @@ void test_port_status(UNUSED void** state) {
     handle_events();
 
     // If the bridge is disabled, the port status should not react to netdev State changes
-    intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_string_equal(intf_status, "Down");
-    free(intf_status);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Down");
 
     // Enable the bridge or else the port status will not come up
     amxd_trans_init(&trans);
@@ -476,14 +490,26 @@ void test_port_status(UNUSED void** state) {
 
     // make sure the bridge status is enabled or else the port status will remain down
     assert_true(amxd_object_get_value(bool, bridge_obj, "Enable", NULL));
-    bridge_status = amxd_object_get_value(cstring_t, bridge_obj, "Status", NULL);
-    assert_string_equal(bridge_status, "Enabled");
-    free(bridge_status);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(bridge_obj, "Status"), NULL), "Enabled");
 
     // Initial intf state should be set after the bridge is enabled
-    intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_string_equal(intf_status, "Up");
-    free(intf_status);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Up");
+
+    // Send query event containing null variant
+    send_query_event(&var);
+    handle_events();
+
+    // Status should be error
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Error");
+
+    // Send query event indicating the netdevname is there again
+    amxc_var_set(cstring_t, &var, "eth0");
+    send_query_event(&var);
+    handle_events();
+    amxc_var_clean(&var);
+
+    // Status should be up
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Up");
 
     // Change the netdev interface to down
     amxd_trans_init(&trans);
@@ -494,9 +520,7 @@ void test_port_status(UNUSED void** state) {
     handle_events();
 
     // Port status should follow
-    intf_status = amxd_object_get_value(cstring_t, obj, "Status", NULL);
-    assert_string_equal(intf_status, "Down");
-    free(intf_status);
+    assert_string_equal(GET_CHAR(amxd_object_get_param_value(obj, "Status"), NULL), "Down");
 }
 
 void test_port_add_enabled(UNUSED void** state) {
