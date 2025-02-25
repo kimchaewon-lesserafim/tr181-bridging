@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.9.3 - 2025-02-25(16:52:47 +0000)
+
+### Other
+
+- [gmap][switch][MacTable] Detect which device is behind which switch port
+
 ## Release v2.9.2 - 2025-02-20(16:45:33 +0000)
 
 ### Other
