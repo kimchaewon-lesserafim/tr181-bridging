@@ -74,5 +74,6 @@ void test_event_contains_cpu_port_info(void** state);
 void test_send_event_when_bridge_table_exists(void** state);
 void test_port_removed_deletes_subscription(void** state);
 void test_guest_bridge_emits_event(void** state);
+void test_get_current_mac_list(void** state);
 
 #endif // __TEST_MAC_EVENT_H__

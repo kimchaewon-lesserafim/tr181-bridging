@@ -528,3 +528,46 @@ void test_guest_bridge_emits_event(UNUSED void** state) {
 
     amxc_var_clean(&data);
 }
+
+void test_get_current_mac_list(UNUSED void** state) {
+    amxd_object_t* object = NULL;
+    port_info_t* port_info = NULL;
+    const char* netdev_obj = "NetDev.Link.1.BridgeTable.";
+    amxc_var_t data;
+    amxc_var_t args;
+
+    amxc_var_init(&data);
+    amxc_var_init(&args);
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    // Get the right private data
+    object = amxd_dm_findf(dm, "Bridging.Bridge.lan.Port.eth1.");
+    assert_non_null(object);
+    port_info = (port_info_t*) object->priv;
+    assert_non_null(port_info);
+
+    // Do nothing when port is down (no subscription)
+    assert_int_equal(_Port_GetMACList(object, NULL, &args, NULL), 0);
+
+    // Set interface up
+    amxc_var_set(bool, &data, true);
+    dm_bridging_mac_event_port_up(NULL, &data, port_info);
+
+    // Can return empty table
+    assert_int_equal(_Port_GetMACList(object, NULL, &args, NULL), 0);
+    amxc_var_dump(&args, STDOUT_FILENO);
+    assert_null(GETP_ARG(&args, "mac_list.0"));
+
+    amxc_var_set_type(&args, AMXC_VAR_ID_HTABLE);
+
+    // Add NetDev BridgeTable entry
+    test_add_bridge_table_entry(netdev_obj);
+
+    // Can return a mac address
+    assert_int_equal(_Port_GetMACList(object, NULL, &args, NULL), 0);
+    amxc_var_dump(&args, STDOUT_FILENO);
+    assert_non_null(GETP_ARG(&args, "mac_list.0"));
+
+    amxc_var_clean(&data);
+    amxc_var_clean(&args);
+}

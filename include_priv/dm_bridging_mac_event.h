@@ -75,6 +75,11 @@ void dm_bridging_mac_event_port_up(const char* sig,
                                    const amxc_var_t* data,
                                    void* priv);
 
+amxd_status_t _Port_GetMACList(amxd_object_t* object,
+                               amxd_function_t* func,
+                               amxc_var_t* args,
+                               amxc_var_t* ret);
+
 #ifdef __cplusplus
 }
 #endif

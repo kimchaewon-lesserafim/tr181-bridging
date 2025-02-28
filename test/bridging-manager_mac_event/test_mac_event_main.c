@@ -76,6 +76,7 @@ int main(void) {
         cmocka_unit_test_setup_teardown(test_send_event_when_bridge_table_exists, test_dm_setup_full, test_dm_teardown),
         cmocka_unit_test_setup_teardown(test_port_removed_deletes_subscription, test_dm_setup_full, test_dm_teardown),
         cmocka_unit_test_setup_teardown(test_guest_bridge_emits_event, test_dm_setup_full, test_dm_teardown),
+        cmocka_unit_test_setup_teardown(test_get_current_mac_list, test_dm_setup_full, test_dm_teardown),
     };
     return cmocka_run_group_tests(tests, NULL, NULL);
 }

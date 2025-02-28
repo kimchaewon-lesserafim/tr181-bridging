@@ -64,6 +64,12 @@
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
+
+#include <amxc/amxc.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxb/amxb.h>
+#include <amxb/amxb_subscription.h>
 #include <netmodel/client.h>
 
 #include "bridging.h"
@@ -380,4 +386,41 @@ int dm_bridging_mac_event_cleanup(port_info_t* port_info) {
     rv = 0;
 exit:
     return rv;
+}
+
+amxd_status_t _Port_GetMACList(amxd_object_t* object,
+                               UNUSED amxd_function_t* func,
+                               amxc_var_t* args,
+                               UNUSED amxc_var_t* ret) {
+    port_info_t* port_info = (port_info_t*) object->priv;
+    amxc_var_t* mac_list = amxc_var_add_key(amxc_llist_t, args, "mac_list", NULL);
+    amxc_var_t local_ret;
+    amxc_string_t mac_object;
+    char* sub_obj = NULL;
+
+    amxc_var_init(&local_ret);
+    amxc_string_init(&mac_object, 0);
+
+    when_null_trace(port_info, exit, INFO, "Missing private data");
+    when_null_trace(port_info->mac_subscription, exit, INFO, "Missing subscription");
+
+    sub_obj = amxb_subscription_get_object(port_info->mac_subscription);
+    when_null_trace(sub_obj, exit, ERROR, "Missing subscription object");
+
+    amxc_string_setf(&mac_object, "%s.", sub_obj);
+    SAH_TRACEZ_INFO(ME, "Get %s", amxc_string_get(&mac_object, 0));
+    amxb_get(amxb_be_who_has(amxc_string_get(&mac_object, 0)), amxc_string_get(&mac_object, 0), -1,
+             &local_ret, 5);
+
+    amxc_var_for_each(result, GETI_ARG(&local_ret, 0)) {
+        const char* mac = GET_CHAR(result, "MACAddress");
+        if((mac != NULL) && (*mac != 0)) {
+            amxc_var_add(cstring_t, mac_list, mac);
+        }
+    }
+
+exit:
+    amxc_var_clean(&local_ret);
+    amxc_string_clean(&mac_object);
+    return amxd_status_ok;
 }

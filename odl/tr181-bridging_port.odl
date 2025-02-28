@@ -344,6 +344,15 @@
                     bool CPUPort;
                     string Bridge;
                 }
+
+                /**
+                * Returns the current list of MAC addresses that are found behind this port.
+                *
+                * @param mac_list List of strings where each string is a MAC address
+                *
+                * @version 1.0
+                */
+                %protected void GetMACList(%out list mac_list);
             }
         }
     }
