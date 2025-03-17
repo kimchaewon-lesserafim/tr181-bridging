@@ -1,3 +1,9 @@
+tr181-bridging (2.10.0) unstable; urgency=medium
+
+  * - Replace X_PRPL-COM by X_PRPLWARE-COM
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 17 Mar 2025 09:25:29 +0000
+
 tr181-bridging (2.9.4) unstable; urgency=medium
 
   * [Bridging] Add method to retrieve current MAC table
