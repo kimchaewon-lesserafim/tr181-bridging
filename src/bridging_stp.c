@@ -155,7 +155,7 @@ void mod_configure_stp(amxd_object_t* bridge_obj, amxc_var_t* args) {
     amxd_trans_init(&trans);
 
     when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
-    when_false(is_stp_enabled(bridge_obj), exit);
+    when_true(!is_stp_enabled(bridge_obj) && args == NULL, exit);
 
     if(mod_bridging_execute_stp_function("modify-bridge-stp", bridge_obj, args, &ret) != 0) {
         status = "Error";

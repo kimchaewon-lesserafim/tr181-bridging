@@ -259,7 +259,7 @@ int call_mstpd(amxc_var_t* args) {
     }
 
     arguments = amxc_var_add_new_key(&params, "arguments");
-    amxc_var_move(arguments, args);
+    amxc_var_copy(arguments, args);
     normalize_params(arguments);
 
     rv = amxb_call(ctx, "MSTPD.", "STPControl", &params, &ret, 5);
