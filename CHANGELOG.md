@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.1 - 2025-03-28(09:02:30 +0000)
+
+### Other
+
+- [tr181-bridging][STP]Cannot Disable STP
+
 ## Release v2.10.0 - 2025-03-17(09:25:28 +0000)
 
 ### Other
