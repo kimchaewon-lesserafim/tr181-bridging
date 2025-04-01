@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.2 - 2025-04-01(12:16:54 +0000)
+
+### Other
+
+- STP on br-lan does not enable all ports
+
 ## Release v2.10.1 - 2025-03-28(09:02:30 +0000)
 
 ### Other
