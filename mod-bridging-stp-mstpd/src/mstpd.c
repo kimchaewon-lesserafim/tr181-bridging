@@ -193,6 +193,9 @@ static void wait_done_cb(UNUSED const char* const signal,
 
     awaiting_ctx = false;
     amxc_var_for_each(var, history) {
+        if(GET_ARG(var, "Enable") != NULL) {
+            file_write(GET_CHAR(var, "bridge_name"), STP_STATE_PATH, GET_BOOL(var, "Enable") ? 1 : 0);
+        }
         call_mstpd(var);
         amxc_var_delete(&var);
     }
@@ -299,11 +302,7 @@ static int modify_bridge_stp(UNUSED const char* function_name,
     when_str_empty_trace(bridge_name, exit, ERROR, "Bridge name is empty, can't configure STP");
 
     if(enable != NULL) {
-        if(GET_BOOL(enable, NULL)) {
-            file_write(bridge_name, STP_STATE_PATH, 1);
-        } else {
-            file_write(bridge_name, STP_STATE_PATH, 0);
-        }
+        file_write(bridge_name, STP_STATE_PATH, GET_BOOL(enable, NULL) ? 1 : 0);
     }
 
     rv = call_mstpd(args);
