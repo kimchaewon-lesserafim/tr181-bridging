@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.3 - 2025-04-08(14:53:01 +0000)
+
+### Other
+
+- no MACEvent! if netdev name changes
+
 ## Release v2.10.2 - 2025-04-01(12:16:54 +0000)
 
 ### Other
