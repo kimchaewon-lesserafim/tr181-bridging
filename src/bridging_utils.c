@@ -73,6 +73,7 @@
 #include "bridging_soc_utils.h"
 #include "bridging_stp.h"
 #include "bridging_subscription_utils.h"
+#include "dm_bridging_mac_event.h"
 
 #define ME "bridging"
 
@@ -283,8 +284,15 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
                                          void* priv) {
     SAH_TRACEZ_IN(ME);
     vlanport_info_t* vlanport = (vlanport_info_t*) priv;
+    port_info_t* port = NULL;
+    amxd_object_t* port_obj = NULL;
     const char* new_name = NULL;
+
     when_null_trace(vlanport, exit, ERROR, "Private data is NULL");
+    port_obj = vlanport->port_obj;
+    when_null_trace(port_obj, exit, ERROR, "Port object is NULL");
+    port = port_obj->priv;
+    when_null_trace(port, exit, ERROR, "Port info is NULL");
 
     new_name = amxc_var_constcast(cstring_t, data);
 
@@ -295,7 +303,7 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
 
     // Avoid executing this function multiple times in case
     // both an empty string and null have been received.
-    when_true(str_empty(new_name) && str_empty(vlanport->port_name), exit);
+    when_true(str_empty(new_name) && str_empty(vlanport->port_name) && port->mac_subscription != NULL, exit);
 
     SAH_TRACEZ_INFO(ME, "VLAN Port netdev name changing from %s to %s",
                     vlanport->port_name != NULL ? vlanport->port_name : "", new_name);
@@ -321,6 +329,9 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
         mod_vlan_execute_function("create-vlan", vlanport);
         mod_bridging_execute_vlanport_function("add-port", vlanport);
     }
+
+    dm_bridging_mac_event_unsubscribe(port);
+    dm_bridging_mac_event_subscribe(port);
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -364,7 +375,7 @@ static void port_netdevname_updated(UNUSED const char* sig,
 
     // Avoid executing this function multiple times in case
     // both an empty string and null have been received.
-    when_true(str_empty(new_name) && str_empty(port->netdev_intf), exit);
+    when_true(str_empty(new_name) && str_empty(port->netdev_intf) && (port->mac_subscription != NULL), exit);
 
     SAH_TRACEZ_INFO(ME, "Port interface netdev name changing from %s to %s",
                     port->netdev_intf != NULL ? port->netdev_intf : "", new_name);
@@ -401,6 +412,9 @@ static void port_netdevname_updated(UNUSED const char* sig,
     } else {
         bridging_update_port_status(port, PORT_STATUS_ERROR);
     }
+
+    dm_bridging_mac_event_unsubscribe(port);
+    dm_bridging_mac_event_subscribe(port);
 
 exit:
     SAH_TRACEZ_OUT(ME);

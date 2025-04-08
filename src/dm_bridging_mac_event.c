@@ -61,6 +61,7 @@
 ****************************************************************************/
 
 #include <string.h>
+#include <net/if.h>
 
 #include <debug/sahtrace.h>
 #include <debug/sahtrace_macros.h>
@@ -239,12 +240,14 @@ static int bridging_mac_event_subscribe_netdev(port_info_t* port, const char* ne
     amxb_bus_ctx_t* ctx = amxb_be_who_has("NetDev.");
     const char* expr = "(notification == 'dm:instance-added') || (notification == 'dm:instance-removed')";
     amxc_string_t path;
+    unsigned int netdev_idx = if_nametoindex(netdev_name);
 
     amxc_string_init(&path, 0);
 
     when_null(port, exit);
+    when_true_trace(netdev_idx == 0, exit, ERROR, "Can't find interface index for name '%s'", netdev_name);
 
-    amxc_string_setf(&path, "NetDev.Link.%s.BridgeTable.", netdev_name);
+    amxc_string_setf(&path, "NetDev.Link.%u.BridgeTable.", netdev_idx);
 
     SAH_TRACEZ_INFO(ME, "Subscribe to %s events for bridge %s port %s", amxc_string_get(&path, 0),
                     amxd_object_get_name(port->bridge_obj, AMXD_OBJECT_NAMED),
@@ -296,7 +299,7 @@ exit:
     return name;
 }
 
-static int dm_bridging_mac_event_subscribe(port_info_t* port_info) {
+int dm_bridging_mac_event_subscribe(port_info_t* port_info) {
     int rv = 0;
     const char* netdev_name = NULL;
 
@@ -318,72 +321,13 @@ exit:
     return rv;
 }
 
-static int dm_bridging_mac_event_unsubscribe(port_info_t* port_info) {
+int dm_bridging_mac_event_unsubscribe(port_info_t* port_info) {
     int rv = -1;
 
     when_null(port_info, exit);
 
     rv = amxb_subscription_delete(&port_info->mac_subscription);
 
-exit:
-    return rv;
-}
-
-void dm_bridging_mac_event_port_up(UNUSED const char* sig,
-                                   const amxc_var_t* data,
-                                   void* priv) {
-    port_info_t* port_info = (port_info_t*) priv;
-    bool isup = amxc_var_dyncast(bool, data);
-
-    when_null(port_info, exit);
-
-    SAH_TRACEZ_INFO(ME, "Port %s is %s", amxd_object_get_name(port_info->port_obj, AMXD_OBJECT_NAMED),
-                    isup ? "up" : "down");
-    if(isup) {
-        dm_bridging_mac_event_subscribe(port_info);
-        // Only subscribe once and stay subscribed when port goes down (won't have an effect)
-        netmodel_closeQuery(port_info->query_up);
-        port_info->query_up = NULL;
-    }
-
-exit:
-    return;
-}
-
-int dm_bridging_mac_event_setup(port_info_t* port_info) {
-    int rv = -1;
-    const char* lowerlayers = NULL;
-
-    when_null(port_info, exit);
-
-    lowerlayers = GET_CHAR(amxd_object_get_param_value(port_info->port_obj, "LowerLayers"), NULL);
-    when_str_empty_trace(lowerlayers, exit, ERROR, "LowerLayers of %s is NULL",
-                         amxd_object_get_name(port_info->port_obj, AMXD_OBJECT_NAMED));
-
-    SAH_TRACEZ_INFO(ME, "Open isUp query for %s", lowerlayers);
-    port_info->query_up = netmodel_openQuery_isUp(lowerlayers,
-                                                  "bridging-manager",
-                                                  "",
-                                                  netmodel_traverse_down,
-                                                  dm_bridging_mac_event_port_up,
-                                                  port_info);
-    when_null_trace(port_info->query_up, exit, ERROR, "Failed to create isUp query");
-
-    rv = 0;
-exit:
-    return rv;
-}
-
-int dm_bridging_mac_event_cleanup(port_info_t* port_info) {
-    int rv = -1;
-
-    when_null(port_info, exit);
-
-    dm_bridging_mac_event_unsubscribe(port_info);
-    netmodel_closeQuery(port_info->query_up);
-    port_info->query_up = NULL;
-
-    rv = 0;
 exit:
     return rv;
 }

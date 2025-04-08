@@ -74,5 +74,9 @@
 
 
 void resolver_add_all_functions(amxo_parser_t* parser);
+unsigned int __wrap_if_nametoindex(const char* ifname);
+int __wrap_amxm_execute_function(const char* const shared_object_name,
+                                 const char* const module_name, const char* const func_name,
+                                 amxc_var_t* args, amxc_var_t* ret);
 
 #endif // __COMMON_FUNCTIONS_H__

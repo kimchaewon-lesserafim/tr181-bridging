@@ -264,12 +264,6 @@ void _bridging_port_added(UNUSED const char* const sig_name,
     rv = amxd_param_set_attr(lowerlayers, amxd_pattr_read_only, is_mgmt_port);
     when_failed_trace(rv, exit, ERROR, "Failed to %s the read only flag", is_mgmt_port ? "add" : "remove");
 
-    if(!is_mgmt_port) {
-        rv = dm_bridging_mac_event_setup(port);
-        when_failed_trace(rv, exit, ERROR, "Failed to set up MACEvent for port %s",
-                          amxd_object_get_name(port->port_obj, AMXD_OBJECT_NAMED));
-    }
-
 exit:
     SAH_TRACEZ_OUT(ME);
     return;
@@ -312,8 +306,8 @@ amxd_status_t _bridging_port_removed(amxd_object_t* object,
     when_null_trace(object->priv, exit, WARNING, "Object has no private data, can't destroy port");
     port = (port_info_t*) object->priv;
 
-    rv = dm_bridging_mac_event_cleanup(port);
-    when_failed(rv, exit);
+    rv = dm_bridging_mac_event_unsubscribe(port);
+    when_failed_trace(rv, exit, ERROR, "Failed to unsubscribe from MAC events for port %s", amxd_object_get_name(object, AMXD_OBJECT_NAMED));
 
     amxc_string_setf(&spath, ".^.^.VLANPort.[Port == 'Device.%s']", port_path);
     amxd_object_for_all(object, amxc_string_get(&spath, 0), _port_vlanport_remove, NULL);

@@ -31,6 +31,7 @@
             }
             instance add ("guest") {
                 parameter Enable = true;
+                parameter Standard = "802.1Q-2011";
                 object Port {
                     instance add("guest_bridge") {
                         parameter ManagementPort = true;
@@ -38,6 +39,7 @@
                         parameter Name = "br-guest";
                     }
                     instance add("eth_port2_vlan") {
+                        parameter AcceptableFrameTypes = "AdmitOnlyVLANTagged";
                         parameter Enable = true;
                         parameter Name = "eth2";
                         parameter LowerLayers = "Device.Ethernet.Interface.2";
@@ -45,11 +47,19 @@
                         parameter ManagementPort = false;
                     }
                 }
+                object VLAN {
+                    instance add("VLAN-10") {
+                        parameter Enable = true;
+                        parameter Name = "VLAN-10";
+                        parameter VLANID = 10;
+                    }
+                }
                 object VLANPort {
                     instance add("vlan10_eth_port2") {
                         parameter Enable = true;
                         parameter Name = "eth2_10";
                         parameter Port = "Device.Bridging.Bridge.2.Port.2";
+                        parameter VLAN = "Device.Bridging.Bridge.2.VLAN.1";
                     }
                 }
             }

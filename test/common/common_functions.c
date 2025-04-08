@@ -63,6 +63,7 @@
 #include <setjmp.h>
 #include <stdarg.h>
 #include <cmocka.h>
+#include <string.h>
 
 #include "bridging.h"
 #include "bridging_utils.h"
@@ -213,4 +214,22 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
 
 void set_query_getResult_value(const char* result) {
     value = result;
+}
+
+unsigned int __wrap_if_nametoindex(const char* ifname) {
+    int index = 0;
+    if(strcmp(ifname, "eth1") == 0) {
+        index = 1;
+    } else if(strcmp(ifname, "eth3") == 0) {
+        index = 2;
+    } else if(strcmp(ifname, "eth2_10") == 0) {
+        index = 3;
+    }
+    return index;
+}
+
+int __wrap_amxm_execute_function(UNUSED const char* const shared_object_name,
+                                 UNUSED const char* const module_name, UNUSED const char* const func_name,
+                                 UNUSED amxc_var_t* args, UNUSED amxc_var_t* ret) {
+    return 0;
 }

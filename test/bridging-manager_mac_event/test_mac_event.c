@@ -82,9 +82,7 @@
 #include "mock.h"
 
 #include "bridging.h"
-
 #include "dm_bridging_mac_event.h"
-
 #include "test_mac_event.h"
 
 static amxd_dm_t* dm = NULL;
@@ -150,6 +148,7 @@ static int test_dm_setup_part_2(void) {
 
     // Handle instance-added events
     // Netmodel callback for br-lan -> expects a boolean
+
     amxc_var_new(&netmodel_data);
     amxc_var_set(bool, netmodel_data, false);
     will_return(_netmodel_getResult, netmodel_data);
@@ -159,19 +158,9 @@ static int test_dm_setup_part_2(void) {
     amxc_var_set(cstring_t, netmodel_data, "eth1");
     will_return(_netmodel_getResult, netmodel_data);
 
-    // intf is down
-    amxc_var_new(&netmodel_data);
-    amxc_var_set(bool, netmodel_data, false);
-    will_return(_netmodel_getResult, netmodel_data);
-
     // Netmodel callback for eth2 -> has no netdev interface
     amxc_var_new(&netmodel_data);
     amxc_var_set_type(netmodel_data, AMXC_VAR_ID_NULL);
-    will_return(_netmodel_getResult, netmodel_data);
-
-    // intf is down
-    amxc_var_new(&netmodel_data);
-    amxc_var_set(bool, netmodel_data, false);
     will_return(_netmodel_getResult, netmodel_data);
 
     // Netmodel callback for eth3 (CPU port) -> has a netdev interface
@@ -179,30 +168,24 @@ static int test_dm_setup_part_2(void) {
     amxc_var_set(cstring_t, netmodel_data, "eth3");
     will_return(_netmodel_getResult, netmodel_data);
 
-    // intf is down
-    amxc_var_new(&netmodel_data);
-    amxc_var_set(bool, netmodel_data, false);
-    will_return(_netmodel_getResult, netmodel_data);
-
     // Netmodel callback for br-guest -> expects a boolean
     amxc_var_new(&netmodel_data);
     amxc_var_set(bool, netmodel_data, false);
     will_return(_netmodel_getResult, netmodel_data);
 
-    // Netmodel callback for eth_port2_vlan -> intf is down
+    // Netmodel callback for eth_port2_vlan -> has no netdev intf
     amxc_var_new(&netmodel_data);
-    amxc_var_set(bool, netmodel_data, false);
+    amxc_var_set_type(netmodel_data, AMXC_VAR_ID_NULL);
     will_return(_netmodel_getResult, netmodel_data);
 
     amxut_bus_handle_events();
 
-    // Verify that object has private data now, but no subscription because no interface
-    // was discovered yet
+    // Verify that object has private data and a MAC subscription
     object = amxd_dm_findf(dm, "Bridging.Bridge.lan.Port.eth1.");
     assert_non_null(object);
     assert_non_null(object->priv);
     port_info = (port_info_t*) object->priv;
-    assert_null(port_info->mac_subscription);
+    assert_non_null(port_info->mac_subscription);
 
     amxc_var_clean(&data);
     return 0;
@@ -271,6 +254,7 @@ void test_port_up_subscribes_and_emits_event(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
 
+    amxc_var_init(&data);
     // Subscribe to MACEvent!
     rv = amxb_subscribe(ctx, "Bridging.", "notification == 'MACEvent!'", test_mac_event_cb, NULL);
     assert_int_equal(rv, 0);
@@ -280,11 +264,6 @@ void test_port_up_subscribes_and_emits_event(UNUSED void** state) {
     assert_non_null(object);
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
-
-    // Port goes up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
 
     // Check that subscription is created
     assert_non_null(port_info->mac_subscription);
@@ -298,8 +277,6 @@ void test_port_up_subscribes_and_emits_event(UNUSED void** state) {
     assert_non_null(object);
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
-
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
 
     // Check that subscription is created
     assert_non_null(port_info->mac_subscription);
@@ -327,6 +304,7 @@ void test_change_ports_emits_events(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
 
+    amxc_var_init(&data);
     // Get the right private data
     object_1 = amxd_dm_findf(dm, "Bridging.Bridge.lan.Port.eth1.");
     assert_non_null(object_1);
@@ -336,11 +314,6 @@ void test_change_ports_emits_events(UNUSED void** state) {
     assert_non_null(object_2);
     port_info_2 = (port_info_t*) object_2->priv;
     assert_non_null(port_info_2);
-
-    // Set first interface up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info_1);
 
     // Add NetDev BridgeTable entry
     test_add_bridge_table_entry(netdev_obj);
@@ -352,12 +325,6 @@ void test_change_ports_emits_events(UNUSED void** state) {
     // Del NetDev BridgeTable entry
     expect_check(test_mac_event_cb, data, amxut_verify_variant_equal_check, expected_variant);
     test_del_bridge_table_entry(netdev_obj, 1);
-
-    // Set eth1 down and eth2 up
-    amxc_var_set(bool, &data, false);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info_1);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info_2);
 
     // Add Switch.Port BridgeTable entry (on eth2)
     expected_variant = amxut_util_read_json_from_file("./expected_data/discovered_event2.json");
@@ -379,16 +346,12 @@ void test_event_contains_cpu_port_info(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
 
+    amxc_var_init(&data);
     // Get the right private data
     object = amxd_dm_findf(dm, "Bridging.Bridge.lan.Port.eth3.");
     assert_non_null(object);
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
-
-    // Set CPU port up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
 
     // Subscribe to MACEvent!
     rv = amxb_subscribe(ctx, "Bridging.", "notification == 'MACEvent!'", test_mac_event_cb, NULL);
@@ -413,25 +376,22 @@ void test_send_event_when_bridge_table_exists(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
 
+    amxc_var_init(&data);
     // Get the right private data
     object = amxd_dm_findf(dm, "Bridging.Bridge.lan.Port.eth1.");
     assert_non_null(object);
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
-
-    // Add NetDev BridgeTable entry
-    test_add_bridge_table_entry(netdev_obj);
+    assert_non_null(port_info->mac_subscription);
 
     // Subscribe to MACEvent!
     rv = amxb_subscribe(ctx, "Bridging.", "notification == 'MACEvent!'", test_mac_event_cb, NULL);
     assert_int_equal(rv, 0);
-
-    // Set interface up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
-
     expect_check(test_mac_event_cb, data, amxut_verify_variant_equal_check, expected_variant);
+
+    // Add NetDev BridgeTable entry
+    test_add_bridge_table_entry(netdev_obj);
+
     amxut_bus_handle_events();
 
     // Cleanup subscription
@@ -448,7 +408,6 @@ void test_port_removed_deletes_subscription(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
     amxc_var_t ret;
-    amxc_var_t* netmodel_data = NULL;
 
     amxc_var_init(&data);
     amxc_var_init(&ret);
@@ -459,28 +418,12 @@ void test_port_removed_deletes_subscription(UNUSED void** state) {
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
 
-    // Set interface up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
-
     // Subscribe to MACEvent!
     rv = amxb_subscribe(ctx, "Bridging.", "notification == 'MACEvent!'", test_mac_event_cb, NULL);
     assert_int_equal(rv, 0);
 
     // Delete bridge port
     amxb_del(amxut_bus_ctx(), "Bridging.Bridge.1.Port.", 0, "eth2", &ret, 5);
-
-    // Deleted port will reapply config for all ports
-    // Netmodel callback for eth1 -> has a netdev interface
-    amxc_var_new(&netmodel_data);
-    amxc_var_set(cstring_t, netmodel_data, "eth1");
-    will_return(_netmodel_getResult, netmodel_data);
-
-    // Netmodel callback for eth3 (CPU port) -> has a netdev interface
-    amxc_var_new(&netmodel_data);
-    amxc_var_set(cstring_t, netmodel_data, "eth3");
-    will_return(_netmodel_getResult, netmodel_data);
 
     amxut_bus_handle_events();
 
@@ -503,16 +446,12 @@ void test_guest_bridge_emits_event(UNUSED void** state) {
     int rv = 0;
     amxc_var_t data;
 
+    amxc_var_init(&data);
     // Get the right private data
     object = amxd_dm_findf(dm, "Bridging.Bridge.guest.Port.eth_port2_vlan.");
     assert_non_null(object);
     port_info = (port_info_t*) object->priv;
     assert_non_null(port_info);
-
-    // Set interface up
-    amxc_var_init(&data);
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
 
     // Subscribe to MACEvent!
     rv = amxb_subscribe(ctx, "Bridging.", "notification == 'MACEvent!'", test_mac_event_cb, NULL);
@@ -548,10 +487,6 @@ void test_get_current_mac_list(UNUSED void** state) {
 
     // Do nothing when port is down (no subscription)
     assert_int_equal(_Port_GetMACList(object, NULL, &args, NULL), 0);
-
-    // Set interface up
-    amxc_var_set(bool, &data, true);
-    dm_bridging_mac_event_port_up(NULL, &data, port_info);
 
     // Can return empty table
     assert_int_equal(_Port_GetMACList(object, NULL, &args, NULL), 0);

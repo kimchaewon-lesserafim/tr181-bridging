@@ -67,13 +67,9 @@ extern "C"
 {
 #endif
 
-int dm_bridging_mac_event_setup(port_info_t* port_info);
+int dm_bridging_mac_event_subscribe(port_info_t* port_info);
 
-int dm_bridging_mac_event_cleanup(port_info_t* port_info);
-
-void dm_bridging_mac_event_port_up(const char* sig,
-                                   const amxc_var_t* data,
-                                   void* priv);
+int dm_bridging_mac_event_unsubscribe(port_info_t* port_info);
 
 amxd_status_t _Port_GetMACList(amxd_object_t* object,
                                amxd_function_t* func,
