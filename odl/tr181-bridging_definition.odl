@@ -179,6 +179,15 @@
             }
 
             /**
+            * The textual name of the bridge as assigned by the device.
+            *
+            * @version 1.0
+            */
+            %read-only string Name {
+                on action read call read_bridge_name;
+            }
+
+            /**
             * Selects the standard supported by this Bridge table entry. Enumeration of:
             *   802.1D-2004 ([802.1D-2004])
             *   802.1Q-2005 ([802.1Q-2005])

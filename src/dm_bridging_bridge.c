@@ -368,3 +368,33 @@ exit:
     SAH_TRACEZ_OUT(ME);
     return;
 }
+
+amxd_status_t _read_bridge_name(amxd_object_t* object,
+                                amxd_param_t* param,
+                                amxd_action_t reason,
+                                UNUSED const amxc_var_t* const args,
+                                amxc_var_t* const retval,
+                                UNUSED void* priv) {
+    amxd_status_t status = amxd_status_unknown_error;
+    amxd_object_t* mgmt_port = NULL;
+
+    when_null(param, exit);
+    when_null(retval, exit);
+    when_true_status(reason != action_param_read,
+                     exit,
+                     status = amxd_status_function_not_implemented);
+
+    mgmt_port = amxd_object_findf(object, "%s", ".Port.[ManagementPort == true].");
+
+    if(mgmt_port != NULL) {
+        char* name = amxd_object_get_value(cstring_t, mgmt_port, "Name", NULL);
+        amxc_var_set(cstring_t, retval, name);
+        free(name);
+    } else {
+        amxc_var_set(cstring_t, retval, "");
+    }
+
+    status = amxd_status_ok;
+exit:
+    return status;
+}
