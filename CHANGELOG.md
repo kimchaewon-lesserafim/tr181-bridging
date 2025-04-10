@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.4 - 2025-04-10(07:32:50 +0000)
+
+### Other
+
+- Add Name of Bridging.Bridge.i instance.
+
 ## Release v2.10.3 - 2025-04-08(14:53:01 +0000)
 
 ### Other

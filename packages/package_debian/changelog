@@ -1,3 +1,9 @@
+tr181-bridging (2.10.4) unstable; urgency=medium
+
+  * Add Name of Bridging.Bridge.i instance.
+
+ -- SAH bot <sahbot@softathome.com>  Thu, 10 Apr 2025 07:32:51 +0000
+
 tr181-bridging (2.10.3) unstable; urgency=medium
 
   * no MACEvent! if netdev name changes
