@@ -1,0 +1,202 @@
+name: tr181-bridging
+short_description: "Implementation of Device.Bridging of the TR-181 datamodel"
+long_description: ""
+
+type: plugin
+category: tr181-manager
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-bridging"
+
+licenses:
+  - name: "BSD-2-Clause-Patent"
+    holder: "SoftAtHome"
+
+configs:
+  CONFIG_SAH_AMX_TR181_BRIDGING:
+    super: True
+    default: y
+    type: bool
+    description: "Build the TR-181 compatible bridging manager"
+  CONFIG_SAH_AMX_TR181_BRIDGING_RUN_AS_USER:
+    depends_on:
+      - CONFIG_SAH_AMX_TR181_BRIDGING
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the bridging manager plugin"
+  CONFIG_SAH_AMX_TR181_BRIDGING_RUN_AS_GROUP:
+    depends_on:
+      - CONFIG_SAH_AMX_TR181_BRIDGING
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the bridging manager plugin"
+  CONFIG_SAH_AMX_TR181_BRIDGING_MSTPD:
+    depends_on:
+      - CONFIG_SAH_AMX_TR181_BRIDGING
+    default: y
+    type: bool
+    description: "STP daemon mstpd will be built and installed. Disable if the kernel STP implementation should be used."
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "odl"
+    - directory: "mod-bridging-uci/src"
+    - directory: "mod-bridging-ioctl/src"
+    - directory: "mod-bridging-dummy/src"
+    - directory: "mod-vlan-dummy/src"
+    - directory: "mod-bridging-stp-sysfs/src"
+    - directory: "mod-bridging-stp-mstpd/src"
+  clean:
+    - directory: "src"
+    - directory: "odl"
+    - directory: "mod-bridging-uci/src"
+    - directory: "mod-bridging-ioctl/src"
+    - directory: "mod-bridging-dummy/src"
+    - directory: "mod-vlan-dummy/src"
+    - directory: "mod-bridging-stp-sysfs/src"
+    - directory: "mod-bridging-stp-mstpd/src"
+  test:
+    - directory: "mod-bridging-uci/test"
+      target: "run"
+    - directory: "mod-bridging-uci/test"
+      target: "coverage"
+    - directory: "mod-bridging-ioctl/test"
+      target: "run"
+    - directory: "mod-bridging-ioctl/test"
+      target: "coverage"
+    - directory: "mod-bridging-stp-sysfs/test"
+      target: "run"
+    - directory: "mod-bridging-stp-sysfs/test"
+      target: "coverage"
+    - directory: "mod-bridging-stp-mstpd/test"
+      target: "run"
+    - directory: "mod-bridging-stp-mstpd/test"
+      target: "coverage"
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+  - source: "output/$(MACHINE)/$(COMPONENT).so"
+    destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-bridging-uci.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-bridging-uci.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-bridging-ioctl.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-bridging-ioctl.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-stp-sysfs.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-stp-sysfs.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-stp-mstpd.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-stp-mstpd.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-bridging-dummy.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-bridging-dummy.so"
+    permissions: "0644"
+    version: False
+  - source: "output/$(MACHINE)/mod-vlan-dummy.so"
+    destination: "/usr/lib/amx/bridging/modules/mod-vlan-dummy.so"
+    permissions: "0644"
+    version: False
+
+  - source: "odl/$(COMPONENT).odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT).odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_definition.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_definition.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_mapping.odl"
+    destination: "/etc/amx/tr181-device/extensions/01_device-bridging_mapping.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_caps.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_defaults/*"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_defaults/"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_port.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_port.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_vlan.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_vlan.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_vlanport.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_vlanport.odl"
+    permissions: "0644"
+  - source: "odl/$(COMPONENT)_stp.odl"
+    destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_stp.odl"
+    permissions: "0644"
+  - source: "$(BINDIR)/amxrt"
+    destination: "$(BINDIR)/$(COMPONENT)"
+    symbolic: "True"
+
+  - source: "acl/admin/$(COMPONENT).json"
+    destination: "$(ACLDIR)/admin/$(COMPONENT).json"
+    permissions: "0660"
+  - source: "acl/cwmp/$(COMPONENT).json"
+    destination: "$(ACLDIR)/cwmp/$(COMPONENT).json"
+    permissions: "0660"
+
+  - source: "scripts/$(COMPONENT).sh"
+    destination: "$(INITDIR)/$(COMPONENT)"
+    permissions: "0755"
+    procmon: True
+    debug:
+      order: 22
+    init:
+      start: 22
+      stop: 76
+  - source: "scripts/debug_bridge.sh"
+    destination: "/usr/lib/debuginfo/debug_bridge.sh"
+    permissions: "0755"
+
+dependencies:
+  compile:
+    - name: "libamxc"
+      min: "*"
+    - name: "libamxd"
+      min: "*"
+    - name: "libamxj"
+      min: "*"
+    - name: "libamxp"
+      min: "*"
+    - name: "libamxb"
+      min: "*"
+    - name: "libamxo"
+      min: "*"
+    - name: "libamxm"
+      min: "*"
+    - name: "libsahtrace"
+      min: "*"
+    - name: "libnetmodel"
+      min: "*"
+  runtime:
+    - name: "libamxc"
+    - name: "libamxd"
+    - name: "libamxj"
+    - name: "libamxp"
+    - name: "libamxb"
+    - name: "libamxo"
+    - name: "libamxm"
+    - name: "libsahtrace"
+    - name: "libnetmodel"
+    - name: "mod-dmstats"
+    - name: "mod-netmodel"
+    - name: "rpcd"
+    - name: "mstpd"
+      only: "CONFIG_SAH_AMX_TR181_BRIDGING_MSTPD"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT).odl"
+    - "odl/$(COMPONENT)_definition.odl"
