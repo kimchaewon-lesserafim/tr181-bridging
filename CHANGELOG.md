@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.5 - 2025-06-10(12:48:30 +0000)
+
+### Other
+
+- tr181-bridging: The port state does not match the port state in NetDev.Link.<port>.
+
 ## Release v2.10.4 - 2025-04-10(07:32:50 +0000)
 
 ### Other

@@ -1,3 +1,9 @@
+tr181-bridging (2.10.5) unstable; urgency=medium
+
+  * tr181-bridging: The port state does not match the port state in NetDev.Link.<port>.
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Jun 2025 12:48:30 +0000
+
 tr181-bridging (2.10.4) unstable; urgency=medium
 
   * Add Name of Bridging.Bridge.i instance.
