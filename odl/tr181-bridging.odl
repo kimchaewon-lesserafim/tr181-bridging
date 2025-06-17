@@ -36,12 +36,14 @@
     nm_bridgeport = {
         InstancePath = "Bridging\.Bridge\..*\.Port\.",
         Tags = "bridgeport",
-        Prefix = "bridge-"
+        Prefix = "bridge-",
+        Dynamic_prefix = true
     };
     nm_vlan = {
         InstancePath = "Bridging\.Bridge\..*\.VLANPort\.",
         Tags = "vlan inbridge netdev",
-        Prefix = "bridgevlan-"
+        Prefix = "bridgevlan-",
+        Dynamic_prefix = true
     };
 }
 
