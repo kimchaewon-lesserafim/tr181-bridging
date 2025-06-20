@@ -1,3 +1,9 @@
+tr181-bridging (2.10.6) unstable; urgency=medium
+
+  * [netmodel] eth/moca/WIFI interfaces remain under ssku bridge
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 20 Jun 2025 11:32:21 +0000
+
 tr181-bridging (2.10.5) unstable; urgency=medium
 
   * tr181-bridging: The port state does not match the port state in NetDev.Link.<port>.

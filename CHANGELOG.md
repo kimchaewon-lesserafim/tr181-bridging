@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.6 - 2025-06-20(11:32:21 +0000)
+
+### Other
+
+- [netmodel] eth/moca/WIFI interfaces remain under ssku bridge
+
 ## Release v2.10.5 - 2025-06-10(12:48:30 +0000)
 
 ### Other
