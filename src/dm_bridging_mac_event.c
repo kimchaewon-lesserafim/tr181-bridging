@@ -213,7 +213,11 @@ static int bridging_mac_event_subscribe_switch(port_info_t* const port) {
 
     amxb_get(ctx, amxc_string_get(&path, 0), 0, &ret, 5);
     switch_port = GETP_CHAR(&ret, "0.0.SwitchPort");
-    when_str_empty_trace(switch_port, exit, INFO, "No SwitchPort found for %s", amxc_string_get(&path, 0));
+    if(((switch_port) == NULL) || (*(switch_port) == 0)) {
+        rv = 0;
+        SAH_TRACEZ_INFO(ME, "No SwitchPort found for %s", amxc_string_get(&path, 0));
+        goto exit;
+    }
 
     amxc_string_setf(&path, "%s.BridgeTable.Entry.", switch_port);
 
