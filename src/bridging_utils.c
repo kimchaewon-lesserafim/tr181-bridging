@@ -337,6 +337,32 @@ static void vlan_close_nm_query(vlanport_info_t* vlanport) {
     SAH_TRACEZ_OUT(ME);
 }
 
+static bool port_is_in_bridge(const char* port) {
+    SAH_TRACEZ_IN(ME);
+    bool ret = false;
+    amxc_var_t data;
+    amxc_string_t str;
+    int rv = -1;
+
+    amxc_var_init(&data);
+    amxc_string_init(&str, 64);
+
+    when_str_empty(port, exit);
+
+    amxc_string_setf(&str, "NetDev.Link.[Alias == '%s'].Master", port);
+    rv = amxb_get(amxb_be_who_has("NetDev.Link."), amxc_string_get(&str, 0), 0, &data, 1);
+    if((rv == AMXB_STATUS_OK) && (GETP_UINT32(&data, "0.0.Master") != 0)) {
+        ret = true;
+        SAH_TRACEZ_INFO(ME, "Port %s is in a bridge", port);
+    }
+
+exit:
+    amxc_var_clean(&data);
+    amxc_string_clean(&str);
+    SAH_TRACEZ_OUT(ME);
+    return ret;
+}
+
 static void port_netdevname_updated(UNUSED const char* sig,
                                     const amxc_var_t* data,
                                     void* priv) {
@@ -354,7 +380,9 @@ static void port_netdevname_updated(UNUSED const char* sig,
         // We have an intf name
         if(str_empty(new_name) || (strcmp(port->netdev_intf, new_name) != 0)) {
             // The new name is empty or different than the current one -> remove port
-            mod_bridging_execute_port_function("remove-port", port);
+            if(port_is_in_bridge(port->netdev_intf)) {
+                mod_bridging_execute_port_function("remove-port", port);
+            }
             netdev_link_state_subscription_delete(port);
             free(port->netdev_intf);
             port->netdev_intf = NULL;
@@ -369,9 +397,11 @@ static void port_netdevname_updated(UNUSED const char* sig,
     // If the new name is not empty -> set it and add the port
     if(!str_empty(new_name)) {
         port->netdev_intf = strdup(new_name);
-        if(mod_bridging_execute_port_function("add-port", port) != 0) {
-            bridging_update_port_status(port, PORT_STATUS_ERROR);
-            goto exit;
+        if(!port_is_in_bridge(new_name)) {
+            if(mod_bridging_execute_port_function("add-port", port) != 0) {
+                bridging_update_port_status(port, PORT_STATUS_ERROR);
+                goto exit;
+            }
         }
         if(bridge_is_enabled(port->bridge_obj)) {
             netdev_link_state_subscription_new(port);

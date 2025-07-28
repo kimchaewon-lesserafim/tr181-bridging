@@ -4,6 +4,7 @@ object NetDev {
         string Name;
         string State="unknown";
         int32 Index;
+        uint32 Master;
     }
 }
 
@@ -13,6 +14,7 @@ object NetDev {
             parameter Name="eth0";
             parameter State="down";
             parameter Index=1;
+            parameter Master=0;
         }
     }
 }
