@@ -604,7 +604,7 @@ exit:
 }
 
 /**
- * @brief converst a path to an object pointer
+ * @brief converts a path to an object pointer
  * @param device_path a char* path starting with Device. pointing to an object
  * @return pointer to the object referenced by the path
  */
@@ -629,7 +629,7 @@ exit:
 }
 
 /**
- * @brief Call the bridging implemenation module to add a port to the bridge
+ * @brief Call the bridging implementation module to add a port to the bridge
  * @param port the port info structure that should be added
  */
 void mod_bridge_port_add(port_info_t* port) {
@@ -657,7 +657,7 @@ exit:
 }
 
 /**
- * @brief Call the bridging implemenation module to remove a port from the bridge
+ * @brief Call the bridging implementation module to remove a port from the bridge
  * @param port the port info structure that should be removed
  */
 void mod_bridge_port_remove(port_info_t* port) {
