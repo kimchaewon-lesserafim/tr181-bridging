@@ -201,7 +201,7 @@ static void wait_done_cb(UNUSED const char* const signal,
     }
 
     amxc_var_for_each(var, port_config) {
-        set_port_p2p(amxc_var_key(var), GET_CHAR(var, "bridge"), GET_CHAR(var, "port"));
+        set_port_p2p(amxc_var_key(var), GET_CHAR(var, "bridge"), GET_BOOL(var, "p2p"));
         amxc_var_delete(&var);
     }
 }
