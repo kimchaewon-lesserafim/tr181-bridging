@@ -105,7 +105,7 @@ static int _port_add_cb(UNUSED amxd_object_t* templ,
     port_info_t* port = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get port object");
-    when_null_trace(instance->priv, exit, ERROR, "object %s has no private data", instance->name);
+    when_null_trace(instance->priv, exit, INFO, "Port '%s' not yet ready to be added", instance->name);
 
     port = (port_info_t*) instance->priv;
     mod_bridge_port_add(port);
