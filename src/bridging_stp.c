@@ -86,7 +86,7 @@ static int configure_stp_port_cb(UNUSED amxd_object_t* port_templ, amxd_object_t
     when_null_trace(bridge_info, exit, ERROR, "Bridge private data is NULL");
 
     port_info = port_obj->priv;
-    when_null_trace(port_info, exit, ERROR, "Port private data is NULL");
+    when_null_trace(port_info, exit, INFO, "Port '%s' not yet ready to configure STP", port_obj->name);
 
     when_str_empty(bridge_info->bridge_name, exit);
     when_str_empty(port_info->netdev_intf, exit);
