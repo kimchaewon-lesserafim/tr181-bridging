@@ -13,9 +13,9 @@
             * This table only applies to an 802.1Q [802.1Q-2011] Bridge.
             *
             * At most one entry in this table can exist with a given value for Alias,
-            * or with a given value for VLANID. On creation of a new table entry, the Agent MUST 
-            * choose initial values for Alias and VLANID such that the new entry does not conflict 
-            * with any existing entries. The non-functional key parameter Alias is immutable and 
+            * or with a given value for VLANID. On creation of a new table entry, the Agent MUST
+            * choose initial values for Alias and VLANID such that the new entry does not conflict
+            * with any existing entries. The non-functional key parameter Alias is immutable and
             * therefore MUST NOT change once it's been assigned.
             *
             * @version 1.0

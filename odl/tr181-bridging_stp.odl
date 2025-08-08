@@ -4,9 +4,9 @@
     *
     * @version 1.0
     */
-    select Bridging.Bridge {      
+    select Bridging.Bridge {
         /**
-        * STP (Spanning Tree Algorithm and Protocol) / RSTP (Rapid Spanning Tree Algorithm and Protocol) bridge configuration 
+        * STP (Spanning Tree Algorithm and Protocol) / RSTP (Rapid Spanning Tree Algorithm and Protocol) bridge configuration
         * as defined in [802.1D-2004] and [802.1Q-2011].
         *
         * @version 1.0
@@ -43,7 +43,7 @@
             *   - STP
             *   - RSTP
             *
-            * @version 1.0 
+            * @version 1.0
             */
             %persistent string Protocol = "STP" {
                 on action validate call check_enum
@@ -61,34 +61,34 @@
             }
 
             /**
-            * The interval in centiseconds between periodic transmissions of Configuration Messages by Designated Ports 
+            * The interval in centiseconds between periodic transmissions of Configuration Messages by Designated Ports
             * as described in [Section 17.13.6/802.1D-2004].
             *
             * @version 1.0
             */
             %persistent uint32 HelloTime = 200 {
-                on action validate call check_range [100, 1000]; 
+                on action validate call check_range [100, 1000];
             }
 
             /**
-            * The maximum age in centiseconds of the information transmitted by the Bridge 
+            * The maximum age in centiseconds of the information transmitted by the Bridge
             * when it is the Root Bridge as described in [Section 17.13.8/802.1D-2004].
             *
             * @version 1.0
             */
             %persistent uint32 MaxAge = 2000 {
-                on action validate call check_range [600, 4000]; 
+                on action validate call check_range [600, 4000];
             }
 
             /**
-            * The minimum delay in seconds a port should be listening before entering Forwarding PortState 
+            * The minimum delay in seconds a port should be listening before entering Forwarding PortState
             * as defined in [Section 17.29.2/802.1D-2004].
             *
             * @version 1.0
             */
             %persistent uint32 ForwardingDelay = 15 {
-                on action validate call check_range [4, 30]; 
+                on action validate call check_range [4, 30];
             }
-        }  
+        }
     }
 }

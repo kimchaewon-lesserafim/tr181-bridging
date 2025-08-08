@@ -2,6 +2,6 @@
     object Bridging {
         parameter SupportedBridgeControllers = "mod-dummy";
         parameter SupportedVLANControllers = "mod-vlan-dummy";
-        parameter SupportedSTPControllers = "mod-stp-dummy"; 
+        parameter SupportedSTPControllers = "mod-stp-dummy";
     }
 }

@@ -35,7 +35,7 @@ else
 		dump_bridge_full $BRIDGE
 	done
 
-fi 
+fi
 
 show_title "show arp information"
 show_cmd cat /proc/net/arp
