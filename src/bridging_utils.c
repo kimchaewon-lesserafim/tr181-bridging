@@ -140,7 +140,7 @@ static int _vlanport_add_cb(UNUSED amxd_object_t* templ,
     vlanport_info_t* vlanport = NULL;
 
     when_null_trace(instance, exit, ERROR, "could not get vlanport object");
-    when_null_trace(instance->priv, exit, INFO, "object %s has no private data", instance->name);
+    when_null_trace(instance->priv, exit, INFO, "VLANPort '%s' not yet ready to be added", instance->name);
 
     vlanport = (vlanport_info_t*) instance->priv;
     mod_bridge_vlanport_add(vlanport);
