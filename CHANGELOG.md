@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v2.10.8 - 2025-08-08(12:47:04 +0000)
+
+### Other
+
+- VLAN ports not going down can impact STP
+
 ## Release v2.10.7 - 2025-06-27(08:41:26 +0000)
 
 ### Other
