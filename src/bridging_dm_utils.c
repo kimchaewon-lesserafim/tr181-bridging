@@ -101,34 +101,6 @@ exit:
 }
 
 /**
- * @brief Changes the port name in the datamodel
- * @param obj the object pointer
- * @param new_name char* value containing the new name
- * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
- */
-static amxd_status_t dm_bridging_update_name(amxd_object_t* obj, const char* new_name) {
-    SAH_TRACEZ_IN(ME);
-    amxd_status_t rv = amxd_status_invalid_function_argument;
-    amxd_dm_t* dm = bridge_get_dm();
-    amxd_trans_t trans;
-
-    when_null_trace(obj, exit, ERROR, "object should not be NULL, can not change state");
-    when_null(new_name, exit);
-
-    amxd_trans_init(&trans);
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, obj);
-    amxd_trans_set_value(cstring_t, &trans, "Name", new_name);
-    rv = amxd_trans_apply(&trans, dm);
-
-    amxd_trans_clean(&trans);
-
-exit:
-    SAH_TRACEZ_OUT(ME);
-    return rv;
-}
-
-/**
  * @brief Updates bridge status
  * @param bridge_obj the bridge object pointer
  * @param bridge_status the next bridge status enum value
@@ -207,21 +179,30 @@ exit:
 }
 
 /**
- * @brief Updates port name
- * @param port pointer to the port instance object
- * @param name char pointer value containing the next port name
+ * @brief Changes the port name in the datamodel
+ * @param port_obj the object pointer
+ * @param new_name char* value containing the new name
+ * @return amxd_status_ok when the all actions are applied, otherwise an other error code and no changes in the data model are done.
  */
-amxd_status_t bridging_update_port_name(amxd_object_t* port_obj, const char* name) {
+amxd_status_t bridging_update_port_name(amxd_object_t* port_obj, const char* new_name) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t rv = amxd_status_invalid_function_argument;
+    amxd_dm_t* dm = bridge_get_dm();
+    amxd_trans_t trans;
 
-    when_null_trace(port_obj, exit, ERROR, "port object should not be NULL, can not change name");
-    when_null(name, exit);
+    when_null_trace(port_obj, exit, ERROR, "object should not be NULL, can not change Name");
+    when_null(new_name, exit);
 
-    rv = dm_bridging_update_name(port_obj, name);
-    when_failed_trace(rv, exit, ERROR, "Failed to set Name for port '%s' to '%s'", port_obj->name, name);
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, port_obj);
+    amxd_trans_set_value(cstring_t, &trans, "Name", new_name);
+    rv = amxd_trans_apply(&trans, dm);
 
-    SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port_obj->name, name);
+    amxd_trans_clean(&trans);
+
+    when_failed_trace(rv, exit, ERROR, "Failed to set Name for port '%s' to '%s'", port_obj->name, new_name);
+    SAH_TRACEZ_INFO(ME, "Name for port: %s set to %s", port_obj->name, new_name);
 
 exit:
     SAH_TRACEZ_OUT(ME);
