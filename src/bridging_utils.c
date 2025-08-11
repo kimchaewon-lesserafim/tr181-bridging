@@ -303,7 +303,7 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
 
     // Avoid executing this function multiple times in case
     // both an empty string and null have been received.
-    when_true(str_empty(new_name) && str_empty(vlanport->port_name) && port->mac_subscription != NULL, exit);
+    when_true(str_empty(new_name) && str_empty(vlanport->port_name), exit);
 
     SAH_TRACEZ_INFO(ME, "VLAN Port netdev name changing from %s to %s",
                     vlanport->port_name != NULL ? vlanport->port_name : "", new_name);
@@ -401,6 +401,7 @@ static void port_netdevname_updated(UNUSED const char* sig,
 
     // Avoid executing this function multiple times in case
     // both an empty string and null have been received.
+    // Continue with the function if port->mac_subscription == NULL as switch interfaces never will receive a Name but still require the subscription to be created
     when_true(str_empty(new_name) && str_empty(port->netdev_intf) && (port->mac_subscription != NULL), exit);
 
     SAH_TRACEZ_INFO(ME, "Port interface netdev name changing from %s to %s",
