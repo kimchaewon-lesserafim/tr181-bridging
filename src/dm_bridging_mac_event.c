@@ -269,50 +269,14 @@ exit:
     return rv;
 }
 
-static const char* bridging_port_get_netdev_name(port_info_t* port_info) {
-    char* port_path = NULL;
-    const char* name = NULL;
-    amxd_object_t* vlan_port = NULL;
-    amxc_string_t path;
-
-    amxc_string_init(&path, 0);
-
-    when_null(port_info, exit);
-
-    if(port_info->netdev_intf != NULL) {
-        name = (const char*) port_info->netdev_intf;
-        goto exit;
-    }
-
-    port_path = amxd_object_get_path(port_info->port_obj, AMXD_OBJECT_INDEXED);
-    amxc_string_setf(&path, "Bridging.Bridge.%d.VLANPort.[Port == 'Device.%s'].",
-                     amxd_object_get_index(port_info->bridge_obj),
-                     port_path);
-
-    SAH_TRACEZ_INFO(ME, "Try to get %s", amxc_string_get(&path, 0));
-    vlan_port = amxd_dm_findf(bridge_get_dm(), "%s", amxc_string_get(&path, 0));
-    when_null_trace(vlan_port, exit, INFO, "Failed to get %s", amxc_string_get(&path, 0));
-
-    name = GET_CHAR(amxd_object_get_param_value(vlan_port, "Name"), NULL);
-    when_str_empty(name, exit);
-
-exit:
-    free(port_path);
-    amxc_string_clean(&path);
-
-    return name;
-}
-
-int dm_bridging_mac_event_subscribe(port_info_t* port_info) {
+int dm_bridging_mac_event_subscribe(port_info_t* port_info, const char* netdev_name) {
     int rv = 0;
-    const char* netdev_name = NULL;
 
     when_null(port_info, exit);
 
     SAH_TRACEZ_INFO(ME, "Subscribe for matching port = %s",
                     amxd_object_get_name(port_info->port_obj, AMXD_OBJECT_NAMED));
 
-    netdev_name = bridging_port_get_netdev_name(port_info);
     if(netdev_name != NULL) {
         rv = bridging_mac_event_subscribe_netdev(port_info, netdev_name);
         when_failed_trace(rv, exit, ERROR, "Failed to subscribe to NetDev");

@@ -67,7 +67,7 @@ extern "C"
 {
 #endif
 
-int dm_bridging_mac_event_subscribe(port_info_t* port_info);
+int dm_bridging_mac_event_subscribe(port_info_t* port_info, const char* netdev_name);
 
 int dm_bridging_mac_event_unsubscribe(port_info_t* port_info);
 

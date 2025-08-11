@@ -331,7 +331,7 @@ static void vlan_port_netdevname_updated(UNUSED const char* sig,
     }
 
     dm_bridging_mac_event_unsubscribe(port);
-    dm_bridging_mac_event_subscribe(port);
+    dm_bridging_mac_event_subscribe(port, vlanport->vlanport_name);
 
 exit:
     SAH_TRACEZ_OUT(ME);
@@ -444,7 +444,7 @@ static void port_netdevname_updated(UNUSED const char* sig,
     }
 
     dm_bridging_mac_event_unsubscribe(port);
-    dm_bridging_mac_event_subscribe(port);
+    dm_bridging_mac_event_subscribe(port, port->netdev_intf);
 
 exit:
     SAH_TRACEZ_OUT(ME);
