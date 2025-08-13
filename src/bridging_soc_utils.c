@@ -347,12 +347,14 @@ int mod_bridging_execute_stp_function(const char* function, amxd_object_t* bridg
 
     if(data == NULL) {
         amxc_var_new(&data);
-        mod_bridging_build_stp_data_struct(bridge_obj, data);
+        rv = mod_bridging_build_stp_data_struct(bridge_obj, data);
+        when_failed(rv, exit);
     }
 
     if(strcmp(bridge_ctrl, "mod-stp-sysfs") == 0) {
         if(access("/sbin/bridge-stp", F_OK) == 0) {
             SAH_TRACEZ_ERROR(ME, "Kernel mode STP is configured but a user space STP helper exists. Conflicting configuration!");
+            rv = -1;
             goto exit;
         } else if(errno != ENOENT) {
             // The file might exist but an error was encountered when trying to access it
