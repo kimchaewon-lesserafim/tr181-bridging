@@ -187,8 +187,9 @@ exit:
     return;
 }
 
-static void mod_bridging_build_stp_data_struct(amxd_object_t* bridge_obj, amxc_var_t* data) {
+static int mod_bridging_build_stp_data_struct(amxd_object_t* bridge_obj, amxc_var_t* data) {
     SAH_TRACEZ_IN(ME);
+    int rv = -1;
     amxd_object_t* stp_obj = amxd_object_findf(bridge_obj, ".STP.");
     bridge_info_t* bridge = NULL;
 
@@ -202,9 +203,11 @@ static void mod_bridging_build_stp_data_struct(amxd_object_t* bridge_obj, amxc_v
     amxc_var_add_key(cstring_t, data, "bridge_name", bridge->bridge_name);
     amxc_var_add_key(uint64_t, data, "AgingTime", amxd_object_get_value(uint64_t, bridge_obj, "AgingTime", NULL));
 
+    rv = 0;
+
 exit:
     SAH_TRACEZ_OUT(ME);
-    return;
+    return rv;
 }
 
 static int mod_vlan_build_vlanport_data_struct(vlanport_info_t* vlanport, amxc_var_t* data) {
