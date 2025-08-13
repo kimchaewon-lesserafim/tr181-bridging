@@ -182,7 +182,7 @@ amxd_status_t _read_stp_status(amxd_object_t* const object,
 
     when_null_trace(bridge_obj, exit, ERROR, "Bridge object is NULL");
     bridge_info = (bridge_info_t*) bridge_obj->priv;
-    when_null_trace(bridge_info, exit, ERROR, "Bridge object private data is NULL");
+    when_null_trace(bridge_info, exit, INFO, "Bridge object private data not yet ready");
 
     amxc_var_set_type(&params, AMXC_VAR_ID_HTABLE);
     amxc_var_add_key(cstring_t, &params, "bridge_name", bridge_info->bridge_name);
