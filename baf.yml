@@ -36,6 +36,10 @@ configs:
     default: y
     type: bool
     description: "STP daemon mstpd will be built and installed. Disable if the kernel STP implementation should be used."
+  CONFIG_SAH_AMX_TR181_BRIDGING_ENABLE_STP_FOR_LAN_BRIDGE:
+    default: n
+    type: bool
+    description: "Enable STP for the LAN bridge"
 
 makefiles:
   compile:
