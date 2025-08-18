@@ -165,8 +165,8 @@
                 * @version 1.0
                 */
                 %persistent string Type = "VLANUnawarePort" {
-                    on action validate call check_enum
-                        ["ProviderNetworkPort", "CustomerNetworkPort", "CustomerEdgePort", "CustomerVLANPort", "VLANUnawarePort"];
+                    on action validate call check_enum ["ProviderNetworkPort", "CustomerNetworkPort",
+                        "CustomerEdgePort", "CustomerVLANPort", "VLANUnawarePort"];
                 }
 
                 /**
