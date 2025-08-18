@@ -72,6 +72,7 @@
 #include "dm_bridging_port.h"
 #include "dm_bridging_vlan.h"
 #include "dm_bridging_stp.h"
+#include "dm_bridging_mac_event.h"
 #include "bridge_rpc.h"
 
 #include "../common/common_functions.h"
@@ -199,6 +200,12 @@ void resolver_add_all_functions(amxo_parser_t* parser) {
                                             AMXO_FUNC(_AddPort)), 0);
     assert_int_equal(amxo_resolver_ftab_add(parser, "DisablePort",
                                             AMXO_FUNC(_DisablePort)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "read_bridge_name",
+                                            AMXO_FUNC(_read_bridge_name)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "GetMACList",
+                                            AMXO_FUNC(_Port_GetMACList)), 0);
+    assert_int_equal(amxo_resolver_ftab_add(parser, "read_stp_status",
+                                            AMXO_FUNC(_read_stp_status)), 0);
 
     // resolve external functions to a dummy function
     assert_int_equal(amxo_resolver_ftab_add(parser, "stats_object_read",
