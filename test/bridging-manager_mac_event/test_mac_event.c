@@ -173,9 +173,9 @@ static int test_dm_setup_part_2(void) {
     amxc_var_set(bool, netmodel_data, false);
     will_return(_netmodel_getResult, netmodel_data);
 
-    // Netmodel callback for eth_port2_vlan -> has no netdev intf
+    // Netmodel callback for eth_port2_vlan -> Looks for the name of the port instance, in this case it maps to eth2
     amxc_var_new(&netmodel_data);
-    amxc_var_set_type(netmodel_data, AMXC_VAR_ID_NULL);
+    amxc_var_set(cstring_t, netmodel_data, "eth2");
     will_return(_netmodel_getResult, netmodel_data);
 
     amxut_bus_handle_events();
@@ -458,6 +458,7 @@ void test_guest_bridge_emits_event(UNUSED void** state) {
     assert_int_equal(rv, 0);
 
     // Add NetDev BridgeTable entry
+    amxc_var_dump(expected_variant, 1);
     expect_check(test_mac_event_cb, data, amxut_verify_variant_equal_check, expected_variant);
     test_add_bridge_table_entry(netdev_obj);
 
