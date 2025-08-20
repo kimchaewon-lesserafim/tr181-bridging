@@ -63,8 +63,6 @@ install: all
 	$(INSTALL) -D -p -m 0660 acl/cwmp/$(COMPONENT).json $(DEST)$(ACLDIR)/cwmp/$(COMPONENT).json
 	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -D -p -m 0755 scripts/debug_bridge.sh $(DEST)/usr/lib/debuginfo/debug_bridge.sh
-	sed -i "s/START=START_ORDER/START=22/" $(DEST)$(INITDIR)/$(COMPONENT)
-	sed -i "s/STOP=STOP_ORDER/STOP=76/" $(DEST)$(INITDIR)/$(COMPONENT)
 
 package: all
 	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
